@@ -1,0 +1,157 @@
+- name: プログラミング言語
+  items:
+  - C
+  - C++
+  - C#
+  - Python
+  - Java
+  - Kotlin
+  - Visual Basic .NET
+  - JavaScript
+  - PHP
+  - Dart
+  - TypeScript
+  - Julia
+- name: データ・スクリプト・マークアップ
+  items:
+  - SQL
+  - PL/SQL
+  - PowerShell
+  - Lua
+  - VBA
+  - Bash
+  - シェルスクリプト
+  - AutoHotkey v2
+  - HTML
+  - XML
+  - CSS
+- name: 実行環境・SDK
+  items:
+  - .NET
+  - .NET Framework
+  - Java SE
+  - Node.js
+  - Android SDK
+  - Google Nearby Connections
+- name: Webフロントエンド・UI
+  items:
+  - React
+  - Next.js
+  - Vue.js
+  - Angular
+  - jQuery
+  - JSP
+  - Thymeleaf
+  - Bootstrap
+  - Sass
+  - Materialize
+- name: Webバックエンド・ORM・CMS
+  items:
+  - Spring Framework
+  - Spring Boot
+  - Django
+  - Flask
+  - Laravel
+  - AdonisJS
+  - Hono
+  - Apache Struts
+  - Hibernate
+  - MyBatis
+  - WordPress
+- name: アプリ・AI・データ・テスト
+  items:
+  - PyQt
+  - Swing
+  - Flutter
+  - PyTorch
+  - Streamlit
+  - Playwright
+  - JUnit
+  - Apache POI
+  - Apache Log4j
+  - ExcelJS
+  - oclif
+  - node-schedule
+  - JDBC
+  - Java I/O
+  - Java NIO.2
+- name: ゲームエンジン
+  items:
+  - Unity
+  - Unreal Engine
+  - Godot
+- name: OS・プラットフォーム
+  items:
+  - Windows
+  - Android
+  - Linux
+  - iOS
+  - Unix系
+- name: データベース
+  items:
+  - MySQL
+  - PostgreSQL
+  - MongoDB
+  - Firebase Firestore
+  - SQLite
+  - Oracle Database
+  - DuckDB
+- name: IDE・エディター
+  items:
+  - Visual Studio
+  - Visual Studio Code
+  - Android Studio
+  - Eclipse
+- name: バージョン管理・開発基盤
+  items:
+  - Git
+  - GitLab
+  - Subversion (SVN)
+  - GitHub
+- name: ビルド・パッケージ管理
+  items:
+  - npm
+  - Yarn
+  - pip
+  - uv
+  - Gradle
+  - Maven
+  - Apache Ant
+- name: コンテナ・仮想化
+  items:
+  - VMware
+  - VMware Workstation Player
+  - Docker
+  - Docker Compose
+  - Oracle VM VirtualBox
+  - Vagrant
+- name: クラウド・ホスティング
+  items:
+  - AWS
+  - Google Cloud
+  - GitHub Pages
+  - Cloudflare
+  - Cloudflare Tunnel
+  - WebARENA
+- name: CI/CD・Webサーバー
+  items:
+  - GitHub Actions
+  - Nginx
+  - Apache HTTP Server
+  - Apache Tomcat
+- name: 設計・開発支援
+  items:
+  - Figma
+  - PlantUML
+  - Mermaid
+  - Tera Term
+  - ChatGPT
+  - Claude Code
+  - 生成AI
+- name: デザイン・映像制作
+  items:
+  - Adobe After Effects
+  - Adobe Illustrator
+  - Adobe Lightroom
+  - Adobe Photoshop
+  - Adobe Premiere Pro

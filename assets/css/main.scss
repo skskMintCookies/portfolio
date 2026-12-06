@@ -1,0 +1,35 @@
+---
+---
+@charset "utf-8";
+@use "sass:math";
+@use "sass:string";
+@use "variables" with ($max-content-width: {{ site.max_width | default: "930px" }});
+@use "themes";
+@use "layout";
+@use "typography";
+@use "navbar";
+@use "footer";
+@use "blog";
+@use "publications";
+@use "components";
+@use "utilities";
+@use "tabs";
+@use "teachings";
+@use "typograms";
+
+:root {
+  --global-theme-color: #2563eb;
+  --global-hover-color: #2563eb;
+}
+html[data-theme="dark"] {
+  --global-theme-color: #60a5fa;
+  --global-hover-color: #60a5fa;
+  --global-hover-text-color: #0f172a;
+}
+body { overflow-wrap: anywhere; }
+.portfolio-filters { display: grid; gap: .5rem; }
+.portfolio-filters[hidden], .portfolio-project[hidden] { display: none !important; }
+.portfolio-project { min-width: 0; }
+.portfolio-project > .col { width: 100%; padding-inline: 0; }
+.portfolio-project-icon { color: var(--global-theme-color); }
+.portfolio-filters select { max-width: 100%; min-width: 0; }

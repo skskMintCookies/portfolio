@@ -5,4 +5,5 @@ inline: true
 related_posts: false
 ---
 
-A simple inline announcement with Markdown emoji! :sparkles: :smile:
+A simple inline announcement with Markdown emoji! :sparkles: :smile:  
+Markdownの絵文字を使った、シンプルなインライン告知！

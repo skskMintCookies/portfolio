@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "al-folioとVercelでポートフォリオを無料公開する方法"
-date: 2026-12-08
+date: 2026-12-08 00:00:00 +0900
 description: "GitHub Pagesを使用せず、al-folioのJekyllサイトをVercelの無料サブドメインで公開する手順、ビルド設定の採用理由、自動デプロイ、ビルドエラーの解決方法、一時的な公開停止を解説します。"
 categories:
   - 開発環境・開発ツール

@@ -10,84 +10,62 @@ tags:
   - GitHub
 ---
 
-GitHubで開発を続けながら、`main` ブランチだけを変更できない状態にしたいことがあります。例えば、別のブランチで開発を進めつつ、`main` を確定済みのソースコードの参照先として維持する運用です。
+## 1. Rulesetsでmainブランチを読み取り専用にする設定手順
 
-GitHubには、そのために利用できる二つの標準機能があります。従来の Classic branch protection rules と、Rulesets です。設定名が異なるだけでなく、制限の定義方法、管理者の扱い、複数のルールの合成方法にも違いがあります。
+GitHubで既存の `main` ブランチへの更新と削除を、リポジトリの管理者自身も含めて禁止するには、以下のように設定します。
 
-本記事では、GitHub.com のリポジトリ単位のブランチ保護を対象に、両方式の仕様、設定手順、操作ごとの結果、選択の判断基準を整理します。公式仕様の確認日は2026年12月7日です。
+### 1.1 設定画面を開く
 
-## 1. 読み取り専用の定義と対象範囲
+- GitHubで対象のリポジトリを開きます。
+- 上部メニューの `Settings` を選択します。
+- 左側メニューの `Code, planning, and automation` にある `Rulesets` を開き、その中の `Rulesets` を選択します。
+- `New ruleset` を選択し、`New branch ruleset` を開きます。
 
-### 1.1 保護する対象は何か
+### 1.2 Rulesetを設定する
 
-Gitのブランチは、特定のコミットを指す参照（ref）です。GitHub上の `main` は、Gitの参照名では `refs/heads/main` に相当します。通常のPushやPull Requestのマージは、この参照を別のコミットに進める操作です。Force Pushでは、既存のコミットを祖先としないコミットへの更新も要求できます。ブランチ削除は参照そのものを取り除く操作です。
-
-したがって、ブランチの読み取り専用化は、ファイルの属性を一つずつ変更することではなく、GitHub上の対象参照の更新と削除を拒否することとして定義します。
-
-| 要件 | 求める状態 |
+| 設定項目 | 設定値 |
 | --- | --- |
-| 保護対象 | 名前が `main` のブランチのみ |
-| 閲覧・取得 | 既存のアクセス権限に従って許可 |
-| 更新 | 直接Push、Force Push、PRのマージなどを拒否 |
-| 削除 | ブランチ自体の削除を拒否 |
-| 操作主体 | 管理者、通常の開発者、書き込み権限を持つ自動化も例外にしない |
-| 他ブランチ | この保護によっては制限しない |
-| 適用期間 | 保護設定が有効である間 |
+| Ruleset name | `main-read-only` |
+| Enforcement status | `Active` |
+| Bypass list | 何も登録しない |
+| Target branches | `Include by pattern` で `main` のみを指定 |
 
-ここでいう読み取り専用は、将来にわたって管理者が設定を変更できないことや、ローカル環境に取得したソースコードを編集できないことを意味しません。
+Target branchesでは、`Add a target` → `Include by pattern` の順に選択し、`main` と入力して追加を確定します。
 
-### 1.2 どのレイヤーで制御するのか
+Bypass listには、Repository administrators、GitHub Appsなどを登録しません。
 
-| レイヤー | 責務 |
+### 1.3 Branch protectionsを設定する
+
+| 設定項目 | 設定値 |
 | --- | --- |
-| ローカルGit | 作業ツリー、コミット、ローカルブランチを操作する |
-| リポジトリのアクセス権限 | 閲覧、書き込み、管理などの権限を定義する |
-| GitHubのブランチ保護 | 対象参照に対して要求された操作を制限する |
-| ルールの管理権限 | 保護設定の作成・編集・解除を管理する |
+| Restrict creations | 無効 |
+| Restrict updates | 有効 |
+| Restrict deletions | 有効 |
+| Block force pushes | 有効（既定値） |
+| フォーク元からの同期許可（表示される場合） | 無効 |
+| その他の保護項目 | 無効 |
 
-Git CLI、GitHubのWeb画面、REST API、GitHub Apps、GitHub Actionsは操作の入口が異なります。しかし、いずれも最終的にGitHub上の `main` を更新するなら、対象に適用される保護条件が関係します。Actionsのワークフローに書き込み権限を付与するだけで、ブランチ保護の例外が付与されるわけではありません。
+上記の値は、読み取り専用化を目的とする新規Rulesetの設定例です。
 
-これは権限と操作制限の論理的な関係であり、GitHubの非公開サーバー実装における検査順序を示すものではありません。
+### 1.4 設定を保存する
 
-## 2. 利用できる方式と採用条件
+画面下部の `Create` を選択します。`Enforcement status` を `Active` にしているため、作成した時点からルールが適用されます。
 
-比較基準は、対象範囲、更新・削除の禁止、例外権限、ルールの管理方法です。
+設定画面の公式資料：[Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 
-| 方式 | 制御内容 | 今回の要件 |
-| --- | --- | --- |
-| Classic branch protection rules の Lock branch | ブランチのロック | 適合 |
-| Branch ruleset の Restrict updates / Restrict deletions | 更新と削除の制限 | 適合 |
-| Require a pull request before merging | PR経由の更新を要求 | 不適合 |
-| Block force pushes のみ | 非fast-forward更新を制限 | 不適合 |
-| 削除禁止のみ | 参照の削除を制限 | 不適合 |
-| リポジトリのアーカイブ | リポジトリ全体の読み取り専用化 | 対象範囲が不適合 |
+## 2. Classic branch protection rulesで設定する場合
 
-PRの必須化は、レビュー済みの変更を反映するための規則です。レビューやCIの成功は更新を許可するための条件であり、更新自体を禁止する規則ではありません。また、Force Pushを禁止しても通常のfast-forward更新は成立します。リポジトリをアーカイブすれば他のブランチでの開発まで制限されます。
+GitHubにはRulesetsのほかに、従来のBranch protection rules（以下、Classic）も用意されています。こちらでも同じ目的の設定が可能です。両方式を設定する必要はありません。
 
-### 2.1 契約プランと設定権限
+### 2.1 設定画面を開く
 
-GitHub.com における Classic の保護ブランチとリポジトリ単位の Branch ruleset の利用条件は、公式資料 [1][2][3] に従うと次のとおりです。
-
-| プラン | Public | Private |
-| --- | --- | --- |
-| GitHub Free（個人） | 対応 | 非対応 |
-| GitHub Free（Organization） | 対応 | 非対応 |
-| GitHub Pro（個人） | 対応 | 対応 |
-| GitHub Team（Organization） | 対応 | 対応 |
-| GitHub Enterprise Cloud | 対応 | 対応 |
-
-これは基本的なブランチ保護の比較です。組織横断の管理、Push ruleset、メタデータ制限、Evaluateなどの追加機能について同じ利用条件を保証する表ではありません。設定にはリポジトリの管理権限、または該当するカスタムロールのルール編集権限が必要です。
-
-## 3. Classic branch protection rules で設定する
-
-### 3.1 設定画面を開く
-
-- 対象リポジトリを開き、`Settings` を選択します。
-- `Code, planning, and automation` の `Branches` を開きます。
+- 対象リポジトリの `Settings` を開きます。
+- 左側メニューの `Code, planning, and automation` にある `Branches` を選択します。
 - `Branch protection rules` の `Add classic branch protection rule` を選択します。
-- 既に `main` 専用のルールが存在する場合は、そのルールの `Edit` を使用します。
 
-### 3.2 対象と制限を設定する
+既にmain専用のルールが存在する場合は、そのルールの `Edit` を選択します。
+
+### 2.2 ブランチ保護ルールを設定する
 
 | 設定項目 | 設定値 |
 | --- | --- |
@@ -98,397 +76,367 @@ GitHub.com における Classic の保護ブランチとリポジトリ単位の
 | Allow force pushes | 無効 |
 | Allow deletions | 無効 |
 
-新規ルールの場合、読み取り専用化のためにレビュー、署名、ステータスチェック、デプロイなどの条件を別途要求する必要はありません。既存ルールを編集する場合、読み取り専用化と関係のない既存の条件まで変更する必要はありません。
+新規作成の場合は `Create`、既存のルールを編集する場合は `Save changes` を選択します。
 
-最後に新規作成では `Create`、編集では `Save changes` を選択します。[1][2]
+読み取り専用化だけを目的とする新規ルールであれば、Pull Requestの承認やステータスチェックなどを必須にする必要はありません。既存ルールの編集では、読み取り専用化と関係のない既存設定まで変更する必要はありません。
 
-### 3.3 各設定を選ぶ理由
+設定画面の公式資料：[Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
 
-`Lock branch` は対象ブランチの更新と削除を制限します。削除だけを禁止してもブランチの内容は変わり得るため、更新禁止を含むロックを使用します。
+## 3. 設定すると何が変わるのか
 
-`Do not allow bypassing the above settings` は、保護条件そのものを追加するのではなく、管理者やブランチ保護を迂回できるカスタムロールへの適用除外をなくす設定です。個人開発のリポジトリで自分が管理者である場合にも、通常の操作で自分自身が保護を迂回しないという要件があります。
+### 3.1 GitHub上のmainへの変更ができなくなる
 
-`Allow fork syncing` は、フォーク元からの同期を許可するための例外です。同期でも対象ブランチが更新されるため、今回は許可しません。
+例えば、GitHub上に `main` と `develop` がある場合を考えます。
 
-`Allow force pushes` と `Allow deletions` は有効にしません。ロックに加えて別途更新や削除を許可する設定を導入する理由がないためです。
+mainは現在の内容を保持し、developでは引き続き開発を行います。mainのコードを閲覧したり、取得したり、mainを起点として新しいブランチを作成したりすることは従来どおりです。
 
-## 4. Lock branch と迂回禁止はなぜ別の設定なのか
+一方、developで作成した変更をmainへ直接Pushしたり、Pull Requestをマージしてmainへ反映したりすることはできなくなります。GitHubのWeb画面から直接mainのファイルを編集する操作も同様です。
 
-### 4.1 制限内容と適用範囲
+なぜなら、直接PushとPull Requestのマージは操作方法こそ異なりますが、どちらもGitHub上のmainを更新する操作だからです。読み取り専用化では、特定の操作方法だけではなく、その更新自体を禁止します。
 
-| 設定 | 定義するもの | REST APIでの対応 |
-| --- | --- | --- |
-| Lock branch | 何を禁止するか | `lock_branch` |
-| Do not allow bypassing the above settings | 誰に制限を適用するか | `enforce_admins` |
+両方式の設定後に想定される動作は以下のとおりです。元のアクセス権限があり、対象外のブランチに別の制限がないことを前提とします。
 
-GitHubの保護ブランチの公式仕様では、管理者や保護を迂回できるカスタムロールは、通常の保護条件の適用対象外となる場合があります。後者の設定を有効にして、その適用除外をなくします。[1][4]
+| 操作 | 設定後 |
+| --- | --- |
+| mainの閲覧 | 許可 |
+| Clone・Pull・Fetch | 許可 |
+| mainを起点とする別ブランチの作成 | 許可 |
+| 別ブランチへのPush | 許可 |
+| mainへの直接Push | 禁止 |
+| mainへのForce Push | 禁止 |
+| mainを更新するPull Requestのマージ | 禁止 |
+| main上のファイルの作成・編集・削除 | 禁止 |
+| mainブランチ自体の削除 | 禁止 |
+| 管理者によるmainの更新 | 禁止 |
+| GitHub Apps・Actionsによるmainの更新 | 例外を持たない主体は禁止 |
 
-他の制限がなく、書き込み権限を持つ主体を前提とした組み合わせは次のように整理できます。
+### 3.2 ローカルのmainは編集できる
 
-| Lock branch | 迂回禁止 | 通常の開発者の更新 | 管理者の更新 |
+GitHubの保護ルールはGitHub上のブランチを対象にします。そのため、Cloneしたローカルのmainに対してファイルを編集したり、コミットを作成したりすることまでは禁止しません。
+
+ローカルで作成したコミットをGitHub上のmainへPushしようとした段階で、その更新が拒否されます。
+
+同じ理由で、Clone済みのコードの変更を禁止したり、mainだけを閲覧できなくしたりする機能でもありません。ブランチ保護と閲覧権限は別の機能です。
+
+## 4. なぜRulesetsではこの設定になるのか
+
+### 4.1 なぜEnforcement statusをActiveにするのか
+
+Rulesetsでは、ルールを定義することと、そのルールを実際に適用することが分かれています。
+
+したがって、更新禁止を設定しても、ルール自体が無効であれば更新は拒否されません。そこで、定義した制限を実際に適用するためにActiveを選択します。
+
+| Enforcement status | 動作 |
+| --- | --- |
+| Active | ルールを適用する |
+| Disabled | 定義を保持したまま適用しない |
+| Evaluate（対応するEnterprise Cloudの機能） | 操作を禁止せず、ルールへの適合性を評価する |
+
+Ruleset nameの `main-read-only` は識別用の名称です。名称にmainと書くだけではmainは保護されません。実際の保護対象はTarget branchesによって決まります。
+
+### 4.2 なぜInclude by patternでmainを指定するのか
+
+Target branchesには、現在のデフォルトブランチを対象にする方法、全ブランチを対象にする方法、名前のパターンで対象を指定する方法があります。
+
+| 指定方法 | 保護される対象 |
+| --- | --- |
+| Include default branch | その時点のデフォルトブランチ |
+| Include all branches | 全ブランチ |
+| Include by pattern: main | mainという名前のブランチ |
+
+現在mainがデフォルトブランチである場合、Include default branchでもmainが対象になります。しかし、両者の意味は同じではありません。
+
+例えば、後からデフォルトブランチをdevelopに変更すると、Include default branchで指定したルールの対象はdevelopになります。mainという名前で指定した場合には、デフォルトブランチが変更されても対象はmainのままです。
+
+今回保護したいのは「現在のデフォルトブランチ」ではなく「mainという名前のブランチ」です。そのため、Include by patternでmainを指定します。全ブランチを指定しないのは、developなどの作業ブランチへの更新まで禁止する必要がないためです。
+
+### 4.3 なぜRestrict updatesとRestrict deletionsの両方が必要なのか
+
+Rulesetsでは、ブランチの作成、更新、削除を別々の規則として扱います。
+
+| 設定 | 制限する操作 |
+| --- | --- |
+| Restrict creations | 対象ブランチの新規作成 |
+| Restrict updates | 対象ブランチへの更新 |
+| Restrict deletions | 対象ブランチの削除 |
+
+Restrict updatesを有効にすると、迂回権限を持たない主体によるmainへの変更が拒否されます。
+
+しかし、ブランチを更新できないことと、ブランチ自体を削除できないことは別です。内容の変更を禁止しても、削除を許す設定のままではブランチそのものを保持するという目的を満たしません。
+
+逆に、Restrict deletionsだけを有効にしても、mainを削除できなくなるだけで、内容の更新は別途禁止されません。
+
+そのため、既存のmainを残したまま変更できない状態にするには、Restrict updatesとRestrict deletionsの両方を有効にします。
+
+では、Restrict creationsはどうでしょうか。これは指定した名前のブランチを新たに作る操作を制限するものです。今回のmainは既に存在しており、禁止したいのはその更新と削除です。新規作成まで禁止する要件はないため、Restrict creationsは無効にします。
+
+### 4.4 なぜBlock force pushesも有効にするのか
+
+Restrict updatesは通常のPushもForce Pushも含めて更新を制限します。そのため、例外を設けない今回の構成では、Block force pushesを無効にしてもRestrict updatesが有効である間はForce Pushによる更新が許可されるわけではありません。
+
+つまり、Block force pushesは今回の更新禁止を成立させるための独立した必須条件ではありません。
+
+一方、Classicのブランチ保護ではForce Pushを許可しない設定が既定であり、RulesetsのBlock force pushesも既定で有効です。今回は従来の設定と対応させるため、既定の有効状態を維持します。
+
+フォーク元からの同期についても、同期によってmainが更新されることを認めないため、同期を許可する設定が表示される場合は有効にしません。REST APIでは更新規則の `update_allows_fetch_and_merge: false` に相当します。
+
+### 4.5 なぜBypass listを空にするのか
+
+Restrict updatesとRestrict deletionsの対象は、単に書き込み権限を持つかどうかで決まるのではありません。Rulesetsでは、対象ルールを迂回する権限を与えられているかどうかも関係します。
+
+例えば、Restrict updatesを有効にしたうえでRepository administratorsをBypass listに登録した場合、通常の開発者の更新は禁止されても、管理者にはルールの例外が認められます。
+
+つまり、更新禁止という規則を作成することと、その規則を管理者にも適用することは別です。規則を強制する対象に管理者を含めるには、管理者に例外を与えない必要があります。
+
+Bypass listには、利用条件に応じて以下のような主体を登録できます。
+
+- リポジトリ管理者、Organization所有者、Enterprise所有者
+- Write、Maintainなどのロール
+- チーム
+- GitHub Apps
+- Dependabot
+
+今回の目的は管理者自身も含めた読み取り専用化なので、どの主体にも例外を与えず、Bypass listを空にします。
+
+規則と例外設定の公式資料：[Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)、[Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)、[REST API — Rules](https://docs.github.com/en/rest/repos/rules)
+
+## 5. ClassicのLock branchと迂回禁止はなぜ両方必要なのか
+
+### 5.1 それぞれが制御するものが違う
+
+ClassicのLock branchはブランチを読み取り専用にし、削除も禁止する設定です。
+
+一方、Do not allow bypassing the above settingsは、ブランチを読み取り専用にする設定ではありません。既に定義されている保護条件を、管理者や保護ルールを迂回できるカスタムロールにも適用するための設定です。
+
+なぜこの区別が必要なのかというと、Classicでは既定で、リポジトリの管理者とBypass branch protections権限を持つカスタムロールが保護条件の適用除外となるためです。
+
+Lock branchは制限の内容を決め、Do not allow bypassing the above settingsはその適用範囲を決めます。
+
+| Lock branch | 迂回禁止 | 通常の開発者 | 管理者 |
 | --- | --- | --- | --- |
-| 無効 | 無効 | 許可 | 許可 |
-| 無効 | 有効 | 許可 | 許可 |
-| 有効 | 無効 | 拒否 | 管理者にも適用される構成とはいえない |
-| 有効 | 有効 | 拒否 | 拒否 |
+| 無効 | 無効 | 更新可 | 更新可 |
+| 無効 | 有効 | 更新可 | 更新可 |
+| 有効 | 無効 | 更新不可 | 保護の適用除外が残る |
+| 有効 | 有効 | 更新不可 | 更新不可 |
 
-この表は設定の意味から導いたものです。Lock branch単独で管理者が必ずPushできるという個別の実測結果を示すものではありません。管理者まで制限するという要件に対しては、ロック固有の挙動に依存せず、公式に定義された適用範囲の設定を使用します。
+この表は、他の保護条件がなく書き込み権限を持つ主体について、設定の意味から整理したものです。Lock branch単独の場合に管理者が実際に更新できるかという個別の操作結果は確認していません。公式仕様の適用除外を踏まえ、管理者にも制限する構成として両方を有効にします。
 
-### 4.2 具体例：個人開発での誤操作
+REST APIでも両者は別の項目です。Lock branchは `lock_branch`、Do not allow bypassing the above settingsは `enforce_admins` に対応します。
 
-作業ブランチに対してPushするつもりが、送信先を `main` にしてしまった場合を考えます。
+### 5.2 一人で開発している場合にも意味があるのか
+
+一人で開発していても、自分自身がリポジトリの管理者である場合は、通常の書き込み権限だけを持つ開発者とは保護条件の適用範囲が異なります。
+
+例えば、developにPushするつもりが、誤ってmainを宛先に指定したとします。
 
 ```bash
 git push origin HEAD:main
 ```
 
-ローカルのHEADとGitHub上の `main` が異なるコミットを指し、Pushが実際に更新を要求する場合、ロックと迂回禁止を有効にした構成では管理者である自分の更新も拒否されます。変更がない場合のPushは更新要求ではないため、コマンドの終了結果だけで保護の成否を判定してはいけません。
+このとき、管理者への適用除外を残している構成では、自分自身にも保護が適用されるとはいえません。迂回禁止を有効にすれば、管理者である自分もロックの制限を受けます。
 
-一方、作業ブランチへのPushはそのブランチに別の制限がない限り継続できます。リポジトリ全体の書き込み権限を取り上げる必要はありません。
+したがって、他の開発者だけを制限したいのなら管理者への適用は必須ではありませんが、自分自身の誤操作も制限したいのであれば有効にする意味があります。
 
-### 4.3 具体例：Pull Request とCIを必須にする場合
+### 5.3 Pull Requestを必須にした場合はどう違うのか
 
-読み取り専用化とは別の目的で `Require a pull request before merging` を設定した場合も、管理者への適用範囲は問題になります。管理者の迂回を許せば、PRを必須にしても管理者の直接Pushを排除する構成にはなりません。
+今度はLock branchを無効にして、Require a pull request before mergingだけを有効にする場合を考えます。
 
-また、`Require status checks to pass before merging` でCIの成功を条件にする場合は、次の違いが生じます。
+この設定はmainを読み取り専用にするものではありません。更新を認めながら、更新方法をPull Request経由に制限するものです。
 
-| 主体とCI結果 | 迂回禁止が無効 | 迂回禁止が有効 |
+管理者に迂回を認めている場合、管理者は通常の開発者とは異なり、その制限を迂回して直接Pushできる場合があります。迂回禁止を有効にすれば、管理者もPull Requestを経由する必要があります。
+
+つまり、Do not allow bypassing the above settingsの目的はロックの強化だけではありません。設定した保護条件を管理者にも適用することです。
+
+### 5.4 テストの成功を必須にした場合はどう違うのか
+
+Require status checks to pass before mergingを有効にして、GitHub Actionsによるテストの成功をマージの条件にする場合も同じです。
+
+| 操作主体・テスト結果 | 迂回禁止：無効 | 迂回禁止：有効 |
 | --- | --- | --- |
 | 通常の開発者・成功 | マージ可 | マージ可 |
 | 通常の開発者・失敗 | マージ不可 | マージ不可 |
 | 管理者・成功 | マージ可 | マージ可 |
-| 管理者・失敗 | 権限による迂回の余地 | マージ不可 |
+| 管理者・失敗 | 迂回によるマージ可 | マージ不可 |
 
-他のマージ条件を満たしていることを前提とした比較です。CIの成功を必須にする場合には、管理者にも同じ条件を適用するのか、特権による例外を認めるのかを決める必要があります。
+他のマージ条件を満たしている場合の比較です。
 
-### 4.4 迂回と設定変更は異なる
+なぜ結果が異なるのかというと、テストが失敗したという事実は両者で同じですが、その失敗を理由とするマージ制限を管理者に適用するかどうかが異なるためです。管理者も含め、テストに失敗した変更をmainへ反映しないという運用なら、迂回禁止を有効にします。
 
-保護設定を変更する権限を持つ管理者は、迂回禁止が有効であっても保護設定を編集できます。
+### 5.5 管理者が保護設定を解除できるなら、迂回禁止には意味がないのか
 
-- 迂回：保護を有効にしたまま、制限に反する操作を実行する。
-- 設定変更：保護条件そのものを変更してから操作する。
+保護ルールを迂回する操作と、保護ルール自体を変更する操作は異なります。
 
-今回禁止するのは前者です。後者まで制限したい場合は、リポジトリ単位の保護設定だけでは足りず、設定管理権限の分離や、組織側から管理される規則を別の要件として設計する必要があります。
+迂回とは、保護ルールを有効にしたまま、その条件に違反する操作を実行することです。設定変更とは、保護ルールを編集して条件そのものを変えることです。
 
-## 5. Rulesets で同じ制限を実現する
+Do not allow bypassing the above settingsを有効にしても、管理者の保護設定の編集権限がなくなるわけではありません。RulesetsでBypass listを空にしても同じです。
 
-### 5.1 Rulesetの構成要素
-
-Rulesetは、名称、適用状態、対象条件、制限項目、例外主体を持つ規則の集合です。Classicのロックと異なり、参照の作成、更新、削除を独立した規則として扱います。
-
-| Classic の設定 | Rulesets の対応 |
+| 管理者による操作 | 制限適用中の結果 |
 | --- | --- |
-| Branch name pattern: main | Target branches: Include by pattern / main |
-| Lock branch | Restrict updates と Restrict deletions |
-| Do not allow bypassing the above settings | Bypass list に例外を登録しない |
-| Allow fork syncing を無効 | 上流との同期を許可しない |
-| Allow force pushes を無効 | Block force pushes |
-| 保護の適用 | Enforcement status: Active |
+| mainへの保護ルールに違反するPush | 禁止 |
+| 保護ルールに違反するマージ | 禁止 |
+| 保護設定の編集・解除 | 編集権限があれば許可 |
 
-これは今回の操作要件に対する対応関係です。両機能のすべての内部仕様が同一という意味ではありません。
+したがって、管理者による意図的な設定変更まで禁止する機能ではありません。しかし、設定を維持している間は、管理者自身も通常の更新操作によって保護条件を無視できないという意味があります。
 
-### 5.2 設定画面を開く
+公式資料：[About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)、[REST API — Branch protection](https://docs.github.com/en/rest/branches/branch-protection)
 
-- 対象リポジトリの `Settings` を開きます。
-- 左側の `Code, planning, and automation` から `Rulesets`、続いて `Rulesets` を選択します。
-- `New ruleset` から `New branch ruleset` を選択します。
+## 6. ClassicとRulesetsは何が違うのか
 
-`New tag ruleset` はタグ、`New push ruleset` はPushされるファイル等の制限を扱うため、今回の参照単位の要件にはBranch rulesetを使用します。[3][5]
+mainを読み取り専用にするという目的に限れば、両方式は同じ操作制限を実現するために利用できます。
 
-### 5.3 名称と適用状態を設定する
+ただし、ClassicはLock branchという一つの機能で読み取り専用化を定義するのに対し、Rulesetsは更新・削除・例外を個別に定義します。この構成の違いは、複数の規則を適用したり、特定の主体にだけ例外を与えたりする場合にも現れます。
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| Ruleset name | `main-read-only` |
-| Enforcement status | `Active` |
+Rulesetsは2023年7月24日に正式提供された機能です。Classicも引き続き提供されています。
 
-名称はルールを識別するラベルであり、対象ブランチを決定するものではありません。
+### 6.1 複数の保護ルールを同時に適用する場合
 
-適用状態には `Active` と `Disabled` があり、対応するEnterprise Cloudの機能では `Evaluate` も利用できます。Disabledは規則を強制しない状態であり、Evaluateも違反操作を拒否する状態ではありません。設定を保存するだけでは要件を満たさないため、Activeを選択します。
+例えば、次の三つの規則を設定する場合を考えます。
 
-### 5.4 Bypass listを空にする
+- 全ブランチでForce Pushを禁止する。
+- mainへの更新を禁止する。
+- developではPull Requestを必須にする。
 
-例外主体は登録しません。画面に既に例外が登録されている場合は、今回のルールに例外が残らないよう確認します。
+Classicでは、一つのブランチに適用されるClassicルールは一つだけです。完全一致するブランチ名を指定したルールは、ワイルドカードによるルールより優先されます。
 
-選択可能な主体はリポジトリの種類やプランに応じて異なります。例えばリポジトリ管理者、OrganizationやEnterpriseの所有者、WriteやMaintainなどのロール、チーム、GitHub Apps、Dependabotが対象になり得ます。[5]
+そのため、全ブランチ用のForce Push禁止ルールを作成しても、main専用ルールやdevelop専用ルールが優先されれば、共通ルールが同時に適用されるわけではありません。共通の条件も各ブランチ専用ルールに含める必要があります。
 
-例外を登録するという操作は、既存のアクセス権限を与える操作ではなく、その主体が対象Rulesetの制限を迂回することを認める操作です。全員の更新を拒否するなら、管理者を含めて登録しない必要があります。
+Rulesetsではこの関係が異なります。対象に一致する複数のRulesetsが同時に適用され、同じ規則に異なる条件が定義されていれば、より厳しい条件が適用されます。
 
-### 5.5 Target branchesを設定する
-
-- `Add a target` を選択します。
-- `Include by pattern` を選択します。
-- パターンに `main` を入力し、追加を確定します。
-- ほかのブランチを含む条件がないことを確認します。
-
-| 指定方法 | 対象の決まり方 |
-| --- | --- |
-| Include by pattern: main | 名前がmainのブランチ |
-| Include default branch | その時点のデフォルトブランチ |
-| Include all branches | 全ブランチ |
-
-デフォルトブランチを `develop` に変更した場合、Include default branchでは保護対象も変化します。今回はデフォルトブランチという役割ではなく、`main` という名前を固定して保護するため、Include by patternを採用します。
-
-ワイルドカードも使用しません。複数のブランチを対象にする意図がないためです。
-
-### 5.6 Branch protections を設定する
-
-| 設定項目 | 設定値 | 理由 |
+| 対象 | 共通Ruleset | 個別Ruleset |
 | --- | --- | --- |
-| Restrict creations | 無効 | 既存のmainの作成制限は今回の要件に含めない |
-| Restrict updates | 有効 | 参照の更新を禁止する |
-| Restrict deletions | 有効 | 参照の削除を禁止する |
-| Block force pushes | 有効 | Force Push禁止の設定を維持する |
-| フォーク元との同期許可（表示される場合） | 無効 | 同期による更新の例外を設けない |
-| その他の制限 | 新規ルールでは追加しない | 更新禁止の成立に不要 |
+| main | Force Push禁止 | 更新禁止 |
+| develop | Force Push禁止 | PR必須 |
+| その他のブランチ | Force Push禁止 | なし |
 
-Restrict updatesと空のBypass listによって通常のPushもForce Pushも拒否されるため、今回の設定におけるBlock force pushesは論理上重複します。ただしClassicの既定のForce Push禁止と対応させ、画面の設定を維持する構成として有効を選びます。これは読み取り専用化の必須条件を増やすという意味ではありません。将来Restrict updatesだけを解除したときにはForce Push禁止が独立して残ります。
+したがって、共通の条件を共通Rulesetにまとめ、ブランチごとに異なる条件を個別Rulesetに分けられます。これは単に設定項目が増えたという違いではなく、複数の規則が適用される仕組み自体の違いです。
 
-Restrict creationsは、対象参照が存在しないときの作成を制限するものです。既存のmainを更新・削除できないことと、mainが存在しない場合の作成を禁止することは別要件です。
+### 6.2 特定のGitHub Appだけに更新を許可する場合
 
-フォークの上流からの同期については、REST APIの `update_allows_fetch_and_merge` を `false` とする構成です。UI上の追加項目の有無は実際のリポジトリで確認します。[6][7]
+一般の開発者と管理者によるmainへの更新を禁止し、リリース専用のGitHub Appにだけ更新を認めたい場合を考えます。
 
-最後に `Create` を選択します。Activeで作成したRulesetは作成時から適用されます。
+ClassicのLock branchには、特定のAppだけをロックの例外にする専用設定はありません。Organization所有リポジトリではRestrict who can push to matching branchesなど、別の保護設定によってPushできる主体を指定する方式が提供されています。
 
-### 5.7 REST API上の設定の表現
+Rulesetsでは、Restrict updatesを有効にしたまま、リリース専用AppをBypass listに登録することで、そのAppを更新禁止ルールの例外にできます。
 
-以下は設定値の対応を確認するための Branch ruleset のJSON例です。実際にリポジトリを更新するためのコマンドではありません。
+さらに、例外を認める方法についても指定できます。
 
-```json
-{
-  "name": "main-read-only",
-  "target": "branch",
-  "enforcement": "active",
-  "bypass_actors": [],
-  "conditions": {
-    "ref_name": {
-      "include": ["refs/heads/main"],
-      "exclude": []
-    }
-  },
-  "rules": [
-    {
-      "type": "update",
-      "parameters": {
-        "update_allows_fetch_and_merge": false
-      }
-    },
-    {
-      "type": "deletion"
-    },
-    {
-      "type": "non_fast_forward"
-    }
-  ]
-}
-```
-
-UIのパターン `main` は、REST APIでは完全な参照名 `refs/heads/main` で表現しています。空の `bypass_actors` は例外なし、`enforcement: active` は強制適用を表します。各規則の型は公式REST API仕様 [7] に対応しています。
-
-## 6. 設定後に何ができるか
-
-次の表は、既存のアクセス権限を持ち、ほかの保護条件を考慮する必要がない場合について、前述の設定から導いた期待動作です。実環境での個別の操作を測定した結果ではありません。
-
-| 操作 | Classic | Rulesets |
+| 迂回方式（選択できる場合） | 直接Pushによる迂回 | PR経由の迂回 |
 | --- | --- | --- |
-| mainの閲覧・Clone・Fetch・Pull | 許可 | 許可 |
-| ローカルmainへのコミット | 許可 | 許可 |
-| mainを起点とする別ブランチの作成 | 許可 | 許可 |
-| 別ブランチへのPush | 許可 | 許可 |
-| mainへの直接Push | 拒否 | 拒否 |
-| mainへのForce Push | 拒否 | 拒否 |
-| mainを対象とするPRの作成 | 許可 | 許可 |
-| mainを更新するPRのマージ | 拒否 | 拒否 |
-| Web画面・APIからmain上のファイルを変更 | 拒否 | 拒否 |
-| mainブランチの削除 | 拒否 | 拒否 |
-| 管理者によるmainの更新 | 拒否 | 拒否 |
-| App・Actionsによるmainの更新 | 拒否を意図 | 拒否 |
-| ルール編集権限者による保護設定の変更 | 許可 | 許可 |
+| Always allow | 許可 | 許可 |
+| For pull requests only | 禁止 | 許可 |
 
-Classicの自動化主体の欄は、保護の例外を設けない構成での期待動作です。実際の認証主体や権限ごとのサーバー挙動は別途確認が必要です。
+ただし、Bypass listは個々の制限項目ではなく、原則としてRuleset全体に対する例外です。
 
-PRを作成することと、PRをマージして対象参照を更新することは異なる操作です。読み取り専用のmainを比較対象として利用したり、変更案のPRを作成したりすることは、この制限自体とは矛盾しません。
+更新禁止と削除禁止を同じRulesetに定義し、そのRulesetの例外としてAppを登録した場合、更新禁止だけが例外になるとは限りません。削除禁止も同じRulesetに含まれているからです。
 
-なお、どちらの方式もmainだけの閲覧禁止や、取得済みソースコードの改変禁止を提供する機能ではありません。
+更新だけを許可し、削除は禁止したいのであれば、更新禁止と削除禁止を別々のRulesetに定義し、更新禁止側だけに例外を登録します。
 
-## 7. ClassicとRulesetsの機能比較
+このように、Rulesetsでは制限をどの単位でまとめるかが、例外の適用範囲にも関係します。今回のmain読み取り専用化では誰にも例外を認めないため、更新禁止と削除禁止を一つのRulesetにまとめても目的に反しません。
 
-記号の意味は、対応＝専用の設定で実現、条件付き＝プラン・対象・設定方法に制約、非対応＝その方式に専用設定がない、です。GitHub Actions等を追加して実現する独自の仕組みは比較対象外とします。
+### 6.3 保護対象そのものの違い
+
+Classicが対象とするのはブランチです。Rulesetsでは、ブランチ、タグ、Pushされるファイルに対する規則をそれぞれ設定する機能が提供されています。
+
+| 種類 | 制御する対象 |
+| --- | --- |
+| Branch ruleset | ブランチ |
+| Tag ruleset | Gitタグ |
+| Push ruleset | Pushされるファイルなど |
+
+例えば、公開済みのタグ `v1.0.0` の変更・削除禁止はTag ruleset、ZIPファイルのPush禁止は対応プランのPush rulesetで扱います。コミットメッセージやブランチ名の形式を制限する規則も、対応するプランで利用できます。
+
+今回選択するのはBranch rulesetです。対象がmainというブランチの更新・削除であり、タグやファイルの種類を制限したいわけではないためです。
+
+### 6.4 読み取り専用化を一時的に解除する場合
+
+mainを普段は読み取り専用にし、リリース時だけ更新する場合を考えます。
+
+Classicでは、Lock branchなど必要な保護設定を変更し、更新後に設定を戻します。
+
+Rulesetsでは、Enforcement statusをDisabledに変更することで、規則の定義を保持したまま適用を停止できます。更新後はActiveに戻すことで、保存していた規則を再び適用します。
+
+この違いは、制限内容を編集することと、定義済みの制限を適用することがRulesetsでは分離されているために生じます。
+
+ただし、別の有効なRulesetやClassicルールが同じブランチを制限している場合は、その制限まで解除されるわけではありません。
+
+### 6.5 機能比較
 
 | 機能 | Classic | Rulesets |
 | --- | --- | --- |
-| 読み取り専用化・削除禁止 | 対応 | 対応 |
-| Force Push禁止 | 対応 | 対応 |
-| 対象参照の作成制限 | 条件付き | 対応 |
-| PR・レビュー・CI成功の必須化 | 対応 | 対応 |
+| 読み取り専用化 | 対応 | 対応 |
+| 直接Push・Force Pushの制限 | 対応 | 対応 |
+| 削除禁止 | 対応 | 対応 |
+| 作成制限 | 条件付き | 対応 |
+| PR・レビュー・テストの必須化 | 対応 | 対応 |
 | 署名付きコミットの必須化 | 対応 | 対応 |
-| マージ方式の規則単位の指定 | 条件付き | 対応 |
+| マージ方式の指定 | 条件付き | 対応 |
 | 管理者への制限適用 | 対応 | 対応 |
-| 特定主体への例外 | 条件付き | 対応 |
-| 一つのブランチへの複数ルール合成 | 非対応 | 対応 |
-| 複数パターンの指定・対象の除外 | 条件付き | 対応 |
-| ルールの名称 | 非対応 | 対応 |
-| 定義を保ったまま全体を無効化 | 非対応 | 対応 |
+| 特定主体への例外設定 | 条件付き | 対応 |
+| 複数ルールの合成 | 非対応 | 対応 |
+| 複数パターン・対象の除外 | 条件付き | 対応 |
+| ルールへの名称設定 | 非対応 | 対応 |
+| 定義を維持した一時無効化 | 非対応 | 対応 |
 | JSONのインポート・エクスポート | 専用機能なし | 対応 |
-| 読み取り権限での規則一覧確認 | 同等の専用機能なし | 対応 |
+| 読み取り権限によるルール一覧閲覧 | 同等の専用機能なし | 対応 |
 | タグの保護 | 非対応 | 対応 |
-| 複数リポジトリへの組織単位の適用 | 非対応 | 条件付き |
-| コミットメタデータ・ブランチ名の制限 | 非対応 | 条件付き |
-| ファイルパス・拡張子・サイズのPush制限 | 非対応 | 条件付き |
-| ロック時のFork同期 | Allow fork syncing | 更新規則に対応するAPIパラメーターあり |
+| 複数リポジトリへの一括適用 | 非対応 | 条件付き |
+| コミットメッセージ・ブランチ名の形式制限 | 非対応 | 条件付き |
+| ファイルパス・拡張子・サイズによるPush制限 | 非対応 | 条件付き |
 
-RulesetsはBranch、Tag、Pushなどの種類を持ちます。表中の機能がすべて一つのBranch rulesetで利用できるわけではありません。例えばファイルに対するPush制限は対応プランのPush rulesetで扱います。Classicにもアクセス権限や個別の保護条件による例外設定が存在するため、すべての例外制御が不可能と解釈してはいけません。[1][3][5][6][7][8]
+条件付きの項目はプラン、リポジトリの種類、Rulesetの種類などによって利用条件が異なります。非対応はその方式に専用機能がないことを意味します。
 
-### 7.1 共通ルールと個別ルールの合成
+公式資料：[About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)、[Repository Rules are generally available](https://github.blog/changelog/2023-07-24-repository-rules-are-generally-available/)
 
-例えば、すべての開発ブランチでForce Pushを禁止し、mainは更新禁止、developはPR必須とする場合を考えます。
+## 7. 両方式を同時に設定する必要はあるのか
 
-Classicでは、一つのブランチに有効となるClassicルールは一つです。完全一致する名前の規則はパターン規則に優先するため、main専用・develop専用の規則にも必要な共通条件をそれぞれ含めなければなりません。単に共通ルールと個別ルールを作成するだけでは、両者が合成されるわけではありません。
+ClassicとRulesetsは排他的な機能ではありません。両方の条件が同じブランチに適用されている場合、その両方を満たす必要があります。
 
-Rulesetsでは、例えば次のように責務を分けられます。
+例えば、ClassicでPull Requestを必須にし、Rulesetsでテストの成功を必須にしている場合、Pull Requestを作成しただけではマージできず、テストの成功も必要です。
 
-| Rulesetの例 | 対象 | 制限 |
+同じように、一方のルールで更新を許可しても、もう一方のルールが更新を禁止していれば更新できません。
+
+したがって、ClassicとRulesetsの両方で読み取り専用化しても、その目的に対する設定が重複するだけです。mainの更新・削除を禁止するという目的には、どちらか一方の方式で必要な制限を定義すれば足ります。
+
+また、Pull Requestを必須にするだけの設定は、条件を満たした更新を許可するので読み取り専用化とは異なります。リポジトリ全体をアーカイブする方法も、main以外のブランチにまで対象が広がるため、今回の目的とは異なります。
+
+## 8. 利用できる契約プラン
+
+GitHub.comでは、Classicのブランチ保護とリポジトリ単位のBranch rulesetについて、以下の利用条件が公式資料に記載されています。
+
+| 契約プラン | Public | Private |
 | --- | --- | --- |
-| common-no-force-push | 全ブランチ | Block force pushes |
-| main-read-only | main | 更新・削除禁止 |
-| develop-pull-request | develop | PR必須 |
+| GitHub Free（個人） | 対応 | 非対応 |
+| GitHub Free（Organization） | 対応 | 非対応 |
+| GitHub Pro | 対応 | 対応 |
+| GitHub Team | 対応 | 対応 |
+| GitHub Enterprise Cloud | 対応 | 対応 |
 
-対象に一致する複数の有効な規則が合成されるため、共通条件の定義を各規則へ複製せずに管理できます。同じ種類の規則に異なる制限値がある場合は、より厳しい条件が適用されます。[2][3]
+設定にはリポジトリの管理権限、または該当するルールの編集権限が必要です。Push rulesetsなどの追加機能には別の利用条件があります。
 
-これは複数ルールを必要とする場合の構成例であり、今回のmain読み取り専用化だけのために追加のルールを作る必要はありません。
+## 9. どちらを選ぶべきか
 
-### 7.2 例外を特定の自動化主体に限定する場合
+mainの読み取り専用化だけを目的とするなら、ClassicのLock branchとDo not allow bypassing the above settingsを使用しても、RulesetsのRestrict updatesとRestrict deletions、空のBypass listを使用しても、要求する制限を実現するための構成になります。
 
-仮にmainの通常更新は禁止し、リリース専用GitHub Appだけに更新を認めるという別要件が生じた場合を考えます。
+それでも新規に設定する場合は、Rulesetsを選択します。
 
-ClassicにはOrganizationリポジトリを対象としたPush主体の制限などがありますが、Lock branch専用のApp別ロック例外を設定する仕組みとは異なります。
+理由は、更新を禁止する規則、削除を禁止する規則、適用対象、迂回の例外、ルール自体の有効・無効がそれぞれ独立して設定されるためです。何を禁止するのか、誰を例外にするのか、いつ適用するのかを別々に管理できます。
 
-Rulesetsでは、更新禁止のRulesetに対象Appの迂回を登録する構成を検討できます。利用できる主体や迂回モードはプランとルールの種類に依存します。
+さらに、共通ルールと個別ルールを同時に適用することや、特定のAppだけに更新を許可することが必要になった場合にも、同じ仕組みで対応できます。
 
-| 迂回モード（選択できる場合） | 直接Pushによる迂回 | PR経由の迂回 |
-| --- | --- | --- |
-| Always allow | 認める | 認める |
-| For pull requests only | 認めない | 認める |
+ただし、これらの管理上の違いがあるからといって、既にClassicでmainの読み取り専用化が実現されている場合まで変更する必要はありません。既存の保護ルールが要求を満たし、Rulesets固有の機能を必要としていないのであれば、Classicを維持することも妥当です。
 
-PR限定の迂回は、例外主体にもPRの作成を要求したい場合に利用します。
+新規に設定する場合は、第1章のRulesetsの手順に従い、Active、mainのみ、Bypass listなし、Restrict updatesとRestrict deletionsを有効にする構成を採用します。
 
-迂回対象は原則としてそのRuleset全体です。更新だけを例外にし、削除は禁止したいなら、更新禁止と削除禁止を別々のRulesetに定義し、更新側だけに例外を登録する構成にする必要があります。どちらの場合も対象Appに元々必要なアクセス権限があることが前提です。
+## 参考資料
 
-今回は自動化への更新例外も不要なので、Rulesetを分割せず、Bypass listを空にする構成を採用します。
+2026年12月7日に公式ドキュメントとREST API仕様を参照しました。操作結果は公式仕様から導いたものであり、実際のリポジトリで管理者によるPushなどを検証した結果ではありません。画面の表示項目は契約プランなどによって異なります。
 
-### 7.3 保護対象の広がり
-
-Branch rulesetはブランチ、Tag rulesetはタグを対象にします。例えば、公開済みのリリースタグの更新や削除を禁止する場合はTag rulesetが適しています。
-
-対応プランのPush rulesetでは、ファイル拡張子、パス、パス長、ファイルサイズなどに基づく制限が可能です。対応するメタデータ規則では、コミットメッセージやブランチ名の形式も制限できます。
-
-これらは機能の違いを示す例です。mainを読み取り専用にするための追加設定ではありません。
-
-### 7.4 定義の保持と有効・無効の切り替え
-
-リリースのために将来mainを一時的に更新する運用では、Classicはロックなどの個別設定を変更して更新後に戻す必要があります。
-
-Rulesetsは定義を保持したままActiveとDisabledを切り替えられます。ただしDisabledにしても、そのブランチを対象とする他のRulesetやClassicルールは引き続き適用されます。単一のRulesetを無効にしたことは、すべての更新条件が解除されたことを意味しません。
-
-この機能は将来の運用変更に対する管理方式の違いであり、現在の読み取り専用の要件を満たすためにロック解除を繰り返す必要はありません。
-
-### 7.5 両方を設定した場合
-
-ClassicとRulesetsは併用できます。例えばClassicがPRを必須とし、RulesetsがCI成功を必須とするなら、両方の条件を満たした更新が必要になります。一方の規則が許可していても、適用される他の規則が拒否すれば更新は成立しません。
-
-読み取り専用化の同じ要件を二重に定義する理由はありません。設定変更時に片方を見落とすと、意図した動作に戻らないためです。
-
-## 8. 設定の確認方法
-
-### 8.1 設定値と適用先の確認
-
-Rulesetsを作成した後は、Rulesets一覧で対象の名称、Active、対象パターン、例外の有無、更新・削除規則を確認します。ルールが存在するという事実だけでは、実際に対象へ適用されていることの根拠にはなりません。
-
-REST APIでも次の読み取り用エンドポイントから確認できます。[7]
-
-```bash
-gh api repos/OWNER/REPOSITORY/rules/branches/main
-```
-
-OWNERとREPOSITORYは実際の所有者名とリポジトリ名に置き換えます。これはGitHub CLIで認証済みであることを前提とし、参照を更新しない確認操作です。対象ブランチに適用される有効なRulesetsの規則が返りますが、Classicの保護状態を網羅するエンドポイントではありません。
-
-個別のRuleset定義を確認する場合は、規則のIDを指定します。
-
-```bash
-gh api repos/OWNER/REPOSITORY/rulesets/RULESET_ID
-```
-
-迂回主体の詳細は、呼び出し元が必要な管理権限を持たない場合には返らないことがあります。応答に項目がないことを、空のリストと同一視してはいけません。管理権限のある画面での設定確認と区別します。
-
-Classicの保護設定については、必要な管理権限を持つ認証主体で次のエンドポイントを使用します。[4]
-
-```bash
-gh api repos/OWNER/REPOSITORY/branches/main/protection
-```
-
-### 8.2 操作による受入確認
-
-設定の確認と動作確認は別です。実際のリモート参照を意図せず変更しないよう、動作試験には同じ規則を設定した検証用リポジトリを使用します。
-
-| 確認対象 | 試験内容 | 合格条件 |
-| --- | --- | --- |
-| 読み取り | mainをFetchする | 既存の読み取り権限で取得できる |
-| 通常更新 | 異なるコミットへのPush | 拒否され、参照が変わらない |
-| Force Push | 非fast-forward更新を要求 | 拒否され、参照が変わらない |
-| PR | mainを更新するPRをマージ | 拒否され、参照が変わらない |
-| 削除 | main相当の検証対象参照の削除 | 拒否され、参照が存在する |
-| 例外 | 管理者・書き込み権限を持つApp等で更新を要求 | 各主体の更新が拒否される |
-| 対象外 | 別の作業ブランチにPush | 他の規則に違反しなければ成功する |
-
-デフォルトブランチの削除は別の理由でも拒否され得ます。削除規則そのものを確認する場合は、検証対象をデフォルトブランチではない参照にして、権限や他の制限による拒否と区別します。
-
-コマンドが失敗したという事実だけで、意図したルールが働いたとは断定しません。更新前後のコミットID、拒否理由、実行主体、対象に適用された規則を照合します。
-
-## 9. 根拠資料と確認範囲
-
-以下はGitHubが公開する仕様資料です。設定値と機能の説明は公式ドキュメントおよびREST API契約を優先し、正式リリース情報は提供経緯の確認に使用しました。
-
-- [1] [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) — ロック、管理者への適用、Force Push・削除の制限。
-- [2] [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule) — Classicの操作手順とパターンの優先順位。
-- [3] [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) — 利用条件、適用状態、複数規則の合成。
-- [4] [REST API endpoints for protected branches](https://docs.github.com/en/rest/branches/branch-protection) — Classicの設定値と取得API。
-- [5] [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) — Rulesetsの設定手順、対象と迂回主体。
-- [6] [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) — 作成、更新、削除、Force Pushなどの制限。
-- [7] [REST API endpoints for rules](https://docs.github.com/en/rest/repos/rules) — RulesetsのJSON契約と有効な規則の取得API。
-- [8] [GitHub Enterprise Cloud: Creating rulesets for a repository](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository) — Evaluateと契約プランに依存する機能。
-- [9] [Repository Rules are generally available](https://github.blog/changelog/2023-07-24-repository-rules-are-generally-available/) — 2023年7月24日の正式提供告知。
-- [10] [GitHub Docsの公開ソース](https://github.com/github/docs) — 公式ドキュメントの原稿。
-
-2023年の正式提供告知と2026年12月7日に参照した公式仕様を区別して使用しています。公式ページの最終改訂日は確認できていません。また、GitHubサーバー側の非公開の保護実装、各アカウントでの実際の画面表示やPush結果については実測していません。本記事の動作表は指定の条件から導いた期待値です。
-
-## 10. 結論：どちらを選択するか
-
-mainを更新・削除できない状態にするという要求に限れば、ClassicのLock branchと管理者への制限適用でも、Rulesetsの更新・削除禁止と例外なしの構成でも実現できます。
-
-新規に設定する場合は、Branch rulesetを選択します。理由は読み取り専用化の強度に差があるからではなく、次のような設計上の違いにあります。
-
-- 更新と削除を独立した操作として定義できるため、各規則の目的を設定値から判断できる。
-- 対象、適用状態、例外主体、制限内容が別々に表現されるため、管理者を例外にしていないことを確認できる。
-- 名前がmainの参照だけを対象とし、デフォルトブランチの変更と保護対象を分離できる。
-- ルールの定義を保持して適用状態を変更できる。
-- 必要になった場合には共通規則とブランチ固有の規則を合成でき、同じ制限を各規則に複製する必要がない。
-
-一方、既存のClassicルールで今回の要件を満たしており、これらの管理機能を必要としないなら、そのまま維持する判断も成立します。方式を新しくすること自体は目的ではありません。
-
-新規設定時の最終チェックリストは以下のとおりです。
-
-| 設定 | 採用値 |
-| --- | --- |
-| 種類 | New branch ruleset |
-| 名称 | `main-read-only` |
-| Enforcement status | Active |
-| Bypass list | 登録なし |
-| Target branches | Include by pattern: `main` のみ |
-| Restrict creations | 無効 |
-| Restrict updates | 有効 |
-| Restrict deletions | 有効 |
-| Block force pushes | 有効 |
-| Fork同期許可（表示される場合） | 無効 |
-| その他の保護条件 | 新規の読み取り専用ルールには追加しない |
-
-この構成は、管理者自身を含めてGitHub上のmainの更新と削除を禁止しつつ、既存の閲覧権限と対象外のブランチでの開発を維持する、という当初の要求に対応します。
+- [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+- [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
+- [About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+- [Creating rulesets for a repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
+- [Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+- [REST API — Branch protection](https://docs.github.com/en/rest/branches/branch-protection)
+- [REST API — Rules](https://docs.github.com/en/rest/repos/rules)
+- [GitHub Enterprise Cloud — Creating rulesets for a repository](https://docs.github.com/en/enterprise-cloud@latest/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
+- [GitHub Docsの公開ソース](https://github.com/github/docs)

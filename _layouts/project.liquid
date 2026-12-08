@@ -19,5 +19,11 @@ layout: page
   {{ content }}
 {% endif %}
 
+{% assign repository_url = page.repository_url | default: '' | strip %}
+{% if repository_url != empty %}
+  <h2>ソースコード</h2>
+  <p><a href="{{ repository_url | escape }}"><i class="fa-brands fa-github" aria-hidden="true"></i> {{ repository_url | remove_first: 'https://github.com/' | escape }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></p>
+{% endif %}
+
 <p><a href="{{ '/career/' | relative_url }}#career-{{ page.career_id | escape }}">関連する職務経歴を見る</a></p>
 <p><a href="{{ '/projects/' | relative_url }}">開発実績の一覧へ</a></p>

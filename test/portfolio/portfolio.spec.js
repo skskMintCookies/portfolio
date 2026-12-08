@@ -751,3 +751,95 @@ for (const theme of themes) {
     }
   });
 }
+
+for (const viewport of viewports) {
+  test(`開発実績のソースコード公開先（${viewport.width}px）`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const repositoryUrl = "https://github.com/skskMintCookies/shusousei";
+    const response = await page.goto("/projects/nearby-card-game/");
+    expect(response.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "ソースコード", exact: true })).toBeVisible();
+    const repositoryLink = page.getByRole("link", { name: "skskMintCookies/shusousei", exact: true });
+    await expect(repositoryLink).toBeVisible();
+    await expect(repositoryLink).toHaveAttribute("href", repositoryUrl);
+    await expect(page.getByRole("link", { name: "関連する職務経歴を見る" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "開発実績の一覧へ" })).toBeVisible();
+    const unconfiguredResponse = await page.goto("/projects/browser-game/");
+    expect(unconfiguredResponse.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "ソースコード", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "skskMintCookies/shusousei", exact: true })).toHaveCount(0);
+  });
+}
+
+const sectionHeadingPaths = [
+  paths.home, paths.skills, paths.philosophy, "/projects/nearby-card-game/",
+  "/blog/2026/what-makes-a-professional-engineer/"
+];
+
+async function assertSectionHeadingStyle(heading) {
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS("border-bottom-style", "solid");
+  await expect(heading).toHaveCSS("border-bottom-width", "1px");
+  const result = await heading.evaluate(element => {
+    const style = getComputedStyle(element);
+    const probe = document.createElement("span");
+    probe.style.color = "var(--global-divider-color)";
+    element.append(probe);
+    const dividerColor = getComputedStyle(probe).color;
+    probe.remove();
+    return { colorMatches: style.borderBottomColor === dividerColor, padding: parseFloat(style.paddingBottom), margin: parseFloat(style.marginBottom) };
+  });
+  expect(result.colorMatches).toBeTruthy();
+  expect(result.padding).toBeGreaterThan(0);
+  expect(result.margin).toBeGreaterThan(0);
+}
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`本文の見出し階層と区切り：${theme} ${viewport.width}px`, async ({ page }) => {
+      test.setTimeout(crawlTimeout);
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      for (const path of sectionHeadingPaths) {
+        const response = await page.goto(path);
+        expect(response.ok()).toBeTruthy();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const headings = page.locator(".post > article > h2, .post > article.post-content > #markdown-content > h2");
+        expect(await headings.count()).toBeGreaterThan(0);
+        for (const heading of await headings.all()) await assertSectionHeadingStyle(heading);
+        const hierarchy = await page.locator(".post > article > h3, .post > article.post-content > #markdown-content > h3").evaluateAll(elements => elements.map(element => {
+          const style = getComputedStyle(element);
+          const parent = element.parentElement;
+          const section = Array.from(parent.children).find(child => child.tagName === "H2" && child !== parent.firstElementChild);
+          return {
+            border: parseFloat(style.borderBottomWidth),
+            top: parseFloat(style.marginTop),
+            bottom: parseFloat(style.marginBottom),
+            followsSection: element.previousElementSibling?.tagName === "H2",
+            sectionTop: section ? parseFloat(getComputedStyle(section).marginTop) : null
+          };
+        }));
+        for (const heading of hierarchy) {
+          expect(heading.border).toBe(0);
+          expect(heading.bottom).toBeGreaterThan(0);
+          expect(heading.top).toBeGreaterThan(0);
+          if (heading.sectionTop !== null) expect(heading.top).toBeLessThan(heading.sectionTop);
+          if (heading.followsSection) expect(heading.top).toBe(heading.bottom);
+        }
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+        expect(overflow, path).toBeFalsy();
+      }
+      const careerResponse = await page.goto(paths.career);
+      expect(careerResponse.ok()).toBeTruthy();
+      const careerHeadings = page.locator(".cv > .card > h2");
+      expect(await careerHeadings.count()).toBeGreaterThan(0);
+      for (const heading of await careerHeadings.all()) await assertSectionHeadingStyle(heading);
+      await expect(page.locator(".portfolio-career-entry h3").first()).toHaveCSS("border-bottom-width", "0px");
+      await ready(page, paths.projects);
+      const cardHeading = page.locator(".portfolio-project .card-title").first();
+      await expect(cardHeading).toHaveCSS("border-bottom-width", "0px");
+      await ready(page, paths.blog);
+      await expect(page.locator(".post-list h2").first()).toHaveCSS("border-bottom-width", "0px");
+    });
+  }
+}

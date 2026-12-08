@@ -5,6 +5,12 @@ const ASCENDING = "asc";
 const DESCENDING = "desc";
 const collator = new Intl.Collator("ja", { numeric: true, sensitivity: "base" });
 const normalize = value => value.normalize("NFKC").toLocaleLowerCase("ja").trim();
+const FILTER_STATE = Object.freeze({ INITIALIZING: "initializing", READY: "ready", FAILED: "failed" });
+
+function failInitialization(root, error) {
+  root.dataset.filterState = FILTER_STATE.FAILED;
+  console.error("Portfolio filter initialization or rendering failed", error);
+}
 
 function initializeFilter(root) {
   const form = root.querySelector("[data-filter-controls]");
@@ -119,6 +125,12 @@ function initializeFilter(root) {
     appliedSort = sort;
   }
 
+  function reveal() {
+    if (root.dataset.filterState !== FILTER_STATE.INITIALIZING) return;
+    form.hidden = false;
+    root.dataset.filterState = FILTER_STATE.READY;
+  }
+
   async function apply() {
     const revision = ++renderRevision;
     const terms = normalize(keyword.value).split(/\s+/u).filter(Boolean);
@@ -137,6 +149,7 @@ function initializeFilter(root) {
       }
       if (records === null) {
         count.textContent = "記事を読み込んでいます…";
+        reveal();
         try {
           await loadRecords();
         } catch {
@@ -163,9 +176,14 @@ function initializeFilter(root) {
     empty.hidden = visible !== 0;
   }
 
-  function update() {
-    syncUrl();
-    void apply();
+  async function update() {
+    try {
+      syncUrl();
+      await apply();
+      reveal();
+    } catch (error) {
+      failInitialization(root, error);
+    }
   }
 
   form.addEventListener("submit", event => {
@@ -189,8 +207,13 @@ function initializeFilter(root) {
     });
   }
   restore();
-  update();
-  form.hidden = false;
+  void update();
 }
 
-document.querySelectorAll("[data-filter-root]").forEach(initializeFilter);
+document.querySelectorAll("[data-filter-root]").forEach(root => {
+  try {
+    initializeFilter(root);
+  } catch (error) {
+    failInitialization(root, error);
+  }
+});

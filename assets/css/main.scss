@@ -33,6 +33,19 @@ body { overflow-wrap: anywhere; }
 .portfolio-project-icon { color: var(--global-text-color-light); }
 
 [data-filter-root] [hidden] { display: none !important; }
+@media not all and (scripting: none) {
+  [data-filter-root][data-filter-state="initializing"],
+  [data-filter-root][data-filter-state="initializing"] * {
+    visibility: hidden !important;
+  }
+}
+.portfolio-filter-init-error { display: none; }
+[data-filter-root][data-filter-state="failed"] > :not([data-filter-init-error]) {
+  display: none !important;
+}
+[data-filter-root][data-filter-state="failed"] > [data-filter-init-error] {
+  display: block;
+}
 .portfolio-filter {
   display: grid;
   gap: .75rem;

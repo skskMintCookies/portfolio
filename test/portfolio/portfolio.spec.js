@@ -139,7 +139,7 @@ const fixtureResults = `<ul class="post-list">${fixtureRows.join("")}</ul>`;
 async function openFilterFixture(page) {
   await page.route("**" + fixturePath, route => route.fulfill({
     contentType: "text/html",
-    body: `<!doctype html><html lang="ja"><body><div data-filter-root data-filter-total="${fixtureTotal}"><form data-filter-controls hidden><input name="q" type="search"><select name="tag"><option value="">すべて</option><option value="target">対象</option><option value="other">その他</option></select><p data-filter-count></p><button type="reset">条件を解除</button></form><p data-filter-empty hidden>該当なし</p><div data-filter-paged><ul>${fixtureRows.slice(0, fixturePageSize).join("")}</ul><nav>ページ移動</nav></div><p data-filter-error hidden>読み込み失敗</p><div data-filter-matches data-filter-source="${fixtureSource}" hidden></div></div><script type="module" src="/assets/js/portfolio-filter.js"></script></body></html>`
+    body: `<!doctype html><html lang="ja"><body><div data-filter-root data-filter-state="initializing" data-filter-total="${fixtureTotal}"><form data-filter-controls hidden><input name="q" type="search"><select name="tag"><option value="">すべて</option><option value="target">対象</option><option value="other">その他</option></select><p data-filter-count></p><button type="reset">条件を解除</button></form><p data-filter-empty hidden>該当なし</p><div data-filter-paged><ul>${fixtureRows.slice(0, fixturePageSize).join("")}</ul><nav>ページ移動</nav></div><p data-filter-error hidden>読み込み失敗</p><div data-filter-matches data-filter-source="${fixtureSource}" hidden></div></div><script type="module" src="/assets/js/portfolio-filter.js"></script></body></html>`
   }));
   await ready(page, fixturePath);
 }
@@ -424,4 +424,143 @@ test("コードコピーの成功と失敗を表示状態へ反映する", async
   await expect(button).toHaveAttribute("aria-label", "コピーできませんでした。もう一度お試しください");
   await expect(button.locator(".fa-circle-exclamation")).toHaveCount(1);
   await expect(button.locator(".fa-clipboard-check")).toHaveCount(0);
+});
+
+const filterRoot = "[data-filter-root]";
+const filterScriptPattern = "**/assets/js/portfolio-filter.js";
+const initializationError = "[data-filter-init-error]";
+
+async function deferFilterScript(page) {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(filterScriptPattern, async route => {
+    await pending;
+    await route.continue();
+  });
+  return release;
+}
+
+async function assertInitialRegionHidden(page) {
+  const root = page.locator(filterRoot);
+  await expect(root).toHaveAttribute("data-filter-state", "initializing");
+  await expect(root).toHaveCSS("visibility", "hidden");
+  await expect(page.locator(selectors.form)).toBeHidden();
+  await expect(visibleRecords(page)).toHaveCount(0);
+}
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`初期描画を条件確定まで保留する：${theme} ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      const release = await deferFilterScript(page);
+      try {
+        await page.goto(paths.projects + "?technology=java", { waitUntil: "commit" });
+        await expect(page.getByRole("heading", { name: "開発実績", exact: true })).toBeVisible();
+        await assertInitialRegionHidden(page);
+        await expect(page.locator(selectors.records)).toHaveCount(18);
+      } finally {
+        release();
+      }
+      await expect(page.locator(filterRoot)).toHaveAttribute("data-filter-state", "ready");
+      await expect(page.locator('select[name="technology"]')).toHaveValue("java");
+      await expect(visibleRecords(page)).toHaveCount(8);
+      await expect(page.locator(selectors.count)).toHaveText(countText(8, 18));
+    });
+  }
+}
+
+for (const path of [paths.projects, paths.skills + "?q=Java&sort=technology:desc", paths.projects + "?technology=java&category=web"]) {
+  test(`通常・複合条件・ソートの初期描画：${path}`, async ({ page }) => {
+    const release = await deferFilterScript(page);
+    try {
+      await page.goto(path, { waitUntil: "commit" });
+      await assertInitialRegionHidden(page);
+    } finally {
+      release();
+    }
+    await expect(page.locator(filterRoot)).toHaveAttribute("data-filter-state", "ready");
+    await expect(page.locator(selectors.form)).toBeVisible();
+    const expected = await page.locator(selectors.records).evaluateAll((elements, search) => {
+      const params = new URLSearchParams(search);
+      const terms = (params.get("q") || "").normalize("NFKC").toLocaleLowerCase("ja").trim().split(/\s+/u).filter(Boolean);
+      return elements.filter(element => {
+        const facets = JSON.parse(element.dataset.filterValues);
+        const keywords = element.dataset.filterKeywords.normalize("NFKC").toLocaleLowerCase("ja");
+        return terms.every(term => keywords.includes(term)) && Object.entries(facets).every(([key, values]) => !params.get(key) || values.includes(params.get(key)));
+      }).length;
+    }, new URL(page.url()).search);
+    await expect(visibleRecords(page)).toHaveCount(expected);
+    if (path.startsWith(paths.skills)) {
+      await expect(page.locator('[data-sort-key="technology"]').locator("..")).toHaveAttribute("aria-sort", "descending");
+    }
+  });
+}
+
+test("ブログは初回の資産取得中も未絞り込み記事を表示しない", async ({ page }) => {
+  const releaseScript = await deferFilterScript(page);
+  let releaseResults;
+  const pending = new Promise(resolve => { releaseResults = resolve; });
+  await page.route("**/assets/blog/search-results.html", async route => {
+    await pending;
+    await route.continue();
+  });
+  try {
+    await page.goto(paths.blog + "?tag=GitHub", { waitUntil: "commit" });
+    await assertInitialRegionHidden(page);
+    releaseScript();
+    await expect(page.locator(selectors.form)).toBeVisible();
+    await expect(page.locator(selectors.count)).toHaveText("記事を読み込んでいます…");
+    await expect(visibleRecords(page)).toHaveCount(0);
+    await expect(page.locator(selectors.paged)).toBeHidden();
+  } finally {
+    releaseScript();
+    releaseResults();
+  }
+  await expect(page.locator(selectors.matches)).toBeVisible();
+  await expect(page.locator(selectors.count)).not.toHaveText("記事を読み込んでいます…");
+  const visible = await getRecords(visibleRecords(page));
+  expect(visible.length).toBeGreaterThan(0);
+  expect(visible.every(record => record.facets.tag.includes("GitHub"))).toBeTruthy();
+});
+
+test("初期化スクリプトの取得失敗時に未確定一覧を表示しない", async ({ page }) => {
+  await page.route(filterScriptPattern, route => route.abort());
+  await page.goto(paths.projects + "?technology=java");
+  await expect(page.locator(filterRoot)).toHaveAttribute("data-filter-state", "failed");
+  await expect(page.locator(initializationError)).toBeVisible();
+  await expect(visibleRecords(page)).toHaveCount(0);
+});
+
+test("JavaScript無効時は静的な一覧を閲覧できる", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    const baseURL = test.info().project.use.baseURL;
+    await page.goto(new URL(paths.projects, baseURL).href);
+    await expect(visibleRecords(page)).toHaveCount(18);
+    await expect(page.locator(selectors.form)).toBeHidden();
+    await expect(page.getByText("JavaScriptを有効にすると、検索・絞り込みを利用できます。")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test("詳細ページから技術リンクで遷移しても初期の全件表示が発生しない", async ({ page }) => {
+  await page.goto("/projects/banking-controls/");
+  const link = page.locator('.portfolio-technology-list a[href$="?technology=java"]');
+  const release = await deferFilterScript(page);
+  try {
+    const navigation = page.waitForURL(/\/projects\/\?technology=java$/, { waitUntil: "commit" });
+    const click = link.click({ noWaitAfter: true });
+    await navigation;
+    await expect(page).toHaveURL(/\/projects\/\?technology=java$/);
+    await assertInitialRegionHidden(page);
+    release();
+    await click;
+  } finally {
+    release();
+  }
+  await expect(page.locator(filterRoot)).toHaveAttribute("data-filter-state", "ready");
+  await expect(visibleRecords(page)).toHaveCount(8);
 });

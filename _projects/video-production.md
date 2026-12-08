@@ -14,17 +14,11 @@ layout: page
 importance: 18
 description: 企業PR動画の制作・運用と動画編集技術の指導。
 permalink: /projects/video-production/
+career_id: independent-activities
 ---
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -32,7 +26,9 @@ permalink: /projects/video-production/
 
 ## 担当業務・実装内容
 
-- 企業PR動画の企画立案、制作、編集、公開を担当。
-- 動画編集ソフトの操作方法と編集技術を指導。
+- 企業PR動画の企画立案、制作、編集、公開、運用を担当。
+- 動画編集ソフトウェアの操作方法と編集技術を指導。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

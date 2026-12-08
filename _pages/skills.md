@@ -22,3 +22,5 @@ pretty_table: true
   {% endfor %}
   </tbody>
 </table>
+
+[資格取得情報を見る]({{ '/qualifications/' | relative_url }})

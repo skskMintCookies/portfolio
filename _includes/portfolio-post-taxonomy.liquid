@@ -10,15 +10,11 @@
       {% endif %}
     {% endfor %}
     {% for category in taxonomy_post.categories %}
-      {% if forloop.first and taxonomy_post.tags.size > 0 %}
-        <span class="taxonomy-category-start"><span class="taxonomy-separator" aria-hidden="true">·</span>
-      {% endif %}
       {% if taxonomy_url == '/blog/' %}
         <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}"><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> {{ category | escape }}</a>
       {% else %}
         <span><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> {{ category | escape }}</span>
       {% endif %}
-      {% if forloop.first and taxonomy_post.tags.size > 0 %}</span>{% endif %}
     {% endfor %}
   </p>
 {% endif %}

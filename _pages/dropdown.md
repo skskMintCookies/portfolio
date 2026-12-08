@@ -11,8 +11,6 @@ children:
     permalink: /philosophy/
   - title: 資格
     permalink: /qualifications/
-  - title: GitHub
-    permalink: /repositories/
 ---
 
 {% for child in page.children %}- [{{ child.title }}]({{ child.permalink | relative_url }})

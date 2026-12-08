@@ -61,6 +61,8 @@ categories:
     name: "AI支援ツール・サービス"
   technology-field:
     name: "技術分野"
+  product-family:
+    name: "製品群・ブランド"
   image-tool:
     name: "画像制作ツール"
   video-tool:
@@ -218,7 +220,7 @@ technologies:
     category_id: library
   mybatis:
     name: "MyBatis"
-    category_id: library
+    category_id: framework
   wordpress:
     name: "WordPress"
     category_id: cms
@@ -233,13 +235,13 @@ technologies:
     category_id: framework
   pytorch:
     name: "PyTorch"
-    category_id: library
+    category_id: framework
   playwright:
     name: "Playwright"
     category_id: library
   junit:
     name: "JUnit"
-    category_id: library
+    category_id: framework
   apache-poi:
     name: "Apache POI"
     category_id: library
@@ -257,7 +259,7 @@ technologies:
     category_id: library
   oclif:
     name: "oclif"
-    category_id: library
+    category_id: framework
   node-schedule:
     name: "node-schedule"
     category_id: library
@@ -353,7 +355,7 @@ technologies:
     category_id: build-tool
   vmware:
     name: "VMware"
-    category_id: virtualization
+    category_id: product-family
   vmware-workstation-player:
     name: "VMware Workstation Player"
     category_id: virtualization

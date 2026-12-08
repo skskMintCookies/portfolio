@@ -17,12 +17,12 @@ layout: default
       <table class="table table-sm table-borderless">
         {% for document in page.documents %}
           <tr>
-            <th scope="row">{{ document.date | date: '%Y年%m月%d日' }}</th>
+            <th scope="row">{% include portfolio-post-date.liquid post=document link=false %}</th>
             <td>
               {% if document.redirect == blank %}
                 <a class="post-link" href="{{ document.url | relative_url }}">{{ document.title }}</a>
               {% elsif document.redirect contains '://' %}
-                <a class="post-link" href="{{ document.redirect }}" target="_blank">{{ document.title }}</a>
+                <a class="post-link" href="{{ document.redirect }}" target="_blank" rel="noopener noreferrer">{{ document.title }}</a>
               {% else %}
                 <a class="post-link" href="{{ document.redirect | relative_url }}">{{ document.title }}</a>
               {% endif %}

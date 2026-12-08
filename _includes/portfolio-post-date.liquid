@@ -1,0 +1,9 @@
+{% assign date_post = include.post %}
+{% assign publication_year = date_post.date | date: '%Y' %}
+{% assign publication_date = date_post.date | date: '%Y年%m月%d日' %}
+{% assign publication_url = date_post.url | slice: 0, 6 %}
+{% if publication_url == '/blog/' and include.link != false -%}
+  <a href="{{ publication_year | prepend: '/blog/' | relative_url }}" title="{{ publication_year }}年の記事一覧" aria-label="{{ publication_date }}（{{ publication_year }}年の記事一覧へ）"><time datetime="{{ date_post.date | date_to_xmlschema }}">{{ publication_date }}</time></a>
+{%- else -%}
+  <time datetime="{{ date_post.date | date_to_xmlschema }}">{{ publication_date }}</time>
+{%- endif %}

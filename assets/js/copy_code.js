@@ -15,12 +15,26 @@ codeBlocks.forEach(function (codeBlock) {
     var copyButton = document.createElement("button");
     copyButton.className = "copy";
     copyButton.type = "button";
-    copyButton.ariaLabel = "コードをクリップボードにコピー";
-    copyButton.innerText = "コピー";
-    copyButton.innerHTML = '<i class="fa-solid fa-clipboard"></i>';
+    const initialLabel = "コードをクリップボードにコピー";
+    const feedbackDurationMs = 3000;
+    let feedbackTimer;
+    let copying = false;
+
+    function setFeedback(label, icon) {
+      copyButton.ariaLabel = label;
+      copyButton.title = label;
+      copyButton.innerHTML = '<i class="fa-solid ' + icon + '" aria-hidden="true"></i>';
+    }
+
+    setFeedback(initialLabel, "fa-clipboard");
 
     // get code from code block and copy to clipboard
-    copyButton.addEventListener("click", function () {
+    copyButton.addEventListener("click", async function () {
+      if (copying) return;
+      copying = true;
+      clearTimeout(feedbackTimer);
+      copyButton.setAttribute("aria-busy", "true");
+      setFeedback("コピーしています", "fa-clipboard");
       // check if code block has line numbers
       // i.e. `kramdown.syntax_highlighter_opts.block.line_numbers` set to true in _config.yml
       // or using `jekyll highlight` liquid tag with `linenos` option
@@ -32,17 +46,16 @@ codeBlocks.forEach(function (codeBlock) {
         // get code from code block when line numbers are not displayed
         var code = codeBlock.querySelector("code").innerText.trim();
       }
-      window.navigator.clipboard.writeText(code).then(function () {
-        copyButton.ariaLabel = "コードをコピーしました";
-        copyButton.innerHTML = '<i class="fa-solid fa-clipboard-check"></i>';
-        const feedbackDurationMs = 3000;
-        setTimeout(function () {
-          copyButton.ariaLabel = "コードをクリップボードにコピー";
-          copyButton.innerHTML = '<i class="fa-solid fa-clipboard"></i>';
-        }, feedbackDurationMs);
-      }).catch(function () {
-        copyButton.ariaLabel = "コピーできませんでした。もう一度お試しください";
-      });
+      try {
+        await window.navigator.clipboard.writeText(code);
+        setFeedback("コードをコピーしました", "fa-clipboard-check");
+      } catch {
+        setFeedback("コピーできませんでした。もう一度お試しください", "fa-circle-exclamation");
+      } finally {
+        copying = false;
+        copyButton.removeAttribute("aria-busy");
+        feedbackTimer = setTimeout(() => setFeedback(initialLabel, "fa-clipboard"), feedbackDurationMs);
+      }
     });
 
     // create wrapper div

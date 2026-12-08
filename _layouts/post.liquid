@@ -17,20 +17,14 @@ layout: default
   <header class="post-header">
     <h1 class="post-title">{{ page.title }}</h1>
     <p class="post-meta">
-      公開日：{{ page.date | date: '%Y年%m月%d日' }}
+      公開日：{% if url_beginning == '/blog/' %}<a href="{{ year | prepend: '/blog/' | relative_url }}" title="{{ year }}年の記事一覧" aria-label="{{ page.date | date: '%Y年%m月%d日' }}（{{ year }}年の記事一覧へ）">{{ page.date | date: '%Y年%m月%d日' }}</a>{% else %}{{ page.date | date: '%Y年%m月%d日' }}{% endif %}
       {% if page.author %}　著者：{{ page.author }}{% endif %}
       {% assign last_date = page.last_modified_at | default: page.last_updated %}
       {% if last_date %}　更新日：{{ last_date | date: '%Y年%m月%d日' }}{% endif %}
       {% if page.meta %}• {{ page.meta }}{% endif %}
     </p>
     <p class="post-tags">
-      {% if url_beginning == '/blog/' %}
-        <a href="{{ year | prepend: '/blog/' | relative_url }}"> <i class="fa-solid fa-calendar fa-sm"></i> {{ year }} </a>
-      {% else %}
-        <i class="fa-solid fa-calendar fa-sm"></i> {{ year }}
-      {% endif %}
       {% if tags != '' %}
-        &nbsp; &middot; &nbsp;
         {% for tag in page.tags %}
           {% if url_beginning == '/blog/' %}
             <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}"> <i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }}</a>
@@ -44,7 +38,7 @@ layout: default
       {% endif %}
 
       {% if categories != '' %}
-        &nbsp; &middot; &nbsp;
+        {% if tags != '' %}&nbsp; &middot; &nbsp;{% endif %}
         {% for category in page.categories %}
           {% if url_beginning == '/blog/' %}
             <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}"> <i class="fa-solid fa-tag fa-sm"></i> {{ category -}}</a>

@@ -29,28 +29,33 @@ pagination:
   </div>
   {% endif %}
 
-{% if site.categories.size > 0 %}
-  <div class="tag-category-list">
-    <p class="mb-1">カテゴリ</p>
-    <ul class="p-0 m-0">
-      {% for category_entry in site.categories %}
-        {% assign category = category_entry[0] %}
-        <li><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category | escape }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
-{% endif %}
-
-{% if site.tags.size > 0 %}
-  <div class="tag-category-list">
-    <p class="mb-1">タグ</p>
-    <ul class="p-0 m-0">
-      {% for tag_entry in site.tags %}
-        {% assign tag = tag_entry[0] %}
-        <li><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">{{ tag | escape }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
+{% if site.categories.size > 0 or site.tags.size > 0 %}
+  <nav aria-label="記事の分類から探す" class="mb-3">
+    {% if site.categories.size > 0 %}
+      <details class="mb-2">
+        <summary>カテゴリから探す</summary>
+        <ul>
+          {% assign active_categories = site.categories | sort %}
+          {% for category_entry in active_categories %}
+            {% assign category = category_entry[0] %}
+            <li><a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+    {% if site.tags.size > 0 %}
+      <details class="mb-2">
+        <summary>タグから探す</summary>
+        <ul>
+          {% assign active_tags = site.tags | sort %}
+          {% for tag_entry in active_tags %}
+            {% assign tag = tag_entry[0] %}
+            <li><a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">{{ tag | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </nav>
 {% endif %}
 
 {% assign featured_posts = site.posts | where: "featured", "true" %}
@@ -73,12 +78,7 @@ pagination:
 <h3 class="card-title">{{ post.title }}</h3>
 <p class="card-text">{{ post.description }}</p>
 
-                    {% assign year = post.date | date: "%Y" %}
-
-                    <p class="post-meta">
-                      <a href="{{ year | prepend: '/blog/' | relative_url }}">
-                        <i class="fa-solid fa-calendar fa-sm"></i> {{ year }} </a>
-                    </p>
+                    <p class="post-meta">{{ post.date | date: '%Y年%m月%d日' }}</p>
                   </div>
                 </div>
               </div>
@@ -131,17 +131,13 @@ pagination:
       </h3>
       <p>{{ post.description }}</p>
       <p class="post-meta">
-        {{ post.date | date: '%Y年%m月%d日' }}
+        <a href="{{ year | prepend: '/blog/' | relative_url }}" title="{{ year }}年の記事一覧" aria-label="{{ post.date | date: '%Y年%m月%d日' }}（{{ year }}年の記事一覧へ）">{{ post.date | date: '%Y年%m月%d日' }}</a>
         {% if post.external_source %}
         &nbsp; &middot; &nbsp; {{ post.external_source }}
         {% endif %}
       </p>
       <p class="post-tags">
-        <a href="{{ year | prepend: '/blog/' | relative_url }}">
-          <i class="fa-solid fa-calendar fa-sm"></i> {{ year }} </a>
-
           {% if tags != "" %}
-          &nbsp; &middot; &nbsp;
             {% for tag in post.tags %}
             <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}">
               <i class="fa-solid fa-hashtag fa-sm"></i> {{ tag }}</a>
@@ -152,7 +148,7 @@ pagination:
           {% endif %}
 
           {% if categories != "" %}
-          &nbsp; &middot; &nbsp;
+          {% if tags != "" %}&nbsp; &middot; &nbsp;{% endif %}
             {% for category in post.categories %}
             <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">
               <i class="fa-solid fa-tag fa-sm"></i> {{ category }}</a>

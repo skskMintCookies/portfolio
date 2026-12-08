@@ -1,4 +1,12 @@
-{% assign related_posts = site.related_posts | limit: site.related_blog_posts.max_related %}
+{% assign candidate_posts = '' | split: ',' %}
+{% for category in page.categories %}
+  {% assign candidate_posts = candidate_posts | concat: site.categories[category] %}
+{% endfor %}
+{% for tag in page.tags %}
+  {% assign candidate_posts = candidate_posts | concat: site.tags[tag] %}
+{% endfor %}
+{% assign related_urls = candidate_posts | map: 'url' | uniq %}
+{% assign related_posts = site.posts | where_exp: 'post', 'post.url != page.url and related_urls contains post.url' | slice: 0, site.related_blog_posts.max_related %}
 {% if related_posts != empty %}
   {% if page.layout == 'post' %}
     <br>

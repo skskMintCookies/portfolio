@@ -14,5 +14,3 @@ description: JavaScriptによるブラウザ拡張機能開発。
 permalink: /projects/browser-extension/
 career_id: independent-activities
 ---
-
-- JavaScriptを使用したブラウザ拡張機能を開発。

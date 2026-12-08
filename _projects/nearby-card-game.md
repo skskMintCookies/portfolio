@@ -12,9 +12,7 @@ technology_ids:
 icon: mobile-screen-button
 layout: project
 importance: 13
-description: 近距離通信を利用するカードゲームアプリの開発。
+description: Flutter・Dartを用いたカードゲームアプリの開発と、Google Nearby Connectionsによる近距離通信の利用。
 permalink: /projects/nearby-card-game/
 career_id: independent-activities
 ---
-
-- Flutter・Dartでカードゲームアプリを開発し、Google Nearby Connectionsによる近距離通信を利用。

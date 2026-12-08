@@ -8,9 +8,7 @@ technology_ids:
 icon: globe
 layout: project
 importance: 11
-description: 企業サイトのデザイン設計から公開までを一貫して担当。
+description: コーポレートサイトのデザイン設計、コーディング、公開までを一貫して担当。
 permalink: /projects/corporate-site/
 career_id: independent-activities
 ---
-
-- コーポレートサイトのデザイン設計、コーディング、公開を実施。

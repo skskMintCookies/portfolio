@@ -13,5 +13,3 @@ description: AutoHotkey v2を活用したツール開発。
 permalink: /projects/automation-tools/
 career_id: independent-activities
 ---
-
-- AutoHotkey v2を使用したツールを開発。

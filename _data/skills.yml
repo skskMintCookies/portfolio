@@ -1,369 +1,437 @@
-c:
-  name: "C"
-  category: "プログラミング言語"
-cpp:
-  name: "C++"
-  category: "プログラミング言語"
-csharp:
-  name: "C#"
-  category: "プログラミング言語"
-python:
-  name: "Python"
-  category: "プログラミング言語"
-java:
-  name: "Java"
-  category: "プログラミング言語"
-kotlin:
-  name: "Kotlin"
-  category: "プログラミング言語"
-visual-basic-net:
-  name: "Visual Basic .NET"
-  category: "プログラミング言語"
-javascript:
-  name: "JavaScript"
-  category: "プログラミング言語"
-php:
-  name: "PHP"
-  category: "プログラミング言語"
-dart:
-  name: "Dart"
-  category: "プログラミング言語"
-typescript:
-  name: "TypeScript"
-  category: "プログラミング言語"
-julia:
-  name: "Julia"
-  category: "プログラミング言語"
-lua:
-  name: "Lua"
-  category: "プログラミング言語"
-vba:
-  name: "VBA"
-  category: "プログラミング言語"
-sql:
-  name: "SQL"
-  category: "クエリ・データベース言語"
-pl-sql:
-  name: "PL/SQL"
-  category: "クエリ・データベース言語"
-powershell:
-  name: "PowerShell"
-  category: "スクリプト・自動化"
-bash:
-  name: "Bash"
-  category: "スクリプト・自動化"
-shell-script:
-  name: "シェルスクリプト"
-  category: "スクリプト・自動化"
-autohotkey-v2:
-  name: "AutoHotkey v2"
-  category: "スクリプト・自動化"
-html:
-  name: "HTML"
-  category: "マークアップ・スタイル"
-xml:
-  name: "XML"
-  category: "マークアップ・スタイル"
-css:
-  name: "CSS"
-  category: "マークアップ・スタイル"
-sass:
-  name: "Sass"
-  category: "マークアップ・スタイル"
-net:
-  name: ".NET"
-  category: "実行環境・開発SDK"
-net-framework:
-  name: ".NET Framework"
-  category: "実行環境・開発SDK"
-java-se:
-  name: "Java SE"
-  category: "実行環境・開発SDK"
-node-js:
-  name: "Node.js"
-  category: "実行環境・開発SDK"
-android-sdk:
-  name: "Android SDK"
-  category: "実行環境・開発SDK"
-google-nearby-connections:
-  name: "Google Nearby Connections"
-  category: "通信SDK"
-react:
-  name: "React"
-  category: "Webフロントエンド"
-vue-js:
-  name: "Vue.js"
-  category: "Webフロントエンド"
-angular:
-  name: "Angular"
-  category: "Webフロントエンド"
-jquery:
-  name: "jQuery"
-  category: "Webフロントエンド"
-bootstrap:
-  name: "Bootstrap"
-  category: "Webフロントエンド"
-materialize:
-  name: "Materialize"
-  category: "Webフロントエンド"
-next-js:
-  name: "Next.js"
-  category: "Webアプリケーションフレームワーク"
-spring-framework:
-  name: "Spring Framework"
-  category: "Webアプリケーションフレームワーク"
-spring-boot:
-  name: "Spring Boot"
-  category: "Webアプリケーションフレームワーク"
-django:
-  name: "Django"
-  category: "Webアプリケーションフレームワーク"
-flask:
-  name: "Flask"
-  category: "Webアプリケーションフレームワーク"
-laravel:
-  name: "Laravel"
-  category: "Webアプリケーションフレームワーク"
-adonisjs:
-  name: "AdonisJS"
-  category: "Webアプリケーションフレームワーク"
-hono:
-  name: "Hono"
-  category: "Webアプリケーションフレームワーク"
-apache-struts:
-  name: "Apache Struts"
-  category: "Webアプリケーションフレームワーク"
-streamlit:
-  name: "Streamlit"
-  category: "Webアプリケーションフレームワーク"
-jsp:
-  name: "JSP"
-  category: "サーバー側テンプレート"
-thymeleaf:
-  name: "Thymeleaf"
-  category: "サーバー側テンプレート"
-jdbc:
-  name: "JDBC"
-  category: "データベースアクセス・ORM"
-hibernate:
-  name: "Hibernate"
-  category: "データベースアクセス・ORM"
-mybatis:
-  name: "MyBatis"
-  category: "データベースアクセス・ORM"
-wordpress:
-  name: "WordPress"
-  category: "CMS"
-pyqt:
-  name: "PyQt"
-  category: "アプリケーション開発"
-swing:
-  name: "Swing"
-  category: "アプリケーション開発"
-flutter:
-  name: "Flutter"
-  category: "アプリケーション開発"
-pytorch:
-  name: "PyTorch"
-  category: "AI・機械学習"
-playwright:
-  name: "Playwright"
-  category: "テスト・品質検証"
-junit:
-  name: "JUnit"
-  category: "テスト・品質検証"
-apache-poi:
-  name: "Apache POI"
-  category: "データ処理・ファイル操作"
-exceljs:
-  name: "ExcelJS"
-  category: "データ処理・ファイル操作"
-java-i-o:
-  name: "Java I/O"
-  category: "データ処理・ファイル操作"
-java-nio-2:
-  name: "Java NIO.2"
-  category: "データ処理・ファイル操作"
-apache-log4j:
-  name: "Apache Log4j"
-  category: "ログ出力"
-oclif:
-  name: "oclif"
-  category: "コマンドライン・定期実行"
-node-schedule:
-  name: "node-schedule"
-  category: "コマンドライン・定期実行"
-unity:
-  name: "Unity"
-  category: "ゲームエンジン"
-unreal-engine:
-  name: "Unreal Engine"
-  category: "ゲームエンジン"
-godot:
-  name: "Godot"
-  category: "ゲームエンジン"
-windows:
-  name: "Windows"
-  category: "OS・プラットフォーム"
-android:
-  name: "Android"
-  category: "OS・プラットフォーム"
-linux:
-  name: "Linux"
-  category: "OS・プラットフォーム"
-ios:
-  name: "iOS"
-  category: "OS・プラットフォーム"
-unix:
-  name: "Unix系"
-  category: "OS・プラットフォーム"
-mysql:
-  name: "MySQL"
-  category: "データベース"
-postgresql:
-  name: "PostgreSQL"
-  category: "データベース"
-mongodb:
-  name: "MongoDB"
-  category: "データベース"
-firebase-firestore:
-  name: "Firebase Firestore"
-  category: "データベース"
-sqlite:
-  name: "SQLite"
-  category: "データベース"
-oracle-database:
-  name: "Oracle Database"
-  category: "データベース"
-duckdb:
-  name: "DuckDB"
-  category: "データベース"
-visual-studio:
-  name: "Visual Studio"
-  category: "IDE・エディター"
-visual-studio-code:
-  name: "Visual Studio Code"
-  category: "IDE・エディター"
-android-studio:
-  name: "Android Studio"
-  category: "IDE・エディター"
-eclipse:
-  name: "Eclipse"
-  category: "IDE・エディター"
-git:
-  name: "Git"
-  category: "バージョン管理・開発基盤"
-gitlab:
-  name: "GitLab"
-  category: "バージョン管理・開発基盤"
-subversion-svn:
-  name: "Subversion (SVN)"
-  category: "バージョン管理・開発基盤"
-github:
-  name: "GitHub"
-  category: "バージョン管理・開発基盤"
-npm:
-  name: "npm"
-  category: "ビルド・パッケージ管理"
-yarn:
-  name: "Yarn"
-  category: "ビルド・パッケージ管理"
-pip:
-  name: "pip"
-  category: "ビルド・パッケージ管理"
-uv:
-  name: "uv"
-  category: "ビルド・パッケージ管理"
-gradle:
-  name: "Gradle"
-  category: "ビルド・パッケージ管理"
-maven:
-  name: "Maven"
-  category: "ビルド・パッケージ管理"
-apache-ant:
-  name: "Apache Ant"
-  category: "ビルド・パッケージ管理"
-vmware:
-  name: "VMware"
-  category: "コンテナ・仮想化"
-vmware-workstation-player:
-  name: "VMware Workstation Player"
-  category: "コンテナ・仮想化"
-docker:
-  name: "Docker"
-  category: "コンテナ・仮想化"
-docker-compose:
-  name: "Docker Compose"
-  category: "コンテナ・仮想化"
-oracle-vm-virtualbox:
-  name: "Oracle VM VirtualBox"
-  category: "コンテナ・仮想化"
-vagrant:
-  name: "Vagrant"
-  category: "コンテナ・仮想化"
-aws:
-  name: "AWS"
-  category: "クラウド・ホスティング"
-google-cloud:
-  name: "Google Cloud"
-  category: "クラウド・ホスティング"
-github-pages:
-  name: "GitHub Pages"
-  category: "クラウド・ホスティング"
-cloudflare:
-  name: "Cloudflare"
-  category: "クラウド・ホスティング"
-cloudflare-tunnel:
-  name: "Cloudflare Tunnel"
-  category: "クラウド・ホスティング"
-webarena:
-  name: "WebARENA"
-  category: "クラウド・ホスティング"
-github-actions:
-  name: "GitHub Actions"
-  category: "CI/CD"
-nginx:
-  name: "Nginx"
-  category: "Web・アプリケーションサーバー"
-apache-http-server:
-  name: "Apache HTTP Server"
-  category: "Web・アプリケーションサーバー"
-apache-tomcat:
-  name: "Apache Tomcat"
-  category: "Web・アプリケーションサーバー"
-figma:
-  name: "Figma"
-  category: "設計・モデリング"
-plantuml:
-  name: "PlantUML"
-  category: "設計・モデリング"
-mermaid:
-  name: "Mermaid"
-  category: "設計・モデリング"
-tera-term:
-  name: "Tera Term"
-  category: "端末・接続ツール"
-chatgpt:
-  name: "ChatGPT"
-  category: "AI開発支援"
-claude-code:
-  name: "Claude Code"
-  category: "AI開発支援"
-generative-ai:
-  name: "生成AI"
-  category: "AI開発支援"
-adobe-after-effects:
-  name: "Adobe After Effects"
-  category: "デザイン・映像制作"
-adobe-illustrator:
-  name: "Adobe Illustrator"
-  category: "デザイン・映像制作"
-adobe-lightroom:
-  name: "Adobe Lightroom"
-  category: "デザイン・映像制作"
-adobe-photoshop:
-  name: "Adobe Photoshop"
-  category: "デザイン・映像制作"
-adobe-premiere-pro:
-  name: "Adobe Premiere Pro"
-  category: "デザイン・映像制作"
+categories:
+  programming-language:
+    name: "プログラミング言語"
+  database-language:
+    name: "データベース言語"
+  shell:
+    name: "シェル"
+  scripting-technique:
+    name: "スクリプト技術"
+  markup-language:
+    name: "マークアップ言語"
+  stylesheet-language:
+    name: "スタイルシート言語"
+  development-platform:
+    name: "開発プラットフォーム"
+  runtime:
+    name: "ランタイム"
+  sdk:
+    name: "SDK"
+  api:
+    name: "API"
+  framework:
+    name: "フレームワーク"
+  library:
+    name: "ライブラリ"
+  template-technology:
+    name: "テンプレート技術"
+  cms:
+    name: "CMS"
+  game-engine:
+    name: "ゲームエンジン"
+  operating-system:
+    name: "OS・OS系統"
+  database:
+    name: "データベース"
+  editor:
+    name: "IDE・エディター"
+  version-control:
+    name: "バージョン管理システム"
+  development-service:
+    name: "開発サービス"
+  package-management:
+    name: "パッケージ管理ツール"
+  build-tool:
+    name: "ビルドツール"
+  virtualization:
+    name: "仮想化関連製品・ツール"
+  container:
+    name: "コンテナ関連製品・ツール"
+  cloud-service:
+    name: "クラウド・ホスティングサービス"
+  ci-cd:
+    name: "CI/CDサービス"
+  server:
+    name: "Web・アプリケーションサーバー"
+  design-tool:
+    name: "設計・モデリングツール"
+  terminal:
+    name: "端末・接続ツール"
+  ai-tool:
+    name: "AI支援ツール・サービス"
+  technology-field:
+    name: "技術分野"
+  image-tool:
+    name: "画像制作ツール"
+  video-tool:
+    name: "映像制作ツール"
+technologies:
+  c:
+    name: "C"
+    category_id: programming-language
+  cpp:
+    name: "C++"
+    category_id: programming-language
+  csharp:
+    name: "C#"
+    category_id: programming-language
+  python:
+    name: "Python"
+    category_id: programming-language
+  java:
+    name: "Java"
+    category_id: programming-language
+  kotlin:
+    name: "Kotlin"
+    category_id: programming-language
+  visual-basic-net:
+    name: "Visual Basic .NET"
+    category_id: programming-language
+  javascript:
+    name: "JavaScript"
+    category_id: programming-language
+  php:
+    name: "PHP"
+    category_id: programming-language
+  dart:
+    name: "Dart"
+    category_id: programming-language
+  typescript:
+    name: "TypeScript"
+    category_id: programming-language
+  julia:
+    name: "Julia"
+    category_id: programming-language
+  lua:
+    name: "Lua"
+    category_id: programming-language
+  vba:
+    name: "VBA"
+    category_id: programming-language
+  sql:
+    name: "SQL"
+    category_id: database-language
+  pl-sql:
+    name: "PL/SQL"
+    category_id: database-language
+  powershell:
+    name: "PowerShell"
+    category_id: shell
+  bash:
+    name: "Bash"
+    category_id: shell
+  shell-script:
+    name: "シェルスクリプト"
+    category_id: scripting-technique
+  autohotkey-v2:
+    name: "AutoHotkey v2"
+    category_id: programming-language
+  html:
+    name: "HTML"
+    category_id: markup-language
+  xml:
+    name: "XML"
+    category_id: markup-language
+  css:
+    name: "CSS"
+    category_id: stylesheet-language
+  sass:
+    name: "Sass"
+    category_id: stylesheet-language
+  net:
+    name: ".NET"
+    category_id: development-platform
+  net-framework:
+    name: ".NET Framework"
+    category_id: development-platform
+  java-se:
+    name: "Java SE"
+    category_id: development-platform
+  node-js:
+    name: "Node.js"
+    category_id: runtime
+  android-sdk:
+    name: "Android SDK"
+    category_id: sdk
+  google-nearby-connections:
+    name: "Google Nearby Connections"
+    category_id: api
+  react:
+    name: "React"
+    category_id: library
+  vue-js:
+    name: "Vue.js"
+    category_id: framework
+  angular:
+    name: "Angular"
+    category_id: framework
+  jquery:
+    name: "jQuery"
+    category_id: library
+  bootstrap:
+    name: "Bootstrap"
+    category_id: framework
+  materialize:
+    name: "Materialize"
+    category_id: framework
+  next-js:
+    name: "Next.js"
+    category_id: framework
+  spring-framework:
+    name: "Spring Framework"
+    category_id: framework
+  spring-boot:
+    name: "Spring Boot"
+    category_id: framework
+  django:
+    name: "Django"
+    category_id: framework
+  flask:
+    name: "Flask"
+    category_id: framework
+  laravel:
+    name: "Laravel"
+    category_id: framework
+  adonisjs:
+    name: "AdonisJS"
+    category_id: framework
+  hono:
+    name: "Hono"
+    category_id: framework
+  apache-struts:
+    name: "Apache Struts"
+    category_id: framework
+  streamlit:
+    name: "Streamlit"
+    category_id: framework
+  jsp:
+    name: "JSP"
+    category_id: template-technology
+  thymeleaf:
+    name: "Thymeleaf"
+    category_id: template-technology
+  jdbc:
+    name: "JDBC"
+    category_id: api
+  hibernate:
+    name: "Hibernate"
+    category_id: library
+  mybatis:
+    name: "MyBatis"
+    category_id: library
+  wordpress:
+    name: "WordPress"
+    category_id: cms
+  pyqt:
+    name: "PyQt"
+    category_id: library
+  swing:
+    name: "Swing"
+    category_id: library
+  flutter:
+    name: "Flutter"
+    category_id: framework
+  pytorch:
+    name: "PyTorch"
+    category_id: library
+  playwright:
+    name: "Playwright"
+    category_id: library
+  junit:
+    name: "JUnit"
+    category_id: library
+  apache-poi:
+    name: "Apache POI"
+    category_id: library
+  exceljs:
+    name: "ExcelJS"
+    category_id: library
+  java-i-o:
+    name: "Java I/O"
+    category_id: api
+  java-nio-2:
+    name: "Java NIO.2"
+    category_id: api
+  apache-log4j:
+    name: "Apache Log4j"
+    category_id: library
+  oclif:
+    name: "oclif"
+    category_id: library
+  node-schedule:
+    name: "node-schedule"
+    category_id: library
+  unity:
+    name: "Unity"
+    category_id: game-engine
+  unreal-engine:
+    name: "Unreal Engine"
+    category_id: game-engine
+  godot:
+    name: "Godot"
+    category_id: game-engine
+  windows:
+    name: "Windows"
+    category_id: operating-system
+  android:
+    name: "Android"
+    category_id: operating-system
+  linux:
+    name: "Linux"
+    category_id: operating-system
+  ios:
+    name: "iOS"
+    category_id: operating-system
+  unix:
+    name: "Unix系"
+    category_id: operating-system
+  mysql:
+    name: "MySQL"
+    category_id: database
+  postgresql:
+    name: "PostgreSQL"
+    category_id: database
+  mongodb:
+    name: "MongoDB"
+    category_id: database
+  firebase-firestore:
+    name: "Firebase Firestore"
+    category_id: database
+  sqlite:
+    name: "SQLite"
+    category_id: database
+  oracle-database:
+    name: "Oracle Database"
+    category_id: database
+  duckdb:
+    name: "DuckDB"
+    category_id: database
+  visual-studio:
+    name: "Visual Studio"
+    category_id: editor
+  visual-studio-code:
+    name: "Visual Studio Code"
+    category_id: editor
+  android-studio:
+    name: "Android Studio"
+    category_id: editor
+  eclipse:
+    name: "Eclipse"
+    category_id: editor
+  git:
+    name: "Git"
+    category_id: version-control
+  gitlab:
+    name: "GitLab"
+    category_id: development-service
+  subversion-svn:
+    name: "Subversion (SVN)"
+    category_id: version-control
+  github:
+    name: "GitHub"
+    category_id: development-service
+  npm:
+    name: "npm"
+    category_id: package-management
+  yarn:
+    name: "Yarn"
+    category_id: package-management
+  pip:
+    name: "pip"
+    category_id: package-management
+  uv:
+    name: "uv"
+    category_id: package-management
+  gradle:
+    name: "Gradle"
+    category_id: build-tool
+  maven:
+    name: "Maven"
+    category_id: build-tool
+  apache-ant:
+    name: "Apache Ant"
+    category_id: build-tool
+  vmware:
+    name: "VMware"
+    category_id: virtualization
+  vmware-workstation-player:
+    name: "VMware Workstation Player"
+    category_id: virtualization
+  docker:
+    name: "Docker"
+    category_id: container
+  docker-compose:
+    name: "Docker Compose"
+    category_id: container
+  oracle-vm-virtualbox:
+    name: "Oracle VM VirtualBox"
+    category_id: virtualization
+  vagrant:
+    name: "Vagrant"
+    category_id: virtualization
+  aws:
+    name: "AWS"
+    category_id: cloud-service
+  google-cloud:
+    name: "Google Cloud"
+    category_id: cloud-service
+  github-pages:
+    name: "GitHub Pages"
+    category_id: cloud-service
+  cloudflare:
+    name: "Cloudflare"
+    category_id: cloud-service
+  cloudflare-tunnel:
+    name: "Cloudflare Tunnel"
+    category_id: cloud-service
+  webarena:
+    name: "WebARENA"
+    category_id: cloud-service
+  github-actions:
+    name: "GitHub Actions"
+    category_id: ci-cd
+  nginx:
+    name: "Nginx"
+    category_id: server
+  apache-http-server:
+    name: "Apache HTTP Server"
+    category_id: server
+  apache-tomcat:
+    name: "Apache Tomcat"
+    category_id: server
+  figma:
+    name: "Figma"
+    category_id: design-tool
+  plantuml:
+    name: "PlantUML"
+    category_id: design-tool
+  mermaid:
+    name: "Mermaid"
+    category_id: design-tool
+  tera-term:
+    name: "Tera Term"
+    category_id: terminal
+  chatgpt:
+    name: "ChatGPT"
+    category_id: ai-tool
+  claude-code:
+    name: "Claude Code"
+    category_id: ai-tool
+  generative-ai:
+    name: "生成AI"
+    category_id: technology-field
+  adobe-after-effects:
+    name: "Adobe After Effects"
+    category_id: video-tool
+  adobe-illustrator:
+    name: "Adobe Illustrator"
+    category_id: image-tool
+  adobe-lightroom:
+    name: "Adobe Lightroom"
+    category_id: image-tool
+  adobe-photoshop:
+    name: "Adobe Photoshop"
+    category_id: image-tool
+  adobe-premiere-pro:
+    name: "Adobe Premiere Pro"
+    category_id: video-tool

@@ -24,7 +24,7 @@ nav_order: 2
   <label for="project-technology">使用技術</label>
   <select id="project-technology" class="form-control">
     <option value="">すべて</option>
-    {% for technology_id in technology_ids %}<option value="{{ technology_id | escape }}">{{ site.data.skills[technology_id].name | escape }}</option>{% endfor %}
+    {% for technology_id in technology_ids %}<option value="{{ technology_id | escape }}">{{ site.data.skills.technologies[technology_id].name | escape }}</option>{% endfor %}
   </select>
   <p id="project-count" role="status"></p>
 </div>

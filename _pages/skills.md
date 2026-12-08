@@ -26,7 +26,7 @@ nav_order: 1
     </select>
   </label>
 {% endcapture %}
-<div data-filter-root data-default-sort="category:asc">
+<div data-filter-root data-filter-state="initializing" data-default-sort="category:asc">
   {% include portfolio-filter.liquid label="技術スキルの検索・絞り込み" placeholder="技術スキルを検索" fields=fields %}
   <p data-filter-empty hidden>条件に一致する技術はありません。</p>
   <div class="portfolio-table-container">
@@ -48,6 +48,6 @@ nav_order: 1
 </table>
   </div>
 </div>
-<script type="module" src="{{ '/assets/js/portfolio-filter.js' | relative_url }}"></script>
+{% include portfolio-filter-script.liquid %}
 
 [資格取得情報を見る]({{ '/qualifications/' | relative_url }})

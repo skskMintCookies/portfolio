@@ -37,7 +37,7 @@ pagination:
     </select>
   </label>
 {% endcapture %}
-<div data-filter-root data-filter-total="{{ site.posts.size }}">
+<div data-filter-root data-filter-state="initializing" data-filter-total="{{ site.posts.size }}">
   {% include portfolio-filter.liquid label="ブログの検索・絞り込み" placeholder="記事を検索" fields=fields %}
   <p data-filter-empty hidden>条件に一致する記事はありません。</p>
   <div data-filter-paged>
@@ -96,4 +96,4 @@ pagination:
   <p data-filter-error hidden>記事の読み込みに失敗しました。再度検索するか、条件を解除してください。</p>
   <div data-filter-matches data-filter-source="{{ '/assets/blog/search-results.html' | relative_url }}" hidden></div>
 </div>
-<script type="module" src="{{ '/assets/js/portfolio-filter.js' | relative_url }}"></script>
+{% include portfolio-filter-script.liquid %}

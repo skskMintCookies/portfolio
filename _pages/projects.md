@@ -33,7 +33,7 @@ nav_order: 2
       </select>
     </label>
 {% endcapture %}
-<div data-filter-root>
+<div data-filter-root data-filter-state="initializing">
   {% include portfolio-filter.liquid label="開発実績の検索・絞り込み" placeholder="開発実績を検索" fields=fields %}
   <p data-filter-empty hidden>条件に一致する開発実績はありません。</p>
   <div class="projects">
@@ -50,4 +50,4 @@ nav_order: 2
     </div>
   </div>
 </div>
-<script type="module" src="{{ '/assets/js/portfolio-filter.js' | relative_url }}"></script>
+{% include portfolio-filter-script.liquid %}

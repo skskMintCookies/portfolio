@@ -564,3 +564,100 @@ test("詳細ページから技術リンクで遷移しても初期の全件表�
   await expect(page.locator(filterRoot)).toHaveAttribute("data-filter-state", "ready");
   await expect(visibleRecords(page)).toHaveCount(8);
 });
+
+const staticTablePaths = [paths.qualifications];
+const tableScriptPattern = "**/assets/js/no_defer.js*";
+const staticTableSelector = "table.portfolio-content-table";
+
+async function captureTableGeometry(page) {
+  return page.locator(staticTableSelector).evaluateAll(tables => tables.map(table => {
+    const geometry = element => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    };
+    const style = getComputedStyle(table);
+    return {
+      table: geometry(table),
+      parent: geometry(table.parentElement),
+      cells: Array.from(table.querySelectorAll("th, td"), geometry),
+      color: style.color,
+      background: style.backgroundColor,
+      padding: getComputedStyle(table.querySelector("th, td")).padding
+    };
+  }));
+}
+
+async function assertStableTableLayout(page, path) {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route(tableScriptPattern, async route => {
+    await pending;
+    await route.continue();
+  });
+  let before;
+  try {
+    const requested = page.waitForRequest(tableScriptPattern);
+    await page.goto(path, { waitUntil: "commit" });
+    await requested;
+    await expect(page.locator(staticTableSelector).first()).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => null));
+    const structure = await page.locator(staticTableSelector).evaluateAll(tables => tables.every(table =>
+      table.classList.contains("table") && table.classList.contains("table-hover")
+      && table.parentElement.classList.contains("table-responsive")
+    ));
+    expect(structure).toBeTruthy();
+    before = await captureTableGeometry(page);
+  } finally {
+    release();
+  }
+  await page.waitForLoadState("domcontentloaded");
+  const after = await captureTableGeometry(page);
+  expect(after).toEqual(before);
+  await expect(page.locator(staticTableSelector).first()).toBeVisible();
+  await page.unroute(tableScriptPattern);
+}
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`静的な資格表の初期レイアウト：${theme} ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      for (const path of staticTablePaths) await assertStableTableLayout(page, path);
+      await expect(page.locator(staticTableSelector + " tbody tr")).toHaveCount(5);
+    });
+  }
+}
+
+test("公開ブログの表も描画前に標準レイアウトを持つ", async ({ page }) => {
+  await ready(page, paths.blog);
+  const html = await getBlogSearchHtml(page);
+  const urls = await page.evaluate(html => Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll(".post-title[href]"), link => link.getAttribute("href")), html);
+  let articlesWithTables = 0;
+  for (const url of urls) {
+    const response = await page.request.get(new URL(url, page.url()).href);
+    const content = await response.text();
+    const count = await page.evaluate(html => new DOMParser().parseFromString(html, "text/html").querySelectorAll("#markdown-content table").length, content);
+    if (!count) continue;
+    articlesWithTables += 1;
+    await assertStableTableLayout(page, url);
+    await expect(page.locator("#markdown-content table")).toHaveCount(count);
+    await expect(page.locator("#markdown-content " + staticTableSelector)).toHaveCount(count);
+  }
+  expect(articlesWithTables).toBeGreaterThanOrEqual(2);
+});
+
+test("JavaScript無効でも資格表を標準の幅・構造で表示する", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL(paths.qualifications, test.info().project.use.baseURL).href);
+    const table = page.locator(staticTableSelector);
+    await expect(table).toBeVisible();
+    await expect(table.locator("tbody tr")).toHaveCount(5);
+    await expect(table.locator("..")).toHaveClass(/table-responsive/);
+    const fullWidth = await table.evaluate(element => Math.abs(element.getBoundingClientRect().width - element.parentElement.clientWidth) <= 1);
+    expect(fullWidth).toBeTruthy();
+  } finally {
+    await context.close();
+  }
+});

@@ -30,33 +30,54 @@ html[data-theme="dark"] {
 }
 body { overflow-wrap: anywhere; }
 
+.portfolio-profile-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1.5rem;
+  row-gap: .5rem;
+  align-items: baseline;
+}
+.portfolio-profile-details > dt {
+  color: var(--global-text-color-light);
+}
+.portfolio-profile-details > dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .portfolio-profile-details {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .25rem;
+  }
+  .portfolio-profile-details > dd:not(:last-child) {
+    margin-block-end: .5rem;
+  }
+}
+
 :root {
   --portfolio-section-spacing: 2rem;
   --portfolio-subsection-spacing: 1.5rem;
   --portfolio-heading-content-spacing: .75rem;
   --portfolio-section-divider-width: 1px;
 }
-:is(.post > article, .post > article.post-content > #markdown-content) > h2,
-.post > article > .cv > .card > h2 {
-  padding-block-end: var(--portfolio-heading-content-spacing);
-  margin-block-end: var(--portfolio-heading-content-spacing);
-  border-block-end: var(--portfolio-section-divider-width) solid var(--global-divider-color);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h2 {
-  margin-block-start: var(--portfolio-section-spacing);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h3 {
-  margin-block-start: var(--portfolio-subsection-spacing);
-  margin-block-end: var(--portfolio-heading-content-spacing);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > :is(h2, h3):first-child {
-  margin-block-start: 0;
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h2 + h3 {
-  margin-block-start: var(--portfolio-heading-content-spacing);
-}
-.post > article > .cv > .card > h2 {
-  margin-block-start: 0;
+:is(.post, .post > article, .post > article > .clearfix, .post > article.post-content > #markdown-content, .post > article > .cv > .card) {
+  > h2 {
+    margin-block-start: var(--portfolio-section-spacing);
+    padding-block-end: var(--portfolio-heading-content-spacing);
+    margin-block-end: var(--portfolio-heading-content-spacing);
+    border-block-end: var(--portfolio-section-divider-width) solid var(--global-divider-color);
+  }
+  > h3 {
+    margin-block-start: var(--portfolio-subsection-spacing);
+    margin-block-end: var(--portfolio-heading-content-spacing);
+  }
+  > :is(h2, h3):first-child {
+    margin-block-start: 0;
+  }
+  > h2 + h3 {
+    margin-block-start: var(--portfolio-heading-content-spacing);
+  }
 }
 
 .portfolio-project { min-width: 0; display: flex; flex-direction: column; }
@@ -195,25 +216,32 @@ table.portfolio-content-table {
   text-align: start;
   cursor: pointer;
 }
-.post .post-meta a,
-.post .post-tags a,
-.post .portfolio-related-posts a,
-.post .archive .post-link {
-  text-decoration: none;
+.post a:any-link:not(:where(
+  .post-meta a, .post-tags a,
+  .post-list .post-title, a:has(> .card), .post-header .post-title a,
+  .social .contact-icons a,
+  .af-pagination a, nav a, #table-of-contents a,
+  .btn, [role="button"], .tab a, [role="tab"]
+)) {
+  color: var(--global-text-color);
+  text-decoration: underline;
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+    text-decoration: underline;
+  }
 }
+
 .post .post-meta a,
-.post .post-tags a { color: var(--global-text-color-light); }
-.post .portfolio-related-posts a,
-.post .archive .post-link { color: var(--global-text-color); }
-.post .post-meta a:hover,
-.post .post-meta a:focus-visible,
-.post .post-tags a:hover,
-.post .post-tags a:focus-visible,
-.post .post-list .post-title:focus-visible,
-.post .portfolio-related-posts a:hover,
-.post .portfolio-related-posts a:focus-visible,
-.post .archive .post-link:hover,
-.post .archive .post-link:focus-visible {
+.post .post-tags a {
+  color: var(--global-text-color-light);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+  }
+}
+.post .post-list .post-title:focus-visible {
   color: var(--global-theme-color);
 }
 .post .portfolio-post-taxonomy {

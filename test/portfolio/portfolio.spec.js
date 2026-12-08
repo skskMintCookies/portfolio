@@ -772,26 +772,81 @@ for (const viewport of viewports) {
 }
 
 const sectionHeadingPaths = [
-  paths.home, paths.skills, paths.philosophy, "/projects/nearby-card-game/",
-  "/blog/2026/what-makes-a-professional-engineer/"
+  paths.home, paths.skills, paths.philosophy, paths.career, paths.projects, paths.blog,
+  "/projects/nearby-card-game/", "/blog/2026/what-makes-a-professional-engineer/",
+  "/blog/2026/al-folio-vercel-deployment/", "/blog/2026/github-main-read-only/"
 ];
 
-async function assertSectionHeadingStyle(heading) {
-  await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("border-bottom-style", "solid");
-  await expect(heading).toHaveCSS("border-bottom-width", "1px");
-  const result = await heading.evaluate(element => {
-    const style = getComputedStyle(element);
-    const probe = document.createElement("span");
+async function assertPageHeadingHierarchy(page, path) {
+  const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+  expect(response.ok(), path).toBeTruthy();
+  const main = page.locator(".post");
+  await expect(main).toBeVisible();
+  const headings = await main.locator("h2, h3").evaluateAll(elements => {
+    const probe = document.createElement("div");
     probe.style.color = "var(--global-divider-color)";
-    element.append(probe);
+    document.body.append(probe);
     const dividerColor = getComputedStyle(probe).color;
+    const length = name => {
+      probe.style.marginTop = name;
+      return parseFloat(getComputedStyle(probe).marginTop);
+    };
+    const sectionSpacing = length("var(--portfolio-section-spacing)");
+    const subsectionSpacing = length("var(--portfolio-subsection-spacing)");
+    const contentSpacing = length("var(--portfolio-heading-content-spacing)");
+    const dividerWidth = length("var(--portfolio-section-divider-width)");
     probe.remove();
-    return { colorMatches: style.borderBottomColor === dividerColor, padding: parseFloat(style.paddingBottom), margin: parseFloat(style.marginBottom) };
+    return elements.map(element => {
+      const style = getComputedStyle(element);
+      const itemHeading = Boolean(element.closest(".portfolio-project, .post-list, .featured-posts, .portfolio-career-entry"));
+      const section = element.tagName === "H2";
+      const expectedTop = element.previousElementSibling === null ? 0
+        : section ? sectionSpacing
+        : element.previousElementSibling.tagName === "H2" ? contentSpacing : subsectionSpacing;
+      return {
+        text: element.textContent.trim(),
+        itemHeading, section,
+        borderWidth: parseFloat(style.borderBottomWidth),
+        borderStyle: style.borderBottomStyle,
+        colorMatches: style.borderBottomColor === dividerColor,
+        top: parseFloat(style.marginTop),
+        bottom: parseFloat(style.marginBottom),
+        padding: parseFloat(style.paddingBottom),
+        expectedTop, contentSpacing, dividerWidth
+      };
+    });
   });
-  expect(result.colorMatches).toBeTruthy();
-  expect(result.padding).toBeGreaterThan(0);
-  expect(result.margin).toBeGreaterThan(0);
+  for (const heading of headings) {
+    const label = `${path}: ${heading.text}`;
+    if (heading.itemHeading) {
+      expect(heading.borderWidth, label).toBe(0);
+      continue;
+    }
+    expect(heading.top, label).toBe(heading.expectedTop);
+    expect(heading.bottom, label).toBe(heading.contentSpacing);
+    expect(heading.contentSpacing, label).toBeGreaterThan(0);
+    if (heading.section) {
+      expect(heading.borderStyle, label).toBe("solid");
+      expect(heading.dividerWidth, label).toBeGreaterThan(0);
+      expect(heading.borderWidth, label).toBe(heading.dividerWidth);
+      expect(heading.colorMatches, label).toBeTruthy();
+      expect(heading.padding, label).toBe(heading.contentSpacing);
+    } else {
+      expect(heading.borderWidth, label).toBe(0);
+    }
+  }
+  if (path === paths.home) {
+    await expect(main.getByRole("heading", { name: "自己紹介", exact: true })).toBeVisible();
+    expect(headings.some(heading => heading.text === "自己紹介" && heading.section && !heading.itemHeading)).toBeTruthy();
+  }
+  if (path === paths.career) {
+    expect(headings.some(heading => heading.text === "職務経歴詳細" && heading.section && !heading.itemHeading)).toBeTruthy();
+  }
+  if (path === paths.projects || path === paths.blog) {
+    expect(headings.some(heading => heading.itemHeading)).toBeTruthy();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(overflow, path).toBeFalsy();
 }
 
 for (const theme of themes) {
@@ -801,45 +856,189 @@ for (const theme of themes) {
       await page.setViewportSize(viewport);
       await page.addInitScript(value => localStorage.setItem("theme", value), theme);
       for (const path of sectionHeadingPaths) {
-        const response = await page.goto(path);
-        expect(response.ok()).toBeTruthy();
+        await assertPageHeadingHierarchy(page, path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        const headings = page.locator(".post > article > h2, .post > article.post-content > #markdown-content > h2");
-        expect(await headings.count()).toBeGreaterThan(0);
-        for (const heading of await headings.all()) await assertSectionHeadingStyle(heading);
-        const hierarchy = await page.locator(".post > article > h3, .post > article.post-content > #markdown-content > h3").evaluateAll(elements => elements.map(element => {
-          const style = getComputedStyle(element);
-          const parent = element.parentElement;
-          const section = Array.from(parent.children).find(child => child.tagName === "H2" && child !== parent.firstElementChild);
-          return {
-            border: parseFloat(style.borderBottomWidth),
-            top: parseFloat(style.marginTop),
-            bottom: parseFloat(style.marginBottom),
-            followsSection: element.previousElementSibling?.tagName === "H2",
-            sectionTop: section ? parseFloat(getComputedStyle(section).marginTop) : null
-          };
-        }));
-        for (const heading of hierarchy) {
-          expect(heading.border).toBe(0);
-          expect(heading.bottom).toBeGreaterThan(0);
-          expect(heading.top).toBeGreaterThan(0);
-          if (heading.sectionTop !== null) expect(heading.top).toBeLessThan(heading.sectionTop);
-          if (heading.followsSection) expect(heading.top).toBe(heading.bottom);
-        }
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-        expect(overflow, path).toBeFalsy();
       }
-      const careerResponse = await page.goto(paths.career);
-      expect(careerResponse.ok()).toBeTruthy();
-      const careerHeadings = page.locator(".cv > .card > h2");
-      expect(await careerHeadings.count()).toBeGreaterThan(0);
-      for (const heading of await careerHeadings.all()) await assertSectionHeadingStyle(heading);
-      await expect(page.locator(".portfolio-career-entry h3").first()).toHaveCSS("border-bottom-width", "0px");
-      await ready(page, paths.projects);
-      const cardHeading = page.locator(".portfolio-project .card-title").first();
-      await expect(cardHeading).toHaveCSS("border-bottom-width", "0px");
-      await ready(page, paths.blog);
-      await expect(page.locator(".post-list h2").first()).toHaveCSS("border-bottom-width", "0px");
     });
   }
+}
+
+test("サイトマップに掲載された公開ページの見出し規則を検証する", async ({ page }) => {
+  test.setTimeout(crawlTimeout);
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  const xml = await sitemap.text();
+  const publishedPaths = await page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, "application/xml");
+    return [...new Set(Array.from(document.getElementsByTagName("loc"), location => new URL(location.textContent).pathname))];
+  }, xml);
+  expect(publishedPaths.length).toBeGreaterThan(0);
+  expect(publishedPaths).toContain(paths.home);
+  for (const path of publishedPaths) await assertPageHeadingHierarchy(page, path);
+});
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`自己紹介の基本情報レイアウト：${theme} ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      const response = await page.goto(paths.home);
+      expect(response.ok()).toBeTruthy();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator(".post-header .desc")).toHaveText("ソフトウェアエンジニア");
+      const profile = page.locator("dl.portfolio-profile-details");
+      await expect(profile).toBeVisible();
+      await expect(profile.locator(":scope > dt")).toHaveText([
+        "活動拠点", "就業形態", "生年月", "性別", "開発業務開始年月"
+      ]);
+      await expect(profile.locator(":scope > dd")).toHaveCount(5);
+      await expect(profile.locator("dd time")).toHaveAttribute("datetime", /^\d{4}-\d{2}$/);
+      await expect(profile.locator("dt").first()).toHaveCSS("color", await themeColor(page, "--global-text-color-light"));
+      await expect(page.getByRole("heading", { name: "自己紹介", exact: true })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => null));
+      const geometry = await profile.evaluate(element => {
+        const terms = Array.from(element.querySelectorAll(":scope > dt"));
+        const descriptions = Array.from(element.querySelectorAll(":scope > dd"));
+        const narrow = matchMedia("(max-width: 40rem)").matches;
+        const pairs = terms.map((term, index) => {
+          const label = term.getBoundingClientRect();
+          const value = descriptions[index].getBoundingClientRect();
+          return {
+            aligned: narrow
+              ? Math.abs(label.left - value.left) < 1 && value.top >= label.bottom
+              : value.left > label.right && value.top < label.bottom && value.bottom > label.top,
+            contained: value.right <= element.getBoundingClientRect().right + 1
+          };
+        });
+        return { pairs, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      expect(geometry.pairs.every(pair => pair.aligned && pair.contained)).toBeTruthy();
+      expect(geometry.overflow).toBeFalsy();
+    });
+  }
+}
+
+const contentLinkCases = [
+  { path: paths.skills, selectors: [".portfolio-skills-table tbody a", ".post article > p a[href='/qualifications/']"] },
+  { path: paths.career, selectors: [".portfolio-career-entry a[href^='/projects/']"] },
+  { path: "/projects/nearby-card-game/", selectors: [".post article a[href='https://github.com/skskMintCookies/shusousei']", ".post article a[href^='/career/#']", ".post article > p a[href='/projects/']"] },
+  { path: "/blog/2026/github-main-read-only/", selectors: ["#markdown-content p a[href]", "#markdown-content li a[href]", ".portfolio-related-posts a"] },
+  { path: "/blog/2026/al-folio-vercel-deployment/", selectors: ["#markdown-content a[href^='https://']", "#markdown-content a[href^='#']", ".portfolio-related-posts a"] },
+  { path: paths.contact, selectors: [".post article a[href^='mailto:']", ".post article a[href^='https://github.com/']"] },
+  { path: "/blog/tag/github/", selectors: [".archive td a[href]", ".post > p a[href^='/blog/?']", ".post > p a[href='/blog/']"] },
+  { path: "/blog/2026/", selectors: [".archive td a[href]", ".post > p a[href='/blog/']"] }
+];
+
+async function assertContentLink(link, foreground, accent) {
+  await expect(link).toBeVisible();
+  await expect(link).toHaveCSS("color", foreground);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await link.hover();
+  await expect(link).toHaveCSS("color", accent);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  const page = link.page();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Tab");
+  await link.focus();
+  await expect.poll(() => link.evaluate(element => element.matches(":focus-visible"))).toBeTruthy();
+  await expect(link).toHaveCSS("color", accent);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(link).toHaveCSS("outline-color", accent);
+  await link.evaluate(element => element.blur());
+  await expect(link).toHaveCSS("color", foreground);
+}
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`本文リンクと専用リンクの表示：${theme} ${viewport.width}px`, async ({ page }) => {
+      test.setTimeout(crawlTimeout);
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      for (const entry of contentLinkCases) {
+        const response = await page.goto(entry.path);
+        expect(response.ok(), entry.path).toBeTruthy();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const foreground = await themeColor(page, "--global-text-color");
+        const accent = await themeColor(page, "--global-theme-color");
+        for (const selector of entry.selectors) {
+          const links = page.locator(selector);
+          expect(await links.count(), `${entry.path}: ${selector}`).toBeGreaterThan(0);
+          await expect(links.first()).toBeVisible();
+          for (const link of await links.all()) {
+            await expect(link).toHaveCSS("color", foreground);
+            await expect(link).toHaveCSS("text-decoration-line", "underline");
+          }
+          await assertContentLink(links.first(), foreground, accent);
+        }
+        if (entry.path === "/projects/nearby-card-game/") {
+          const metadata = await themeColor(page, "--global-text-color-light");
+          for (const link of await page.locator(".post .post-tags a").all()) {
+            await expect(link).toHaveCSS("color", metadata);
+            await expect(link).toHaveCSS("text-decoration-line", "none");
+          }
+        }
+      }
+      await ready(page, paths.projects);
+      await expect(page.locator(".portfolio-project > .col > a").first()).toHaveCSS("text-decoration-line", "none");
+      await ready(page, paths.blog);
+      const foreground = await themeColor(page, "--global-text-color");
+      await expect(page.locator(".post-list .post-title").first()).toHaveCSS("color", foreground);
+      await expect(page.locator(".post-list .post-title").first()).toHaveCSS("text-decoration-line", "none");
+      await page.goto(paths.home);
+      await expect(page.locator(".social .contact-icons a").first()).toHaveCSS("text-decoration-line", "none");
+    });
+  }
+}
+
+for (const theme of themes) {
+  test(`公開ページ全体のリンクの役割と表示の一貫性：${theme}`, async ({ page }) => {
+    test.setTimeout(crawlTimeout);
+    await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBeTruthy();
+    const publishedPaths = await page.evaluate(source => {
+      const xml = new DOMParser().parseFromString(source, "application/xml");
+      return [...new Set(Array.from(xml.getElementsByTagName("loc"), entry => new URL(entry.textContent).pathname))];
+    }, await sitemap.text());
+    expect(publishedPaths).toContain(paths.home);
+    const observedRoles = new Set();
+    for (const path of publishedPaths) {
+      await page.mouse.move(0, 0);
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response.ok(), path).toBeTruthy();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const foreground = await themeColor(page, "--global-text-color");
+      const metadata = await themeColor(page, "--global-text-color-light");
+      const links = await page.locator(".post a[href]").evaluateAll(elements => elements.map(link => {
+        let role = "text";
+        if (link.closest(".portfolio-related-posts")) role = "related";
+        else if (link.closest("article.archive")) role = "archive";
+        else if (link.closest(".post-meta, .post-tags")) role = "metadata";
+        else if (link.closest(".post-list h2")) role = "list-title";
+        else if (link.querySelector(":scope > .card")) role = "card";
+        else if (link.closest(".contact-icons") || !link.textContent.trim()) role = "icon";
+        else if (link.closest("nav, #table-of-contents, .af-pagination")) role = "navigation";
+        else if (link.matches(".btn, [role=button], [role=tab]") || link.closest(".tab")) role = "control";
+        const style = getComputedStyle(link);
+        return { role, label: link.textContent.trim() || link.getAttribute("href"), color: style.color, decoration: style.textDecorationLine };
+      }));
+      for (const link of links) {
+        observedRoles.add(link.role);
+        const label = `${path}: ${link.label} (${link.role})`;
+        if (["text", "related", "archive"].includes(link.role)) {
+          expect(link.color, label).toBe(foreground);
+          expect(link.decoration, label).toBe("underline");
+        } else if (link.role === "metadata") {
+          expect(link.color, label).toBe(metadata);
+          expect(link.decoration, label).toBe("none");
+        } else if (["list-title", "card", "icon"].includes(link.role)) {
+          expect(link.decoration, label).toBe("none");
+        }
+      }
+    }
+    for (const role of ["text", "related", "archive", "metadata", "list-title", "card", "icon"]) {
+      expect(observedRoles.has(role), role).toBeTruthy();
+    }
+  });
 }

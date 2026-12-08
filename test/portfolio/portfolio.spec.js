@@ -843,3 +843,44 @@ for (const theme of themes) {
     });
   }
 }
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`自己紹介の基本情報レイアウト：${theme} ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      const response = await page.goto(paths.home);
+      expect(response.ok()).toBeTruthy();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      await expect(page.locator(".post-header .desc")).toHaveText("ソフトウェアエンジニア");
+      const profile = page.locator("dl.portfolio-profile-details");
+      await expect(profile).toBeVisible();
+      await expect(profile.locator(":scope > dt")).toHaveText([
+        "活動拠点", "就業形態", "生年月", "性別", "開発業務開始年月"
+      ]);
+      await expect(profile.locator(":scope > dd")).toHaveCount(5);
+      await expect(profile.locator("dd time")).toHaveAttribute("datetime", /^\d{4}-\d{2}$/);
+      await expect(profile.locator("dt").first()).toHaveCSS("color", await themeColor(page, "--global-text-color-light"));
+      await expect(page.getByRole("heading", { name: "自己紹介", exact: true })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => null));
+      const geometry = await profile.evaluate(element => {
+        const terms = Array.from(element.querySelectorAll(":scope > dt"));
+        const descriptions = Array.from(element.querySelectorAll(":scope > dd"));
+        const narrow = matchMedia("(max-width: 40rem)").matches;
+        const pairs = terms.map((term, index) => {
+          const label = term.getBoundingClientRect();
+          const value = descriptions[index].getBoundingClientRect();
+          return {
+            aligned: narrow
+              ? Math.abs(label.left - value.left) < 1 && value.top >= label.bottom
+              : value.left > label.right && value.top < label.bottom && value.bottom > label.top,
+            contained: value.right <= element.getBoundingClientRect().right + 1
+          };
+        });
+        return { pairs, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      expect(geometry.pairs.every(pair => pair.aligned && pair.contained)).toBeTruthy();
+      expect(geometry.overflow).toBeFalsy();
+    });
+  }
+}

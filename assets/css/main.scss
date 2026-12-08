@@ -30,6 +30,31 @@ html[data-theme="dark"] {
 }
 body { overflow-wrap: anywhere; }
 
+.portfolio-profile-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1.5rem;
+  row-gap: .5rem;
+  align-items: baseline;
+}
+.portfolio-profile-details > dt {
+  color: var(--global-text-color-light);
+}
+.portfolio-profile-details > dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .portfolio-profile-details {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .25rem;
+  }
+  .portfolio-profile-details > dd:not(:last-child) {
+    margin-block-end: .5rem;
+  }
+}
+
 :root {
   --portfolio-section-spacing: 2rem;
   --portfolio-subsection-spacing: 1.5rem;

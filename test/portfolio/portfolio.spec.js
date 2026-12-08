@@ -917,3 +917,81 @@ for (const theme of themes) {
     });
   }
 }
+
+const contentLinkCases = [
+  { path: paths.skills, selectors: [".portfolio-skills-table tbody a", ".post article > p a[href='/qualifications/']"] },
+  { path: paths.career, selectors: [".portfolio-career-entry a[href^='/projects/']"] },
+  { path: "/projects/nearby-card-game/", selectors: [".post article a[href='https://github.com/skskMintCookies/shusousei']", ".post article a[href^='/career/#']", ".post article > p a[href='/projects/']"] },
+  { path: "/blog/2026/github-main-read-only/", selectors: ["#markdown-content p a[href]", "#markdown-content li a[href]"] },
+  { path: "/blog/2026/al-folio-vercel-deployment/", selectors: ["#markdown-content a[href^='https://']", "#markdown-content a[href^='#']"] },
+  { path: paths.contact, selectors: [".post article a[href^='mailto:']", ".post article a[href^='https://github.com/']"] },
+  { path: "/blog/tag/github/", selectors: [".post > p a[href^='/blog/?']", ".post > p a[href='/blog/']"] }
+];
+
+async function assertContentLink(link, foreground, accent) {
+  await expect(link).toBeVisible();
+  await expect(link).toHaveCSS("color", foreground);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await link.hover();
+  await expect(link).toHaveCSS("color", accent);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  const page = link.page();
+  await page.mouse.move(0, 0);
+  await page.keyboard.press("Tab");
+  await link.focus();
+  await expect.poll(() => link.evaluate(element => element.matches(":focus-visible"))).toBeTruthy();
+  await expect(link).toHaveCSS("color", accent);
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await expect(link).toHaveCSS("outline-color", accent);
+  await link.evaluate(element => element.blur());
+  await expect(link).toHaveCSS("color", foreground);
+}
+
+for (const theme of themes) {
+  for (const viewport of viewports) {
+    test(`本文リンクと専用リンクの表示：${theme} ${viewport.width}px`, async ({ page }) => {
+      test.setTimeout(crawlTimeout);
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      for (const entry of contentLinkCases) {
+        const response = await page.goto(entry.path);
+        expect(response.ok(), entry.path).toBeTruthy();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const foreground = await themeColor(page, "--global-text-color");
+        const accent = await themeColor(page, "--global-theme-color");
+        for (const selector of entry.selectors) {
+          const links = page.locator(selector);
+          expect(await links.count(), `${entry.path}: ${selector}`).toBeGreaterThan(0);
+          await expect(links.first()).toBeVisible();
+          for (const link of await links.all()) {
+            await expect(link).toHaveCSS("color", foreground);
+            await expect(link).toHaveCSS("text-decoration-line", "underline");
+          }
+          await assertContentLink(links.first(), foreground, accent);
+        }
+        if (entry.path === "/projects/nearby-card-game/") {
+          const metadata = await themeColor(page, "--global-text-color-light");
+          for (const link of await page.locator(".post .post-tags a").all()) {
+            await expect(link).toHaveCSS("color", metadata);
+            await expect(link).toHaveCSS("text-decoration-line", "none");
+          }
+        }
+        if (entry.path.startsWith("/blog/")) {
+          for (const link of await page.locator(".portfolio-related-posts a, .archive .post-link").all()) {
+            await expect(link).toHaveCSS("color", foreground);
+            await expect(link).toHaveCSS("text-decoration-line", "none");
+          }
+        }
+      }
+      await ready(page, paths.projects);
+      await expect(page.locator(".portfolio-project > .col > a").first()).toHaveCSS("text-decoration-line", "none");
+      await ready(page, paths.blog);
+      const foreground = await themeColor(page, "--global-text-color");
+      await expect(page.locator(".post-list .post-title").first()).toHaveCSS("color", foreground);
+      await expect(page.locator(".post-list .post-title").first()).toHaveCSS("text-decoration-line", "none");
+      await page.goto(paths.home);
+      await expect(page.locator(".social .contact-icons a").first()).toHaveCSS("text-decoration-line", "none");
+    });
+  }
+}

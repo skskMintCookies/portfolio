@@ -216,6 +216,22 @@ table.portfolio-content-table {
   text-align: start;
   cursor: pointer;
 }
+.post a:any-link:not(:where(
+  .post-header *, .post-meta *, .post-tags *,
+  .portfolio-project *, .post-list *, .featured-posts *,
+  .portfolio-related-posts *, .archive .post-link,
+  .social *, .af-pagination *, nav *, #table-of-contents *,
+  .btn, [role="button"], .tab *, [role="tab"]
+)) {
+  color: var(--global-text-color);
+  text-decoration: underline;
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+    text-decoration: underline;
+  }
+}
+
 .post .post-meta a,
 .post .post-tags a,
 .post .portfolio-related-posts a,

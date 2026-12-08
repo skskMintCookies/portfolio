@@ -4,12 +4,12 @@ title: "プロの技術者とは、どうあるべきか"
 date: 2026-12-07
 description: "知識へのアクセスが開かれ、技術の抽象化が進む時代において、プロの技術者に求められる能力、基礎技術の意味、生涯にわたって専門性を維持するための姿勢について考えます。"
 categories:
-  - engineering
+  - 技術者・キャリア
 tags:
-  - engineering
-  - professionalism
-  - fundamentals
-  - career
+  - 技術者
+  - 専門性
+  - 基礎技術
+  - キャリア
 ---
 
 *技術の基礎、専門性、そして生涯にわたる技術者としてのあり方*

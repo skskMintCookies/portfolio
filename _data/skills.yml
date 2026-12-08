@@ -1,157 +1,369 @@
-- name: プログラミング言語
-  items:
-  - C
-  - C++
-  - C#
-  - Python
-  - Java
-  - Kotlin
-  - Visual Basic .NET
-  - JavaScript
-  - PHP
-  - Dart
-  - TypeScript
-  - Julia
-- name: データ・スクリプト・マークアップ
-  items:
-  - SQL
-  - PL/SQL
-  - PowerShell
-  - Lua
-  - VBA
-  - Bash
-  - シェルスクリプト
-  - AutoHotkey v2
-  - HTML
-  - XML
-  - CSS
-- name: 実行環境・SDK
-  items:
-  - .NET
-  - .NET Framework
-  - Java SE
-  - Node.js
-  - Android SDK
-  - Google Nearby Connections
-- name: Webフロントエンド・UI
-  items:
-  - React
-  - Next.js
-  - Vue.js
-  - Angular
-  - jQuery
-  - JSP
-  - Thymeleaf
-  - Bootstrap
-  - Sass
-  - Materialize
-- name: Webバックエンド・ORM・CMS
-  items:
-  - Spring Framework
-  - Spring Boot
-  - Django
-  - Flask
-  - Laravel
-  - AdonisJS
-  - Hono
-  - Apache Struts
-  - Hibernate
-  - MyBatis
-  - WordPress
-- name: アプリ・AI・データ・テスト
-  items:
-  - PyQt
-  - Swing
-  - Flutter
-  - PyTorch
-  - Streamlit
-  - Playwright
-  - JUnit
-  - Apache POI
-  - Apache Log4j
-  - ExcelJS
-  - oclif
-  - node-schedule
-  - JDBC
-  - Java I/O
-  - Java NIO.2
-- name: ゲームエンジン
-  items:
-  - Unity
-  - Unreal Engine
-  - Godot
-- name: OS・プラットフォーム
-  items:
-  - Windows
-  - Android
-  - Linux
-  - iOS
-  - Unix系
-- name: データベース
-  items:
-  - MySQL
-  - PostgreSQL
-  - MongoDB
-  - Firebase Firestore
-  - SQLite
-  - Oracle Database
-  - DuckDB
-- name: IDE・エディター
-  items:
-  - Visual Studio
-  - Visual Studio Code
-  - Android Studio
-  - Eclipse
-- name: バージョン管理・開発基盤
-  items:
-  - Git
-  - GitLab
-  - Subversion (SVN)
-  - GitHub
-- name: ビルド・パッケージ管理
-  items:
-  - npm
-  - Yarn
-  - pip
-  - uv
-  - Gradle
-  - Maven
-  - Apache Ant
-- name: コンテナ・仮想化
-  items:
-  - VMware
-  - VMware Workstation Player
-  - Docker
-  - Docker Compose
-  - Oracle VM VirtualBox
-  - Vagrant
-- name: クラウド・ホスティング
-  items:
-  - AWS
-  - Google Cloud
-  - GitHub Pages
-  - Cloudflare
-  - Cloudflare Tunnel
-  - WebARENA
-- name: CI/CD・Webサーバー
-  items:
-  - GitHub Actions
-  - Nginx
-  - Apache HTTP Server
-  - Apache Tomcat
-- name: 設計・開発支援
-  items:
-  - Figma
-  - PlantUML
-  - Mermaid
-  - Tera Term
-  - ChatGPT
-  - Claude Code
-  - 生成AI
-- name: デザイン・映像制作
-  items:
-  - Adobe After Effects
-  - Adobe Illustrator
-  - Adobe Lightroom
-  - Adobe Photoshop
-  - Adobe Premiere Pro
+c:
+  name: "C"
+  category: "プログラミング言語"
+cpp:
+  name: "C++"
+  category: "プログラミング言語"
+csharp:
+  name: "C#"
+  category: "プログラミング言語"
+python:
+  name: "Python"
+  category: "プログラミング言語"
+java:
+  name: "Java"
+  category: "プログラミング言語"
+kotlin:
+  name: "Kotlin"
+  category: "プログラミング言語"
+visual-basic-net:
+  name: "Visual Basic .NET"
+  category: "プログラミング言語"
+javascript:
+  name: "JavaScript"
+  category: "プログラミング言語"
+php:
+  name: "PHP"
+  category: "プログラミング言語"
+dart:
+  name: "Dart"
+  category: "プログラミング言語"
+typescript:
+  name: "TypeScript"
+  category: "プログラミング言語"
+julia:
+  name: "Julia"
+  category: "プログラミング言語"
+lua:
+  name: "Lua"
+  category: "プログラミング言語"
+vba:
+  name: "VBA"
+  category: "プログラミング言語"
+sql:
+  name: "SQL"
+  category: "クエリ・データベース言語"
+pl-sql:
+  name: "PL/SQL"
+  category: "クエリ・データベース言語"
+powershell:
+  name: "PowerShell"
+  category: "スクリプト・自動化"
+bash:
+  name: "Bash"
+  category: "スクリプト・自動化"
+shell-script:
+  name: "シェルスクリプト"
+  category: "スクリプト・自動化"
+autohotkey-v2:
+  name: "AutoHotkey v2"
+  category: "スクリプト・自動化"
+html:
+  name: "HTML"
+  category: "マークアップ・スタイル"
+xml:
+  name: "XML"
+  category: "マークアップ・スタイル"
+css:
+  name: "CSS"
+  category: "マークアップ・スタイル"
+sass:
+  name: "Sass"
+  category: "マークアップ・スタイル"
+net:
+  name: ".NET"
+  category: "実行環境・開発SDK"
+net-framework:
+  name: ".NET Framework"
+  category: "実行環境・開発SDK"
+java-se:
+  name: "Java SE"
+  category: "実行環境・開発SDK"
+node-js:
+  name: "Node.js"
+  category: "実行環境・開発SDK"
+android-sdk:
+  name: "Android SDK"
+  category: "実行環境・開発SDK"
+google-nearby-connections:
+  name: "Google Nearby Connections"
+  category: "通信SDK"
+react:
+  name: "React"
+  category: "Webフロントエンド"
+vue-js:
+  name: "Vue.js"
+  category: "Webフロントエンド"
+angular:
+  name: "Angular"
+  category: "Webフロントエンド"
+jquery:
+  name: "jQuery"
+  category: "Webフロントエンド"
+bootstrap:
+  name: "Bootstrap"
+  category: "Webフロントエンド"
+materialize:
+  name: "Materialize"
+  category: "Webフロントエンド"
+next-js:
+  name: "Next.js"
+  category: "Webアプリケーションフレームワーク"
+spring-framework:
+  name: "Spring Framework"
+  category: "Webアプリケーションフレームワーク"
+spring-boot:
+  name: "Spring Boot"
+  category: "Webアプリケーションフレームワーク"
+django:
+  name: "Django"
+  category: "Webアプリケーションフレームワーク"
+flask:
+  name: "Flask"
+  category: "Webアプリケーションフレームワーク"
+laravel:
+  name: "Laravel"
+  category: "Webアプリケーションフレームワーク"
+adonisjs:
+  name: "AdonisJS"
+  category: "Webアプリケーションフレームワーク"
+hono:
+  name: "Hono"
+  category: "Webアプリケーションフレームワーク"
+apache-struts:
+  name: "Apache Struts"
+  category: "Webアプリケーションフレームワーク"
+streamlit:
+  name: "Streamlit"
+  category: "Webアプリケーションフレームワーク"
+jsp:
+  name: "JSP"
+  category: "サーバー側テンプレート"
+thymeleaf:
+  name: "Thymeleaf"
+  category: "サーバー側テンプレート"
+jdbc:
+  name: "JDBC"
+  category: "データベースアクセス・ORM"
+hibernate:
+  name: "Hibernate"
+  category: "データベースアクセス・ORM"
+mybatis:
+  name: "MyBatis"
+  category: "データベースアクセス・ORM"
+wordpress:
+  name: "WordPress"
+  category: "CMS"
+pyqt:
+  name: "PyQt"
+  category: "アプリケーション開発"
+swing:
+  name: "Swing"
+  category: "アプリケーション開発"
+flutter:
+  name: "Flutter"
+  category: "アプリケーション開発"
+pytorch:
+  name: "PyTorch"
+  category: "AI・機械学習"
+playwright:
+  name: "Playwright"
+  category: "テスト・品質検証"
+junit:
+  name: "JUnit"
+  category: "テスト・品質検証"
+apache-poi:
+  name: "Apache POI"
+  category: "データ処理・ファイル操作"
+exceljs:
+  name: "ExcelJS"
+  category: "データ処理・ファイル操作"
+java-i-o:
+  name: "Java I/O"
+  category: "データ処理・ファイル操作"
+java-nio-2:
+  name: "Java NIO.2"
+  category: "データ処理・ファイル操作"
+apache-log4j:
+  name: "Apache Log4j"
+  category: "ログ出力"
+oclif:
+  name: "oclif"
+  category: "コマンドライン・定期実行"
+node-schedule:
+  name: "node-schedule"
+  category: "コマンドライン・定期実行"
+unity:
+  name: "Unity"
+  category: "ゲームエンジン"
+unreal-engine:
+  name: "Unreal Engine"
+  category: "ゲームエンジン"
+godot:
+  name: "Godot"
+  category: "ゲームエンジン"
+windows:
+  name: "Windows"
+  category: "OS・プラットフォーム"
+android:
+  name: "Android"
+  category: "OS・プラットフォーム"
+linux:
+  name: "Linux"
+  category: "OS・プラットフォーム"
+ios:
+  name: "iOS"
+  category: "OS・プラットフォーム"
+unix:
+  name: "Unix系"
+  category: "OS・プラットフォーム"
+mysql:
+  name: "MySQL"
+  category: "データベース"
+postgresql:
+  name: "PostgreSQL"
+  category: "データベース"
+mongodb:
+  name: "MongoDB"
+  category: "データベース"
+firebase-firestore:
+  name: "Firebase Firestore"
+  category: "データベース"
+sqlite:
+  name: "SQLite"
+  category: "データベース"
+oracle-database:
+  name: "Oracle Database"
+  category: "データベース"
+duckdb:
+  name: "DuckDB"
+  category: "データベース"
+visual-studio:
+  name: "Visual Studio"
+  category: "IDE・エディター"
+visual-studio-code:
+  name: "Visual Studio Code"
+  category: "IDE・エディター"
+android-studio:
+  name: "Android Studio"
+  category: "IDE・エディター"
+eclipse:
+  name: "Eclipse"
+  category: "IDE・エディター"
+git:
+  name: "Git"
+  category: "バージョン管理・開発基盤"
+gitlab:
+  name: "GitLab"
+  category: "バージョン管理・開発基盤"
+subversion-svn:
+  name: "Subversion (SVN)"
+  category: "バージョン管理・開発基盤"
+github:
+  name: "GitHub"
+  category: "バージョン管理・開発基盤"
+npm:
+  name: "npm"
+  category: "ビルド・パッケージ管理"
+yarn:
+  name: "Yarn"
+  category: "ビルド・パッケージ管理"
+pip:
+  name: "pip"
+  category: "ビルド・パッケージ管理"
+uv:
+  name: "uv"
+  category: "ビルド・パッケージ管理"
+gradle:
+  name: "Gradle"
+  category: "ビルド・パッケージ管理"
+maven:
+  name: "Maven"
+  category: "ビルド・パッケージ管理"
+apache-ant:
+  name: "Apache Ant"
+  category: "ビルド・パッケージ管理"
+vmware:
+  name: "VMware"
+  category: "コンテナ・仮想化"
+vmware-workstation-player:
+  name: "VMware Workstation Player"
+  category: "コンテナ・仮想化"
+docker:
+  name: "Docker"
+  category: "コンテナ・仮想化"
+docker-compose:
+  name: "Docker Compose"
+  category: "コンテナ・仮想化"
+oracle-vm-virtualbox:
+  name: "Oracle VM VirtualBox"
+  category: "コンテナ・仮想化"
+vagrant:
+  name: "Vagrant"
+  category: "コンテナ・仮想化"
+aws:
+  name: "AWS"
+  category: "クラウド・ホスティング"
+google-cloud:
+  name: "Google Cloud"
+  category: "クラウド・ホスティング"
+github-pages:
+  name: "GitHub Pages"
+  category: "クラウド・ホスティング"
+cloudflare:
+  name: "Cloudflare"
+  category: "クラウド・ホスティング"
+cloudflare-tunnel:
+  name: "Cloudflare Tunnel"
+  category: "クラウド・ホスティング"
+webarena:
+  name: "WebARENA"
+  category: "クラウド・ホスティング"
+github-actions:
+  name: "GitHub Actions"
+  category: "CI/CD"
+nginx:
+  name: "Nginx"
+  category: "Web・アプリケーションサーバー"
+apache-http-server:
+  name: "Apache HTTP Server"
+  category: "Web・アプリケーションサーバー"
+apache-tomcat:
+  name: "Apache Tomcat"
+  category: "Web・アプリケーションサーバー"
+figma:
+  name: "Figma"
+  category: "設計・モデリング"
+plantuml:
+  name: "PlantUML"
+  category: "設計・モデリング"
+mermaid:
+  name: "Mermaid"
+  category: "設計・モデリング"
+tera-term:
+  name: "Tera Term"
+  category: "端末・接続ツール"
+chatgpt:
+  name: "ChatGPT"
+  category: "AI開発支援"
+claude-code:
+  name: "Claude Code"
+  category: "AI開発支援"
+generative-ai:
+  name: "生成AI"
+  category: "AI開発支援"
+adobe-after-effects:
+  name: "Adobe After Effects"
+  category: "デザイン・映像制作"
+adobe-illustrator:
+  name: "Adobe Illustrator"
+  category: "デザイン・映像制作"
+adobe-lightroom:
+  name: "Adobe Lightroom"
+  category: "デザイン・映像制作"
+adobe-photoshop:
+  name: "Adobe Photoshop"
+  category: "デザイン・映像制作"
+adobe-premiere-pro:
+  name: "Adobe Premiere Pro"
+  category: "デザイン・映像制作"

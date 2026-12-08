@@ -8,8 +8,7 @@ nav_order: 6
 
 ## GitHubプロフィール
 
-{% for user in site.data.repositories.github_users %}- [{{ user }}](https://github.com/{{ user }})
-{% endfor %}
+- [{{ site.data.socials.github_username }}](https://github.com/{{ site.data.socials.github_username }})
 
 ## 公開リポジトリ
 

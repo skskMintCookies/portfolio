@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 const paths = {
   home: "/", skills: "/skills/", projects: "/projects/", blog: "/blog/",
   career: "/career/", qualifications: "/qualifications/", philosophy: "/philosophy/",
-  repositories: "/repositories/", contact: "/contact/", profile: "/profile/"
+  contact: "/contact/", profile: "/profile/"
 };
 const selectors = {
   form: "[data-filter-controls]", records: "[data-filter-record]",
@@ -119,8 +119,14 @@ test("ブログは全公開記事を検索し、解除すると通常のペー�
   await expect(page.locator(selectors.matches)).toBeVisible();
   await expect(visibleRecords(page)).toHaveCount(expected);
   await expect(page.locator(selectors.count)).toHaveText(countText(expected, records.length));
+  for (const record of await visibleRecords(page).all()) {
+    await assertRecordTaxonomy(record);
+  }
   await page.reload();
   await expect(visibleRecords(page)).toHaveCount(expected);
+  for (const record of await visibleRecords(page).all()) {
+    await assertRecordTaxonomy(record);
+  }
   await page.getByRole("button", { name: "条件を解除" }).click();
   await expect(page.locator(selectors.paged)).toBeVisible();
   await expect(page.locator(selectors.matches)).toBeHidden();
@@ -280,6 +286,41 @@ async function themeColor(page, variable) {
   }, variable);
 }
 
+async function assertTaxonomy(taxonomy) {
+  await expect(taxonomy).toBeVisible();
+  await expect(taxonomy.locator(".taxonomy-separator, .taxonomy-category-start")).toHaveCount(0);
+  const valid = await taxonomy.evaluate(element => {
+    const children = Array.from(element.children);
+    const onlyItems = children.every(child => child.matches("a, span") &&
+      child.querySelectorAll("i.fa-hashtag, i.fa-tag").length === 1);
+    const noTextBetween = Array.from(element.childNodes).every(node =>
+      node.nodeType !== Node.TEXT_NODE || node.textContent.trim() === "");
+    const types = children.map(child => child.querySelector("i.fa-tag") ? "category" : "tag");
+    const firstTag = types.indexOf("tag");
+    const lastCategory = types.lastIndexOf("category");
+    const categoriesFirst = firstTag === -1 || lastCategory < firstTag;
+    return children.length > 0 && onlyItems && noTextBetween && categoriesFirst;
+  });
+  expect(valid).toBeTruthy();
+}
+
+async function assertRecordTaxonomy(record) {
+  const facets = JSON.parse(await record.getAttribute("data-filter-values"));
+  const taxonomy = record.locator(".portfolio-post-taxonomy");
+  const expected = [...facets.category.map(name => ({ type: "category", name })),
+    ...facets.tag.map(name => ({ type: "tag", name }))];
+  if (!expected.length) {
+    await expect(taxonomy).toHaveCount(0);
+    return;
+  }
+  await assertTaxonomy(taxonomy);
+  const actual = await taxonomy.evaluate(element => Array.from(element.children, child => ({
+    type: child.querySelector("i.fa-tag") ? "category" : "tag",
+    name: child.textContent.trim()
+  })));
+  expect(actual).toEqual(expected);
+}
+
 const desktopViewport = { width: 1280, height: 900 };
 const navigationViewports = [
   { width: 320, height: 800 },
@@ -324,13 +365,12 @@ for (const theme of themes) {
         const after = child.getBoundingClientRect();
         return Math.abs(before.top - after.top) <= 2 ? after.left - before.right : gap;
       });
-      const group = element.querySelector(".taxonomy-category-start");
-      const separator = group.querySelector(".taxonomy-separator").getBoundingClientRect();
-      const category = group.querySelector("a").getBoundingClientRect();
-      return { gap, distances, innerGap: parseFloat(getComputedStyle(group).columnGap), innerDistance: category.left - separator.right };
+      return { gap, distances };
     });
     for (const distance of spacing.distances) expect(Math.abs(distance - spacing.gap)).toBeLessThanOrEqual(2);
-    expect(Math.abs(spacing.innerDistance - spacing.innerGap)).toBeLessThanOrEqual(2);
+    for (const record of await page.locator("[data-filter-paged] .post-list > li").all()) {
+      await assertRecordTaxonomy(record);
+    }
     const dated = page.locator("[data-filter-paged] .post-list > li").filter({ hasText: "al-folioとVercelでポートフォリオを無料公開する方法" });
     await expect(dated.locator("time")).toHaveText("2026年12月08日");
     await expect(dated.locator("time")).toHaveAttribute("datetime", /^2026-12-08T00:00:00\+09:00$/);
@@ -339,6 +379,7 @@ for (const theme of themes) {
     await expect(page.locator(".post-header time")).toHaveText("2026年12月08日");
     await expect(page.locator(".post-header .post-tags a").first()).toHaveCSS("color", metadataColor);
     await expect(page.locator(".post-header .post-tags a").first()).toHaveCSS("text-decoration-line", "none");
+    await assertTaxonomy(page.locator(".post-header .portfolio-post-taxonomy"));
   });
 
   for (const viewport of navigationViewports) {
@@ -661,3 +702,52 @@ test("JavaScript無効でも資格表を標準の幅・構造で表示する", a
     await context.close();
   }
 });
+
+const unpublishedPaths = ["/publications/", "/people/", "/teaching/", "/books/", "/plugins/", "/news/", "/repositories/", "/_pages/about_einstein.md"];
+
+test("不要なページを公開せず、プロフィールと連絡先のリンクを維持する", async ({ page }) => {
+  await page.goto(paths.profile);
+  const content = page.locator('[role="main"]');
+  await expect(content.getByRole("link", { name: "設計思想", exact: true })).toHaveAttribute("href", paths.philosophy);
+  await expect(content.getByRole("link", { name: "資格", exact: true })).toHaveAttribute("href", paths.qualifications);
+  await expect(page.locator('a[href="/repositories/"]')).toHaveCount(0);
+  await page.goto(paths.contact);
+  await expect(page.locator('[role="main"] a[href="https://github.com/skskMintCookies"]')).toBeVisible();
+  for (const path of unpublishedPaths) {
+    const response = await page.request.get(path);
+    expect(response.status(), path).toBe(404);
+  }
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  const sitemapText = await sitemap.text();
+  for (const path of unpublishedPaths) expect(sitemapText).not.toContain(path);
+});
+
+test("著作権者名を表示し、句点を重複させない", async ({ page }) => {
+  await page.goto(paths.home);
+  await expect(page.locator("footer")).toContainText(/Copyright\s+\d{4}\s+K\.S\.\s+Powered by/);
+});
+
+function relativeLuminance(rgb) {
+  const channels = rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(value => Number(value) / 255);
+  const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(first, second) {
+  const values = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+for (const theme of themes) {
+  test(`補助情報色のコントラスト：${theme}`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+    await ready(page, paths.blog);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const foreground = await themeColor(page, "--global-text-color-light");
+    for (const variable of ["--global-bg-color", "--global-card-bg-color"]) {
+      const background = await themeColor(page, variable);
+      expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}

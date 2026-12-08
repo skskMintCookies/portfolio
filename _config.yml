@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 
 title: K.S. Portfolio
-first_name: ''
+first_name: K.S.
 middle_name: ''
 last_name: ''
 contact_note: ご連絡はメールでお願いします。
@@ -207,6 +207,14 @@ kramdown:
 # Includes & excludes
 include: ["_pages"]
 exclude:
+  - _pages/about_einstein.md
+  - _pages/books.md
+  - _pages/news.md
+  - _pages/plugins.md
+  - _pages/profiles.md
+  - _pages/publications.md
+  - _pages/repositories.md
+  - _pages/teaching.md
   - AGENTS.md
   - al-folio-upgrade-report.md
   - bin/

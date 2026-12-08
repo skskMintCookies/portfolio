@@ -8,13 +8,7 @@
 {% assign related_urls = candidate_posts | map: 'url' | uniq %}
 {% assign related_posts = site.posts | where_exp: 'post', 'post.url != page.url and related_urls contains post.url' | slice: 0, site.related_blog_posts.max_related %}
 {% if related_posts != empty %}
-  {% if page.layout == 'post' %}
-    <br>
-    <hr>
-    <br>
-  {% endif %}
-
-  <h2 class="text-3xl font-semibold mb-4 mt-12">関連記事</h2>
+  <h2>関連記事</h2>
 
   <ul class="list-disc pl-7 my-3 space-y-2 portfolio-related-posts">
     {% for post in related_posts %}

@@ -2,7 +2,7 @@
 layout: about
 title: 自己紹介
 permalink: /
-subtitle: ソフトウェアエンジニア｜ソフトウェアの設計・開発
+subtitle: ソフトウェアエンジニア
 profile: null
 selected_papers: false
 social: true
@@ -15,7 +15,7 @@ latest_posts:
 {% assign first_career = site.data.cv.cv.sections.Experience | sort: 'start_date' | first %}
 {% assign development_start = first_career.start_date | split: '-' %}
 
-<dl>
+<dl class="portfolio-profile-details">
   <dt>活動拠点</dt><dd>{{ site.data.profile.location }}</dd>
   <dt>就業形態</dt><dd>{{ site.data.profile.employment }}</dd>
   <dt>生年月</dt><dd>{{ site.data.profile.birth }}</dd>

@@ -12,20 +12,22 @@ latest_posts:
   enabled: false
 ---
 
+{% assign first_career = site.data.cv.cv.sections.Experience | sort: 'start_date' | first %}
+{% assign development_start = first_career.start_date | split: '-' %}
+
 <dl>
   <dt>活動拠点</dt><dd>{{ site.data.profile.location }}</dd>
   <dt>就業形態</dt><dd>{{ site.data.profile.employment }}</dd>
   <dt>生年月</dt><dd>{{ site.data.profile.birth }}</dd>
   <dt>性別</dt><dd>{{ site.data.profile.gender }}</dd>
-  <dt>開発経験</dt><dd><span id="development-experience" data-start-year="{{ site.data.profile.start_year }}" data-start-month="{{ site.data.profile.start_month }}">2015年8月から</span></dd>
+  <dt>開発業務開始年月</dt><dd><time datetime="{{ first_career.start_date }}">{{ development_start[0] }}年{{ development_start[1] | plus: 0 }}月</time></dd>
 </dl>
-<script type="module" src="{{ '/assets/js/experience.js' | relative_url }}"></script>
 
 ## 自己紹介
 
 私は、日本を拠点に活動するフリーランスのソフトウェアエンジニアです。
 
-2015年からソフトウェア開発に携わり、金融、通信、行政、業務システム、クラウドサービスなど、さまざまな分野のシステム開発を経験してきました。
+ソフトウェア開発では、金融、通信、行政、業務システム、クラウドサービスなど、さまざまな分野のシステム開発を経験してきました。
 
 要求分析・要件定義から、システム設計、実装、テスト、リリース、運用・保守まで、ソフトウェア開発の各工程に携わってきました。また、チームリーダーとしての進捗管理や開発支援、顧客との仕様調整、技術選定、既存システムの分析なども経験しています。
 

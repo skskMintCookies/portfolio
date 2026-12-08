@@ -5,7 +5,7 @@ permalink: /career/
 nav: true
 nav_order: 3
 cv_format: rendercv
-description: 2015年8月からの職務経歴
+description: 参画期間・担当役割・担当業務
 ---
 
 

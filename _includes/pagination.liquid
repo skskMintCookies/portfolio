@@ -1,0 +1,31 @@
+{% if paginator.total_pages > 1 %}
+  <nav aria-label="ブログのページ移動">
+    <ul class="af-pagination">
+      <li class="af-page-item {% unless paginator.previous_page %}disabled{% endunless %}">
+        {% if paginator.previous_page %}
+          <a class="af-page-link" href="{{ paginator.previous_page_path | relative_url }}" aria-label="前のページ">&lt;</a>
+        {% else %}
+          <span class="af-page-link" aria-disabled="true">&lt;</span>
+        {% endif %}
+      </li>
+      {% if paginator.page_trail %}
+        {% for trail in paginator.page_trail %}
+          <li class="af-page-item {% if paginator.page == trail.num %}active{% endif %}">
+            {% if paginator.page == trail.num %}
+              <span class="af-page-link" aria-current="page" aria-label="{{ trail.num }}ページ目">{{ trail.num }}</span>
+            {% else %}
+              <a class="af-page-link" href="{{ trail.path | relative_url | remove: 'index.html' }}" aria-label="{{ trail.num }}ページ目">{{ trail.num }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      {% endif %}
+      <li class="af-page-item {% unless paginator.next_page %}disabled{% endunless %}">
+        {% if paginator.next_page %}
+          <a class="af-page-link" href="{{ paginator.next_page_path | relative_url }}" aria-label="次のページ">&gt;</a>
+        {% else %}
+          <span class="af-page-link" aria-disabled="true">&gt;</span>
+        {% endif %}
+      </li>
+    </ul>
+  </nav>
+{% endif %}

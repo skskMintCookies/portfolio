@@ -751,3 +751,22 @@ for (const theme of themes) {
     }
   });
 }
+
+for (const viewport of viewports) {
+  test(`開発実績のソースコード公開先（${viewport.width}px）`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const repositoryUrl = "https://github.com/skskMintCookies/shusousei";
+    const response = await page.goto("/projects/nearby-card-game/");
+    expect(response.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "ソースコード", exact: true })).toBeVisible();
+    const repositoryLink = page.getByRole("link", { name: "skskMintCookies/shusousei", exact: true });
+    await expect(repositoryLink).toBeVisible();
+    await expect(repositoryLink).toHaveAttribute("href", repositoryUrl);
+    await expect(page.getByRole("link", { name: "関連する職務経歴を見る" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "開発実績の一覧へ" })).toBeVisible();
+    const unconfiguredResponse = await page.goto("/projects/browser-game/");
+    expect(unconfiguredResponse.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "ソースコード", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "skskMintCookies/shusousei", exact: true })).toHaveCount(0);
+  });
+}

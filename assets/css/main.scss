@@ -20,10 +20,12 @@
 :root {
   --global-theme-color: #2563eb;
   --global-hover-color: #2563eb;
+  --global-text-color-light: #666666;
 }
 html[data-theme="dark"] {
   --global-theme-color: #60a5fa;
   --global-hover-color: #60a5fa;
+  --global-text-color-light: #a0a0a0;
   --global-hover-text-color: #0f172a;
 }
 body { overflow-wrap: anywhere; }
@@ -190,17 +192,8 @@ table.portfolio-content-table {
   align-items: baseline;
   gap: .25em .5em;
 }
-.portfolio-post-taxonomy .taxonomy-category-start {
-  display: inline-flex;
-  align-items: baseline;
-  gap: .5em;
-  color: inherit;
-}
-.portfolio-post-taxonomy > span,
-.portfolio-post-taxonomy .taxonomy-separator,
-.portfolio-post-taxonomy .taxonomy-category-start > span { color: inherit; }
-.portfolio-post-taxonomy > *,
-.portfolio-post-taxonomy .taxonomy-category-start > a { min-width: 0; max-width: 100%; }
+.portfolio-post-taxonomy > span { color: inherit; }
+.portfolio-post-taxonomy > * { min-width: 0; max-width: 100%; }
 .post .portfolio-project-icon { padding-bottom: 0; }
 .navbar.navbar-light .navbar-nav .nav-item .nav-link:focus-visible {
   color: var(--global-theme-color);

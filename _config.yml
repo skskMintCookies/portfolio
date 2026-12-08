@@ -12,6 +12,7 @@ footer_text: Powered by <a href="https://jekyllrb.com/">Jekyll</a> and <a href="
   Hosted on <a href="https://vercel.com/">Vercel</a>.
 keywords: ソフトウェア設計, ソフトウェア開発, ポートフォリオ
 lang: ja
+timezone: Asia/Tokyo
 icon: 💻
 apple_touch_icon: # image name in /assets/img/ (or a rooted path / absolute URL) used for iOS home-screen bookmarks; needs a real 180x180 PNG, since Safari ignores the emoji favicon above. Left empty, iOS falls back to a screenshot of the page.
 

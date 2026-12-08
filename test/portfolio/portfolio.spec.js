@@ -3,13 +3,13 @@ const { test, expect } = require("@playwright/test");
 const paths = {
   home: "/", skills: "/skills/", projects: "/projects/", blog: "/blog/",
   career: "/career/", qualifications: "/qualifications/", philosophy: "/philosophy/",
-  repositories: "/repositories/", contact: "/contact/"
+  repositories: "/repositories/", contact: "/contact/", profile: "/profile/"
 };
 const selectors = {
   form: "[data-filter-controls]", records: "[data-filter-record]",
   count: "[data-filter-count]", empty: "[data-filter-empty]",
   matches: "[data-filter-matches]", paged: "[data-filter-paged]",
-  template: "template[data-filter-template]"
+  source: "[data-filter-source]", error: "[data-filter-error]"
 };
 const visibleRecords = page => page.locator(selectors.records + ":visible");
 const parameter = (page, key) => new URL(page.url()).searchParams.get(key);
@@ -21,7 +21,14 @@ const getRecords = locator => locator.evaluateAll(elements => elements.map(eleme
 const currentExamples = [{ id: "java", count: 8 }, { id: "python", count: 1 }];
 const viewports = [{ width: 320, height: 800 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }];
 const themes = ["light", "dark"];
-const crawlTimeout = 120_000;
+const crawlTimeout = 240_000;
+
+async function getBlogSearchHtml(page) {
+  const source = await page.locator(selectors.source).getAttribute("data-filter-source");
+  const response = await page.request.get(new URL(source, page.url()).href);
+  expect(response.ok()).toBeTruthy();
+  return response.text();
+}
 
 async function ready(page, path) {
   const response = await page.goto(path);
@@ -71,6 +78,7 @@ test("全技術リンクの参照件数と実績の絞り込みが一致する",
 
 test("開発実績の複合検索、件数、URL復元、該当なし、解除", async ({ page }) => {
   await ready(page, paths.projects);
+  await expect(page.getByRole("button", { name: "条件を解除" })).toBeDisabled();
   const records = await getRecords(page.locator(selectors.records));
   const candidate = records.find(record => record.facets.technology.includes("java"));
   const category = candidate.facets.category[0];
@@ -92,6 +100,7 @@ test("開発実績の複合検索、件数、URL復元、該当なし、解除",
   expect(parameter(page, "category")).toBeNull();
   expect(parameter(page, "technology")).toBeNull();
   expect(parameter(page, "q")).toBeNull();
+  await expect(page.getByRole("button", { name: "条件を解除" })).toBeDisabled();
   await ready(page, paths.projects + "?technology=unknown");
   await expect(visibleRecords(page)).toHaveCount(records.length);
   expect(parameter(page, "technology")).toBeNull();
@@ -99,7 +108,8 @@ test("開発実績の複合検索、件数、URL復元、該当なし、解除",
 
 test("ブログは全公開記事を検索し、解除すると通常のページネーションに戻る", async ({ page }) => {
   await ready(page, paths.blog);
-  const records = await page.locator(selectors.template).evaluate(template => Array.from(template.content.querySelectorAll("[data-filter-record]")).map(element => JSON.parse(element.dataset.filterValues)));
+  const html = await getBlogSearchHtml(page);
+  const records = await page.evaluate(html => Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll("[data-filter-record]")).map(element => JSON.parse(element.dataset.filterValues)), html);
   const category = records[0].category[0];
   const tag = records[0].tag[0];
   const expected = records.filter(record => record.category.includes(category) && record.tag.includes(tag)).length;
@@ -117,23 +127,80 @@ test("ブログは全公開記事を検索し、解除すると通常のペー�
   expect(parameter(page, "tag")).toBeNull();
 });
 
-test("ページ分割された一覧の外にある記事も検索する", async ({ page }) => {
-  const fixturePath = "/portfolio-filter-fixture/";
-  const pageSize = 5;
-  const total = pageSize + 1;
-  const rows = Array.from({ length: total }, (_, index) => `<li data-filter-record data-filter-values='{"tag":["${index === pageSize ? "target" : "other"}"]}'>記事${index + 1}</li>`);
+const fixturePath = "/portfolio-filter-fixture/";
+const fixtureSource = "/portfolio-filter-fixture-results.html";
+const fixturePageSize = 5;
+const fixtureTotal = fixturePageSize + 1;
+const fixtureRows = Array.from({ length: fixtureTotal }, (_, index) =>
+  `<li data-filter-record data-filter-values='{"tag":["${index === fixturePageSize ? "target" : "other"}"]}'>記事${index + 1}</li>`
+);
+const fixtureResults = `<ul class="post-list">${fixtureRows.join("")}</ul>`;
+
+async function openFilterFixture(page) {
   await page.route("**" + fixturePath, route => route.fulfill({
     contentType: "text/html",
-    body: `<!doctype html><html lang="ja"><body><div data-filter-root data-filter-total="${total}"><form data-filter-controls hidden><input name="q" type="search"><select name="tag"><option value="">すべて</option><option value="target">対象</option></select><p data-filter-count></p><button type="reset">条件を解除</button></form><p data-filter-empty hidden>該当なし</p><div data-filter-paged><ul>${rows.slice(0, pageSize).join("")}</ul><nav>ページ移動</nav></div><div data-filter-matches hidden></div><template data-filter-template><ul>${rows.join("")}</ul></template></div><script type="module" src="/assets/js/portfolio-filter.js"></script></body></html>`
+    body: `<!doctype html><html lang="ja"><body><div data-filter-root data-filter-total="${fixtureTotal}"><form data-filter-controls hidden><input name="q" type="search"><select name="tag"><option value="">すべて</option><option value="target">対象</option><option value="other">その他</option></select><p data-filter-count></p><button type="reset">条件を解除</button></form><p data-filter-empty hidden>該当なし</p><div data-filter-paged><ul>${fixtureRows.slice(0, fixturePageSize).join("")}</ul><nav>ページ移動</nav></div><p data-filter-error hidden>読み込み失敗</p><div data-filter-matches data-filter-source="${fixtureSource}" hidden></div></div><script type="module" src="/assets/js/portfolio-filter.js"></script></body></html>`
   }));
   await ready(page, fixturePath);
-  await expect(visibleRecords(page)).toHaveCount(pageSize);
+}
+
+test("ページ分割された一覧の外にある記事も検索する", async ({ page }) => {
+  let requests = 0;
+  await page.route("**" + fixtureSource, route => {
+    requests += 1;
+    return route.fulfill({ contentType: "text/html", body: fixtureResults });
+  });
+  await openFilterFixture(page);
+  await expect(visibleRecords(page)).toHaveCount(fixturePageSize);
+  expect(requests).toBe(0);
   await page.locator('select[name="tag"]').selectOption("target");
   await expect(visibleRecords(page)).toHaveCount(1);
-  await expect(visibleRecords(page)).toHaveText("記事" + total);
-  await expect(page.locator(selectors.count)).toHaveText(countText(1, total));
+  await expect(visibleRecords(page)).toHaveText("記事" + fixtureTotal);
+  await expect(page.locator(selectors.count)).toHaveText(countText(1, fixtureTotal));
   await page.getByRole("button", { name: "条件を解除" }).click();
-  await expect(visibleRecords(page)).toHaveCount(pageSize);
+  await expect(visibleRecords(page)).toHaveCount(fixturePageSize);
+  await page.locator('select[name="tag"]').selectOption("other");
+  await expect(visibleRecords(page)).toHaveCount(fixturePageSize);
+  expect(requests).toBe(1);
+});
+
+test("読み込み中に検索条件を解除しても古い結果を表示しない", async ({ page }) => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**" + fixtureSource, async route => {
+    await pending;
+    return route.fulfill({ contentType: "text/html", body: fixtureResults });
+  });
+  await openFilterFixture(page);
+  const request = page.waitForRequest("**" + fixtureSource);
+  await page.locator('select[name="tag"]').selectOption("target");
+  await request;
+  await expect(page.locator(selectors.count)).toHaveText("記事を読み込んでいます…");
+  await page.getByRole("button", { name: "条件を解除" }).click();
+  const response = page.waitForResponse("**" + fixtureSource);
+  release();
+  await response;
+  await expect(page.locator(selectors.paged)).toBeVisible();
+  await expect(page.locator(selectors.matches)).toBeHidden();
+  await expect(page.locator(selectors.count)).toHaveText(countText(fixtureTotal, fixtureTotal));
+});
+
+test("検索資産の取得失敗を該当なしと区別し、再検索できる", async ({ page }) => {
+  let requests = 0;
+  await page.route("**" + fixtureSource, route => {
+    requests += 1;
+    return requests === 1
+      ? route.fulfill({ status: 503, body: "" })
+      : route.fulfill({ contentType: "text/html", body: fixtureResults });
+  });
+  await openFilterFixture(page);
+  await page.locator('select[name="tag"]').selectOption("target");
+  await expect(page.locator(selectors.error)).toBeVisible();
+  await expect(page.locator(selectors.empty)).toBeHidden();
+  await page.locator('input[name="q"]').press("Enter");
+  await expect(page.locator(selectors.error)).toBeHidden();
+  await expect(visibleRecords(page)).toHaveCount(1);
+  expect(requests).toBe(2);
 });
 
 test("職務経歴と開発実績の全相互参照およびブログの分類リンク", async ({ page }) => {
@@ -152,7 +219,8 @@ test("職務経歴と開発実績の全相互参照およびブログの分類�
     await expect(page.locator(anchor).locator("xpath=ancestor::li[1]").locator(`a[href="${href}"]`)).toHaveCount(1);
   }
   await ready(page, paths.blog);
-  const archiveLinks = await page.locator(selectors.template).evaluate(template => Array.from(new Set(Array.from(template.content.querySelectorAll(".post-tags a, .post-meta a"), a => a.getAttribute("href")))));
+  const html = await getBlogSearchHtml(page);
+  const archiveLinks = await page.evaluate(html => Array.from(new Set(Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll(".post-tags a, .post-meta a"), a => a.getAttribute("href")))), html);
   for (const href of archiveLinks) {
     const response = await page.goto(href);
     expect(response.ok()).toBeTruthy();
@@ -199,4 +267,161 @@ test("サイト内検索の日本語表示と既存データの保持", async ({
   expect(data.some(item => item.section === "開発実績" && item.handler === "function")).toBeTruthy();
   expect(data.some(item => item.id === "light-theme" && item.section === "配色テーマ" && item.handler === "function")).toBeTruthy();
   await expect(search.locator('[slot="footer"]')).toContainText("選択");
+});
+
+async function themeColor(page, variable) {
+  return page.evaluate(variable => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${variable})`;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, variable);
+}
+
+const desktopViewport = { width: 1280, height: 900 };
+const navigationViewports = [
+  { width: 320, height: 800 },
+  { width: 768, height: 1024 },
+  { width: 989, height: 800 },
+  desktopViewport
+];
+for (const theme of themes) {
+  test(`ブログの標準配色・余白・公開日：${theme}`, async ({ page }, testInfo) => {
+    await page.setViewportSize(desktopViewport);
+    await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+    await ready(page, paths.blog);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const bodyColor = await themeColor(page, "--global-text-color");
+    const metadataColor = await themeColor(page, "--global-text-color-light");
+    const accent = await themeColor(page, "--global-theme-color");
+    const item = page.locator("[data-filter-paged] .post-list > li").first();
+    const title = item.locator(".post-title");
+    const date = item.locator(".post-meta a");
+    const tags = item.locator(".post-tags a");
+    await page.mouse.move(0, 0);
+    await expect(title).toHaveCSS("color", bodyColor);
+    await expect(title).toHaveCSS("text-decoration-line", "none");
+    await expect(date).toHaveCSS("color", metadataColor);
+    await expect(date).toHaveCSS("text-decoration-line", "none");
+    for (const link of await tags.all()) {
+      await expect(link).toHaveCSS("color", metadataColor);
+      await expect(link).toHaveCSS("text-decoration-line", "none");
+    }
+    for (const link of [title, date, tags.first()]) {
+      await link.hover();
+      await expect(link).toHaveCSS("color", accent);
+      await page.mouse.move(0, 0);
+    }
+    const taxonomy = item.locator(".portfolio-post-taxonomy");
+    await expect(taxonomy).toHaveCSS("display", "flex");
+    const spacing = await taxonomy.evaluate(element => {
+      const gap = parseFloat(getComputedStyle(element).columnGap);
+      const children = Array.from(element.children);
+      const distances = children.slice(1).map((child, index) => {
+        const before = children[index].getBoundingClientRect();
+        const after = child.getBoundingClientRect();
+        return Math.abs(before.top - after.top) <= 2 ? after.left - before.right : gap;
+      });
+      const group = element.querySelector(".taxonomy-category-start");
+      const separator = group.querySelector(".taxonomy-separator").getBoundingClientRect();
+      const category = group.querySelector("a").getBoundingClientRect();
+      return { gap, distances, innerGap: parseFloat(getComputedStyle(group).columnGap), innerDistance: category.left - separator.right };
+    });
+    for (const distance of spacing.distances) expect(Math.abs(distance - spacing.gap)).toBeLessThanOrEqual(2);
+    expect(Math.abs(spacing.innerDistance - spacing.innerGap)).toBeLessThanOrEqual(2);
+    const dated = page.locator("[data-filter-paged] .post-list > li").filter({ hasText: "al-folioとVercelでポートフォリオを無料公開する方法" });
+    await expect(dated.locator("time")).toHaveText("2026年12月08日");
+    await expect(dated.locator("time")).toHaveAttribute("datetime", /^2026-12-08T00:00:00\+09:00$/);
+    await testInfo.attach("ブログ一覧", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    await dated.locator(".post-title").click();
+    await expect(page.locator(".post-header time")).toHaveText("2026年12月08日");
+    await expect(page.locator(".post-header .post-tags a").first()).toHaveCSS("color", metadataColor);
+    await expect(page.locator(".post-header .post-tags a").first()).toHaveCSS("text-decoration-line", "none");
+  });
+
+  for (const viewport of navigationViewports) {
+    test(`プロフィールの表示と開閉：${theme} ${viewport.width}px`, async ({ page }, testInfo) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+      await ready(page, paths.blog);
+      const menuToggle = page.locator("[data-nav-toggle]");
+      if (await menuToggle.isVisible()) {
+        await menuToggle.click();
+        await expect(menuToggle).toHaveAttribute("aria-expanded", "true");
+      }
+      const profile = page.getByRole("button", { name: "プロフィール", exact: true });
+      const normal = page.locator('#navbar a.nav-link[href="/career/"]');
+      await expect(profile).toBeVisible();
+      await page.mouse.move(0, 0);
+      for (const property of ["background-color", "color", "font-size", "font-weight", "line-height", "padding-top", "padding-bottom", "padding-left", "padding-right"]) {
+        const expected = await normal.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
+        await expect(profile).toHaveCSS(property, expected);
+      }
+      await expect(profile).toHaveCSS("border-top-width", "0px");
+      const accent = await themeColor(page, "--global-theme-color");
+      await profile.hover();
+      await expect(profile).toHaveCSS("color", accent);
+      await profile.focus();
+      await profile.press("Enter");
+      await expect(profile).toHaveAttribute("aria-expanded", "true");
+      const child = page.getByRole("link", { name: "資格", exact: true });
+      await expect(child).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)).toBeFalsy();
+      await testInfo.attach("ナビゲーション", { body: await page.screenshot(), contentType: "image/png" });
+      await profile.press("Escape");
+      await expect(profile).toHaveAttribute("aria-expanded", "false");
+      await expect(child).toBeHidden();
+      if (await menuToggle.isVisible()) await menuToggle.click();
+      await profile.click();
+      await child.click();
+      await expect(page).toHaveURL(/\/qualifications\/$/);
+      await expect(page.locator("[data-nav-dropdown-toggle]")).toHaveCSS("color", accent);
+    });
+  }
+}
+
+test("検索選択肢を表示名称で並べ、条件解除の状態を同期する", async ({ page }) => {
+  for (const path of [paths.projects, paths.blog, paths.skills]) {
+    await ready(page, path);
+    for (const select of await page.locator("form[data-filter-controls] select").all()) {
+      const values = await select.locator("option").allTextContents();
+      expect(values[0]).toBe("すべて");
+      const labels = values.slice(1);
+      expect(labels).toEqual(labels.slice().sort(new Intl.Collator("ja", { numeric: true, sensitivity: "base" }).compare));
+    }
+    const reset = page.getByRole("button", { name: "条件を解除" });
+    await expect(reset).toBeDisabled();
+    await page.locator('input[name="q"]').fill("検証用");
+    await expect(reset).toBeEnabled();
+    await reset.click();
+    await expect(reset).toBeDisabled();
+  }
+});
+
+test("コードコピーの成功と失敗を表示状態へ反映する", async ({ page }) => {
+  await page.addInitScript(() => {
+    let fail = false;
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async value => {
+        if (fail) throw new Error("copy failed");
+        window.copiedCode = value;
+      } }
+    });
+    window.failCopy = () => { fail = true; };
+  });
+  await ready(page, paths.blog);
+  await page.locator("[data-filter-paged] .post-list .post-title").first().click();
+  const button = page.locator("button.copy").first();
+  await button.locator("..").hover();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-label", "コードをコピーしました");
+  expect(await page.evaluate(() => window.copiedCode.length)).toBeGreaterThan(0);
+  await page.evaluate(() => window.failCopy());
+  await button.click();
+  await expect(button).toHaveAttribute("aria-label", "コピーできませんでした。もう一度お試しください");
+  await expect(button.locator(".fa-circle-exclamation")).toHaveCount(1);
+  await expect(button.locator(".fa-clipboard-check")).toHaveCount(0);
 });

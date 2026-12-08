@@ -1,0 +1,10 @@
+---
+layout: null
+permalink: /assets/blog/search-results.html
+sitemap: false
+---
+<ul class="post-list">
+  {% for post in site.posts %}
+    {% include portfolio-post-item.liquid post=post %}
+  {% endfor %}
+</ul>

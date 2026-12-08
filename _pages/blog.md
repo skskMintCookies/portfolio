@@ -61,7 +61,7 @@ pagination:
 <h2 class="card-title">{{ post.title }}</h2>
 <p class="card-text">{{ post.description }}</p>
 
-                    <p class="post-meta">{{ post.date | date: '%Y年%m月%d日' }}</p>
+                    <p class="post-meta">{% include portfolio-post-date.liquid post=post link=false %}</p>
                   </div>
                 </div>
               </div>
@@ -93,13 +93,7 @@ pagination:
       {% include pagination.liquid %}
     {% endif %}
   </div>
-  <div data-filter-matches hidden></div>
-  <template data-filter-template>
-    <ul class="post-list">
-      {% for post in site.posts %}
-        {% include portfolio-post-item.liquid post=post %}
-      {% endfor %}
-    </ul>
-  </template>
+  <p data-filter-error hidden>記事の読み込みに失敗しました。再度検索するか、条件を解除してください。</p>
+  <div data-filter-matches data-filter-source="{{ '/assets/blog/search-results.html' | relative_url }}" hidden></div>
 </div>
 <script type="module" src="{{ '/assets/js/portfolio-filter.js' | relative_url }}"></script>

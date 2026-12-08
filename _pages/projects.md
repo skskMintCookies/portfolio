@@ -43,7 +43,7 @@ nav_order: 2
         {% capture category_names %}{% for category_id in project.category_ids %}{{ site.data.project_categories[category_id].name }}{% unless forloop.last %}・{% endunless %}{% endfor %}{% endcapture %}
         {% capture keywords %}{{ project.title }} {{ project.description }} {{ category_names }} {% for technology_id in project.technology_ids %}{{ site.data.skills.technologies[technology_id].name }} {% endfor %}{% endcapture %}
         <div class="col portfolio-project mb-3" data-filter-record data-filter-values='{"category":{{ project.category_ids | jsonify | escape }},"technology":{{ project.technology_ids | jsonify | escape }}}' data-filter-keywords="{{ keywords | strip | escape }}">
-          <p class="portfolio-project-icon mb-2"><i class="fa-solid fa-{{ project.icon }}" aria-hidden="true"></i> {{ category_names | escape }}</p>
+          <p class="portfolio-project-icon post-tags mb-2"><i class="fa-solid fa-{{ project.icon }}" aria-hidden="true"></i> {{ category_names | escape }}</p>
           {% include projects.liquid %}
         </div>
       {% endfor %}

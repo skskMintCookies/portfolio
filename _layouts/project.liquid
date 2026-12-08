@@ -1,12 +1,12 @@
 ---
 layout: page
 ---
-<p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i>
+<p class="post-tags"><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i>
 {% for category_id in page.category_ids %}<a href="{{ '/projects/' | relative_url }}?category={{ category_id | url_encode }}">{{ site.data.project_categories[category_id].name | escape }}</a>{% unless forloop.last %}・{% endunless %}{% endfor %}
 </p>
 
 <h2>使用技術</h2>
-<ul class="portfolio-technology-list">
+<ul class="portfolio-technology-list post-tags">
 {% for technology_id in page.technology_ids %}
   {% assign version = page.technology_versions[technology_id] %}
   <li><a href="{{ '/projects/' | relative_url }}?technology={{ technology_id | url_encode }}">{{ site.data.skills.technologies[technology_id].name | escape }}{% if version %} {{ version | escape }}{% endif %}</a></li>

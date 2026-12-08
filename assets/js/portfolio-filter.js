@@ -12,15 +12,25 @@ function initializeFilter(root) {
   const keyword = inputs.find(input => input.name === KEYWORD_PARAMETER);
   const facets = inputs.filter(input => input !== keyword);
   const count = form.querySelector("[data-filter-count]");
+  const reset = form.querySelector('button[type="reset"]');
   const empty = root.querySelector("[data-filter-empty]");
-  const template = root.querySelector("template[data-filter-template]");
+  const error = root.querySelector("[data-filter-error]");
   const paged = root.querySelector("[data-filter-paged]");
   const matches = root.querySelector("[data-filter-matches]");
+  const source = matches?.dataset.filterSource;
   const sortButtons = Array.from(root.querySelectorAll("[data-sort-key]"));
   const defaultSort = root.dataset.defaultSort || "";
   let sort = defaultSort;
-  let records = [];
-  let loaded = false;
+  let appliedSort = null;
+  let records = null;
+  let loading = null;
+  let renderRevision = 0;
+
+  for (const facet of facets) {
+    const options = Array.from(facet.options).filter(option => option.value);
+    options.sort((left, right) => collator.compare(left.textContent, right.textContent));
+    for (const option of options) facet.append(option);
+  }
 
   function collectRecords(container) {
     return Array.from(container.querySelectorAll("[data-filter-record]")).map(element => ({
@@ -32,10 +42,29 @@ function initializeFilter(root) {
   }
 
   function loadRecords() {
-    if (loaded) return;
-    if (template) matches.append(template.content.cloneNode(true));
-    records = collectRecords(template ? matches : root);
-    loaded = true;
+    if (records !== null) return Promise.resolve();
+    if (!source) {
+      records = collectRecords(root);
+      return Promise.resolve();
+    }
+    if (!loading) {
+      loading = fetch(source).then(response => {
+        if (!response.ok) throw new Error("Could not load search results");
+        return response.text();
+      }).then(html => {
+        const documentFragment = new DOMParser().parseFromString(html, "text/html");
+        const list = documentFragment.querySelector("ul.post-list");
+        if (!list) throw new Error("Invalid search results");
+        const importedList = document.importNode(list, true);
+        const loadedRecords = collectRecords(importedList);
+        if (loadedRecords.length !== Number(root.dataset.filterTotal)) {
+          throw new Error("Search result count mismatch");
+        }
+        matches.replaceChildren(importedList);
+        records = loadedRecords;
+      }).finally(() => { loading = null; });
+    }
+    return loading;
   }
 
   function validSort(value) {
@@ -67,7 +96,7 @@ function initializeFilter(root) {
   }
 
   function applySort() {
-    if (!sort) return;
+    if (!sort || sort === appliedSort) return;
     const [key, direction] = sort.split(SORT_SEPARATOR);
     const multiplier = direction === ASCENDING ? 1 : -1;
     const sorted = records.slice().sort((left, right) =>
@@ -87,23 +116,41 @@ function initializeFilter(root) {
       const next = active && direction === ASCENDING ? "降順" : "昇順";
       button.setAttribute("aria-label", button.textContent.trim() + "を" + next + "で並べ替え");
     }
+    appliedSort = sort;
   }
 
-  function apply() {
+  async function apply() {
+    const revision = ++renderRevision;
     const terms = normalize(keyword.value).split(/\s+/u).filter(Boolean);
     const selected = facets.filter(input => input.value);
     const active = terms.length > 0 || selected.length > 0;
-    if (template) {
+    reset.disabled = !keyword.value && selected.length === 0 && sort === defaultSort;
+    if (source) {
       paged.hidden = active;
-      matches.hidden = !active;
+      matches.hidden = true;
+      error.hidden = true;
+      empty.hidden = true;
       if (!active) {
         const total = Number(root.dataset.filterTotal);
         count.textContent = total + "件 / " + total + "件";
-        empty.hidden = true;
         return;
       }
+      if (records === null) {
+        count.textContent = "記事を読み込んでいます…";
+        try {
+          await loadRecords();
+        } catch {
+          if (revision !== renderRevision) return;
+          count.textContent = "検索結果を取得できませんでした";
+          error.hidden = false;
+          return;
+        }
+        if (revision !== renderRevision) return;
+      }
+      matches.hidden = false;
+    } else if (records === null) {
+      records = collectRecords(root);
     }
-    loadRecords();
     let visible = 0;
     for (const record of records) {
       const matched = terms.every(term => record.keywords.includes(term))
@@ -117,8 +164,8 @@ function initializeFilter(root) {
   }
 
   function update() {
-    apply();
     syncUrl();
+    void apply();
   }
 
   form.addEventListener("submit", event => {

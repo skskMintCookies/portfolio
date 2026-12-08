@@ -62,32 +62,32 @@
               {% if p.dropdown %}
                 {% assign has_active_child = false %}
                 {% for child in p.children %}
-                  {% if page.title == child.title %}
+                  {% if page.url == child.permalink %}
                     {% assign has_active_child = true %}
                   {% endif %}
                 {% endfor %}
-                <li class="nav-item dropdown {% if page.title == p.title or has_active_child %}active{% endif %}">
+                <li class="nav-item dropdown {% if page.url == p.permalink or has_active_child %}active{% endif %}">
                   <button
                     type="button"
                     class="nav-link dropdown-toggle"
-                    id="navbarDropdown"
+                    id="navbarDropdown-toggle-{{ p.title | slugify }}"
                     data-nav-dropdown-toggle="true"
-                    aria-haspopup="true"
+                    aria-controls="navbarDropdown-{{ p.title | slugify }}"
                     aria-expanded="false"
                   >
                     {{- p.title }}
-                    {% if page.title == p.title or has_active_child %}
+                    {% if page.url == p.permalink or has_active_child %}
                       <span class="sr-only">（現在のページ）</span>
                     {% endif %}
                   </button>
-                  <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdown">
+                  <div class="dropdown-menu dropdown-menu-right" id="navbarDropdown-{{ p.title | slugify }}" aria-labelledby="navbarDropdown-toggle-{{ p.title | slugify }}">
                     {% for child in p.children %}
                       {% if child.title == 'divider' %}
                         <div class="dropdown-divider"></div>
                       {% else %}
                         <a
-                          class="dropdown-item {% if page.title == child.title %}active{% endif %}"
-                          {% if page.title == child.title %}aria-current="page"{% endif %}
+                          class="dropdown-item {% if page.url == child.permalink %}active{% endif %}"
+                          {% if page.url == child.permalink %}aria-current="page"{% endif %}
                           href="{% if child.permalink contains '://' %}{{ child.permalink }}{% else %}{{ child.permalink | relative_url }}{% endif %}"
                         >
                           {{- child.title -}}
@@ -108,7 +108,7 @@
                   {%- endif %}
                   <a class="nav-link" href="{{ url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>
                     {{- p.title }}
-                    {% if page.url contains p.url %}
+                    {% if page.url == p.url %}
                       <span class="sr-only">（現在のページ）</span>
                     {% endif %}
                   </a>

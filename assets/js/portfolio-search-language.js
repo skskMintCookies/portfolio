@@ -16,7 +16,7 @@ if (search) {
     "system-theme": { title: "システム設定に従う", description: "端末の配色設定に合わせる" },
     "social-email": { title: "メール" }
   };
-  customElements.whenDefined("ninja-keys").then(() => {
+  customElements.whenDefined("ninja-keys").then(() => search.updateComplete).then(() => {
     search.placeholder = "サイト内を検索";
     if (Array.isArray(search.data)) {
       search.data = search.data.map(item => ({

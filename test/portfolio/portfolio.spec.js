@@ -92,6 +92,9 @@ test("開発実績の複合検索、件数、URL復元、該当なし、解除",
   expect(parameter(page, "category")).toBeNull();
   expect(parameter(page, "technology")).toBeNull();
   expect(parameter(page, "q")).toBeNull();
+  await ready(page, paths.projects + "?technology=unknown");
+  await expect(visibleRecords(page)).toHaveCount(records.length);
+  expect(parameter(page, "technology")).toBeNull();
 });
 
 test("ブログは全公開記事を検索し、解除すると通常のページネーションに戻る", async ({ page }) => {
@@ -185,3 +188,15 @@ for (const theme of themes) {
     });
   }
 }
+
+test("サイト内検索の日本語表示と既存データの保持", async ({ page }) => {
+  const response = await page.goto(paths.home);
+  expect(response.ok()).toBeTruthy();
+  const search = page.locator("ninja-keys");
+  await expect.poll(() => search.evaluate(element => element.placeholder)).toBe("サイト内を検索");
+  const data = await search.evaluate(element => element.data.map(item => ({ id: item.id, section: item.section, handler: typeof item.handler })));
+  expect(data.some(item => item.section === "ブログ記事" && item.handler === "function")).toBeTruthy();
+  expect(data.some(item => item.section === "開発実績" && item.handler === "function")).toBeTruthy();
+  expect(data.some(item => item.id === "light-theme" && item.section === "配色テーマ" && item.handler === "function")).toBeTruthy();
+  await expect(search.locator('[slot="footer"]')).toContainText("選択");
+});

@@ -99,7 +99,7 @@ function initializeFilter(root) {
       if (!active) {
         const total = Number(root.dataset.filterTotal);
         count.textContent = total + "件 / " + total + "件";
-        empty.hidden = total !== 0;
+        empty.hidden = true;
         return;
       }
     }
@@ -142,7 +142,7 @@ function initializeFilter(root) {
     });
   }
   restore();
-  apply();
+  update();
   form.hidden = false;
 }
 

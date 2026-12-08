@@ -21,19 +21,21 @@ GitHubでal-folioのソースコードを管理し、Vercelで静的サイトを
 
 ### 1. 採用する設定
 
-al-folioの `Gemfile` と `_config.yml` がGitHubリポジトリのルートにあり、UTF-8で記述したプロフィール、プロジェクト紹介、Markdownによる技術記事を公開する構成を対象とします。個人の非商用利用であれば、VercelのHobbyプランを利用できます。プランの利用条件と使用量の上限は[Hobbyプラン](https://vercel.com/docs/plans/hobby)および[利用上限](https://vercel.com/docs/limits)を参照してください。
+この手順では、GitHubの個人アカウントが所有するリポジトリとVercelのHobbyプランを使用します。Hobbyは個人の非商用利用を対象とし、使用量の上限があります。[プランの利用条件](https://vercel.com/docs/plans/hobby)と[利用上限](https://vercel.com/docs/limits)を参照してください。
 
-今回採用する初期設定は次のとおりです。
-
-| 設定項目 | 設定値 | 採用方針 |
+| 設定する場所 | 項目 | 採用する値 |
 | --- | --- | --- |
-| Framework Preset | Jekyll | 使用する生成ツールに合わせる |
-| Root Directory | リポジトリのルート | 既定のまま |
-| Install Command | Override OFF | Vercel標準の依存関係管理を使用 |
-| Build Command | Override ON | 下記のコマンドで実行 |
-| Output Directory | Override OFF | Jekyllの既定の生成先を使用 |
-| Production Branch | `main` | 本番へ反映するブランチ |
-| 公開ドメイン | `vercel.app` のサブドメイン | ドメインの購入は不要 |
+| GitHub | Repository name | `my-portfolio`（例） |
+| GitHub | GitHub Pages | 公開しない |
+| Vercel | Application Preset（既存プロジェクトのFramework Preset） | Jekyll |
+| Vercel | Root Directory | リポジトリのルート |
+| Vercel | Install Command | 標準設定（Override OFF） |
+| Vercel | Build Command | Override ON：下記コマンド |
+| Vercel | Output Directory | 標準設定（Override OFF） |
+| Vercel | Environment Variables | `JEKYLL_ENV=production` |
+| Vercel | ProductionのBranch Tracking | `main` |
+| Vercel | Domains | 割り当て済み、または登録した `vercel.app` サブドメイン |
+| al-folio | `baseurl` | 空文字列 |
 
 Build Command:
 
@@ -41,123 +43,233 @@ Build Command:
 bundle exec ruby -E UTF-8 -S jekyll build
 ```
 
-Environment Variablesは次のように設定します。
+これはUTF-8で記述した通常の静的ページを公開するための推奨初期設定です。既存サイトの運用設定の転記でも、この設定だけで新規プロジェクトを作成した再現試験の結果でもありません。Notebook変換や画像変換を利用する場合の条件は第3節と第10・11節で説明します。`BUNDLE_PATH`、`BUNDLE_FROZEN`、`BUNDLE_DEPLOYMENT`、`LANG`、`LC_ALL`、`RUBYOPT` は一律に追加せず、第12節の条件に応じて選択します。
 
-| Key | Value | 適用する環境 |
-| --- | --- | --- |
-| `JEKYLL_ENV` | `production` | Production、Preview |
-
-Previewも本番向けのJekyll設定で生成するため、両方の環境を選択します。これは公開先をProductionに変更する設定ではありません。
-
-`BUNDLE_PATH`、`BUNDLE_FROZEN`、`BUNDLE_DEPLOYMENT`、`LANG`、`LC_ALL`、`RUBYOPT` は、初期設定として一律に追加しません。必要になる条件と、同じ目的の設定を重複させない理由は第2部で説明します。
-
-この表は、公式のビルド処理と過去の構築時のエラーを踏まえた推奨初期設定です。新規プロジェクトで表の設定だけを適用した再現試験の結果ではありません。実際に運用しているサイトの設定をそのまま転記したものでもありません。
-
-対象は通常の静的ページの公開です。Notebook変換やImageMagickによる派生画像の生成など、テンプレートの追加機能をすべて利用する場合は、それらの機能に必要な実行環境も満たす必要があります。
+以下ではブラウザのみで構築します。GitHubの画面名称は公式操作資料、Vercelの名称は公開されている新規作成画面および公式操作資料に基づきます（2026年12月8日確認）。ログイン後のVercel画面は全項目を直接操作して確認したものではないため、確認できない表示名は推測せず、操作対象と確定する設定の意味を記載します。
 
 ### 2. GitHubにal-folioのリポジトリを作成する
 
-1. [al-folioの公式リポジトリ](https://github.com/alshedivat/al-folio)を開きます。
-2. `Use this template` → `Create a new repository` を選択します。
-3. Ownerに自分のアカウント、Repository nameに任意の名前を指定します。ここでは `my-portfolio` とします。
-4. リポジトリの公開範囲を選択し、`Create repository` を実行します。
+1. GitHubにログインし、[al-folioの公式リポジトリ](https://github.com/alshedivat/al-folio)を開きます。
+2. ファイル一覧の上にある `Use this template` を開き、`Create a new repository` を選択します。
+3. `Owner` で自分の個人アカウントを選択します。
+4. `Repository name` に `my-portfolio` など任意の名前を入力します。説明は任意です。
+5. リポジトリの公開範囲を `Public` または `Private` から選択します。選択基準は下表のとおりです。
+6. `Include all branches` は選択しません。テンプレートの既定ブランチのファイルを使用し、必要な作業ブランチは自身のリポジトリで作成します。
+7. `Create repository from template` をクリックします。
+8. 作成された自分のリポジトリの `Code` タブで、ファイル一覧に `Gemfile`、`_config.yml`、`_pages/`、`_posts/` があることを確認します。ブランチ選択欄で既定ブランチの名前も確認します。以下は `main` の場合です。
 
-テンプレートから作成することで、プロフィール、プロジェクト、ブログなどの既存のページ構成を引き継げます。テーマの各機能を自分で実装する必要はありません。
-
-今回はGitHub Pagesを使用しないため、リポジトリ名を `ユーザー名.github.io` にする必要はありません。GitHub上のリポジトリ名とVercel上の公開ドメインは別の設定です。
-
-参照：[al-folioのインストールガイド](https://github.com/alshedivat/al-folio/blob/main/docs/INSTALL.md)、[GitHubのテンプレートからリポジトリを作成する方法](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
-
-### 3. GitHub PagesとGitHub Actionsを設定する
-
-対象リポジトリの `Settings` → `Pages` を開きます。新規リポジトリでPagesが公開されていなければ、有効にする必要はありません。既に公開している場合は、公開用ワークフローを停止してから、Pagesの公開を解除します。
-
-al-folioのテンプレートにはGitHub Pages向けの公開用ワークフローが含まれる版があります。該当するワークフローが有効であれば、次の手順で停止します。
-
-1. リポジトリの `Actions` タブを開きます。
-2. GitHub Pagesへの公開を担当するワークフローを選択します。
-3. ワークフローのメニューから `Disable workflow` を選択します。
-
-Pagesの公開停止とActionsの停止は別の操作です。
-
-| 操作 | 影響 |
+| 公開範囲 | 選択する条件 |
 | --- | --- |
-| Pagesの公開を解除 | GitHub Pagesで配信しているサイトを非公開にする |
-| 公開用ワークフローを無効化 | そのワークフローによる今後の公開処理を停止する |
-| Actions全体を無効化 | 公開処理だけでなく、検査など他のワークフローも停止する |
+| Public | ポートフォリオのソースも公開する場合 |
+| Private | ソースを公開せず、生成されたサイトだけを公開する場合 |
 
-既に公開されたPagesサイトは、ワークフローを無効にしただけでは公開解除されません。また、PagesをUnpublishしても、有効な公開用ワークフローが再び実行されれば、新たな公開が行われる場合があります。ブランチ公開方式を使用している場合は、Pagesの公開元を `None` にする操作も公式手順に従って行います。
+GitHubのリポジトリの公開範囲はソースコードへのアクセスを制御する設定です。Vercelの公開サイトへのアクセス制御とは異なります。個人所有のPrivateリポジトリもGit連携の対象にできますが、HobbyではGitHub Organization所有のPrivateリポジトリからのデプロイはできません。PrivateリポジトリのコミットをHobbyでデプロイする際は、コミット作成者とHobbyチーム所有者の対応も必要です。
 
-Actionsを一切利用しない場合は、`Settings` → `Actions` → `General` のActions permissionsで全Actionsを無効にする方式も選択できます。他の検査などを利用する場合は、公開用ワークフローだけを停止します。
+テンプレートから作成すれば、テーマのページ構造やブログ機能を引き継げます。GitHub Pagesを利用しないので、リポジトリ名を `ユーザー名.github.io` とする必要はありません。
 
-VercelはGitHub Appによってリポジトリからソースを取得するため、GitHub Pagesの公開用ワークフローを必要としません。ワークフローを停止しても、VercelのGit連携による自動デプロイは別に動作します。
+参照：[GitHubのテンプレート作成手順](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)、[VercelのGit連携とPrivateリポジトリの条件](https://vercel.com/docs/git#deploying-private-git-repositories)、[コミット作成者の条件](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)
 
-参照：[GitHub Pagesの公開停止](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)、[GitHub Actionsワークフローの無効化](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)、[al-folioの公開ワークフロー](https://github.com/alshedivat/al-folio/blob/main/.github/workflows/deploy.yml)
+### 3. GitHub Pages・GitHub Actionsとal-folioを初回公開前に設定する
+
+#### GitHub Actionsを無効化する範囲を選ぶ
+
+| 利用方針 | 操作する画面 | 選択する項目 |
+| --- | --- | --- |
+| GitHub Actionsを一切使用しない | Settings → Actions → General | Disable actions |
+| 他のワークフローを使用する | リポジトリ直下のActionsタブ | Deploy site → Disable workflow |
+
+GitHub Actionsを使用しない場合は前者を選択します。他の検査などを利用する場合は後者を選択します。両方を設定する必要はありません。
+
+##### A. リポジトリのActions全体を停止する
+
+1. 自分のGitHubリポジトリを開きます。
+2. リポジトリ名の下の `Settings` タブを選択します。
+3. 左側の `Actions` を展開し、`General` を選択します。
+4. `Actions permissions` で `Disable actions` を選択します。
+5. 同じ設定欄の `Save` をクリックします。
+6. `Disable actions` が選択された状態を確認します。リポジトリ上部の `Actions` タブは非表示になります。
+
+##### B. GitHub Pagesの公開用ワークフローだけを停止する
+
+1. 自分のGitHubリポジトリの `Code` タブで `.github/workflows/deploy.yml` を開きます。
+2. ファイル先頭の `name` の値を確認します。確認したal-folio公式ソースでは `Deploy site` です。
+3. リポジトリ名の下にある `Actions` タブを選択します。Settings内のActionsではありません。
+4. 左側のワークフロー一覧から `Deploy site`（取得した版の `name` に対応する項目）を選択します。
+5. ワークフローの `Show workflow options`（三点メニュー）を開き、`Disable workflow` を選択します。
+6. 対象ワークフローが無効化された表示を確認します。再有効化するための `Enable workflow` が表示される状態です。
+
+Aが既に適用されているなら、Bは不要です。上部のActionsタブが表示されないため、SettingsのActions permissionsで状態を確認します。組織のポリシーや権限によって設定できない場合もあります。
+
+参照：[リポジトリ全体のActions設定](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#managing-github-actions-permissions-for-your-repository)、[個別ワークフローの停止](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows#disabling-a-workflow)、[al-folioのDeploy site定義](https://github.com/alshedivat/al-folio/blob/main/.github/workflows/deploy.yml)
+
+#### GitHub Pagesを公開しない状態にする
+
+1. 自分のリポジトリの上部の `Settings` タブを開きます。
+2. 左側の `Pages` を選択します。
+3. `Build and deployment` の `Source` を確認します。ブランチ公開方式（`Deploy from a branch`）で公開元が設定されていなければ、その状態を維持します。
+4. 既にGitHub Pagesが公開されている場合は、公開URLを示す `Your site is live at` の横の三点メニューから `Unpublish site` を選択します。
+5. ブランチ公開方式で公開元が設定されたままの場合は、`Branch` のブランチ選択欄を `None` に変更し、`Save` をクリックします。
+6. Pagesの公開URLが配信されていないことを確認します。新規リポジトリで公開していない場合はUnpublishの操作は不要です。
+
+| 操作 | 制御対象 |
+| --- | --- |
+| Unpublish site | 現在のPagesデプロイメントの公開 |
+| ブランチ公開元をNoneにする | ブランチを公開元とする設定 |
+| Disable workflow | 指定したワークフローの今後の実行 |
+| Disable actions | リポジトリ内の全ワークフローの実行 |
+
+ワークフローを停止しただけでは、既に配信済みのPagesサイトは非公開になりません。Unpublishもソースや公開設定をすべて削除する操作ではなく、新しいPagesデプロイメントが作成されると再公開され得ます。VercelはGitHub AppによってGitコミットを取得するため、Pages用ワークフローを停止してもVercelのGit連携は別に動作します。
+
+参照：[GitHub Pagesの公開停止](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)、[公開元の設定](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+#### GitHubのブラウザ上で設定ファイルを編集する
+
+以後、既存ファイルを編集する場合は次の操作を使用します。
+
+1. 自分のリポジトリの `Code` タブを開き、ファイル一覧上部のブランチ選択欄で編集対象のブランチを選びます。
+2. 対象ファイル（ここではルートの `_config.yml`）を開き、ファイル表示欄右上の鉛筆アイコンを選択します。
+3. 編集欄で該当する設定を変更します。既存のキーを置換し、同じキーを重複して追加しません。
+4. `Preview` で変更内容を確認してから `Commit changes...` をクリックします。
+5. `Commit message` に変更内容を入力します。初期設定時に `main` への直接コミットが許可され、まだ公開前であれば、現在のブランチへコミットする選択肢を使用して `Commit changes` をクリックします。作業ブランチで編集している場合も、そのブランチへのコミットを選びます。
+6. 直接コミットが許可されない場合は、作業ブランチで編集し、第7節のPull Request手順で対象ブランチへ反映します。
+7. ファイル表示に戻り、選択中のブランチに設定値が反映されたことを確認します。
+
+参照：[GitHubで既存ファイルを編集する方法](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files)
+
+#### al-folioの初回ビルド条件を確認する
+
+公式テンプレートの `_config.yml` には、確認時点で `url: https://alshedivat.github.io` と `baseurl: /al-folio` が設定されています。Vercelではホストのルートへ配信するため、初回ビルド前に `baseurl` を次の値に変更します。`url` は公開ドメインが確定した第5節で変更します。それまでの初回デプロイは生成・配信の確認用です。
+
+```yaml
+baseurl: ""
+```
+
+追加機能についても、初回ビルド前に同じファイルを確認します。
+
+| 確認対象 | 判断基準 |
+| --- | --- |
+| `imagemagick.enabled` | 派生画像の生成を利用する場合は有効のまま、実行ファイルが使用できる環境を用意する |
+| `jekyll-jupyter-notebook` と `_posts/` 内のNotebook参照 | Notebookを含むページを生成する場合はPython依存関係と変換機能の動作も必要 |
+| `Gemfile`、`requirements.txt`、`package.json`（存在する場合） | 使用する機能の依存関係を定義したファイルとして扱い、一律に削除しない |
+
+確認した公式テンプレートでは `imagemagick.enabled` は `true` です。派生画像を生成しない運用を選択した場合に限り、`imagemagick` の配下の `enabled` を `false` に変更します。画像の表示とレスポンシブレイアウト全体を停止する設定ではありません。Notebook参照を含むサンプルが存在する場合は、そのページの生成もビルドの対象です。本記事はNotebook変換の正常動作までは保証しておらず、利用する機能を一律に無効化する手順でもありません。
+
+参照：[al-folio公式設定](https://github.com/alshedivat/al-folio/blob/main/_config.yml)、[カスタマイズガイド](https://github.com/alshedivat/al-folio/blob/main/docs/CUSTOMIZE.md)
 
 ### 4. VercelにGitHubリポジトリを登録する
 
-1. [Vercel Dashboard](https://vercel.com/dashboard)を開きます。
-2. 利用するアカウントまたはチームを選択し、`Add New` → `Project` を選択します。
-3. GitHubを接続します。VercelのGitHub Appのインストール画面が表示された場合は、対象リポジトリへのアクセスを許可します。
-4. `Import Git Repository` で作成したリポジトリを探し、`Import` を選択します。
-5. Project Nameを設定します。Framework Presetは `Jekyll`、Root Directoryはリポジトリのルートのままにします。
-6. Build and Output Settingsで、第1節のInstall Command、Build Command、Output Directoryを設定します。
-7. Environment Variablesに第1節の値を登録し、`Deploy` を実行します。
-8. デプロイメントの状態が `Ready` になったら、割り当てられたURLを開きます。
+#### プロジェクトの作成とGitHub Appの接続
 
-GitHub Appのアクセス許可は、Vercelがソースを取得するためのものです。対象リポジトリが表示されない場合は、接続先のGitHubアカウントとAppのアクセス対象を確認します。
+1. [Vercel Dashboard](https://vercel.com/dashboard)を開きます。チーム切り替え欄で自身のHobbyチームを選択します。
+2. ダッシュボードの `Add New…` メニューから `Project` を選択します。
+3. `Import Git Repository` でGitHubのアカウントを選択します。GitHubが未接続であればGitHubへの接続操作を行います。
+4. GitHub Appのインストール画面が表示されたら、自分のリポジトリを所有するアカウントを選択します。アクセス範囲で `Only select repositories` を選び、`Select repositories` から `my-portfolio` を指定して、画面のインストール操作を確定します。`All repositories` を選ぶ方式でも連携できますが、許可されるリポジトリの範囲が異なります。
+5. Vercelのリポジトリ一覧に戻り、対象リポジトリの横の `Import` をクリックします。
 
-プロジェクトの作成後も、`Settings` のBuild and DeploymentおよびEnvironment Variablesから設定を変更できます。設定の変更は、新しいデプロイメントに反映されます。
+既にGitHub Appを導入していて対象リポジトリが表示されない場合は、GitHubの個人設定の `Applications` にあるインストール済みGitHub AppsのVercelの設定を開き、Repository accessで対象リポジトリを追加します。GitHub Appのアクセス許可はソース取得と自動デプロイに必要です。GitHub Pagesを有効にすることとは関係ありません。
 
-参照：[Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github)、[ビルド設定](https://vercel.com/docs/builds/configure-a-build)、[環境変数](https://vercel.com/docs/environment-variables)
+参照：[Vercelのプロジェクト作成](https://vercel.com/docs/projects/managing-projects#creating-a-project)、[GitHub連携の権限](https://vercel.com/docs/git/vercel-for-github)、[GitHub Appのインストール](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party)、[インストール済みGitHub Appsの設定](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps)
 
-### 5. 無料サブドメインとal-folioのURLを設定する
+#### New Project画面でビルド設定を指定する
 
-Vercelはプロジェクトに公開用のサブドメインを割り当てます。その名前をそのまま使用しても、利用可能な別の名前を登録しても構いません。
+1. `Project Name` に `my-portfolio` など任意の名前を入力します。
+2. `Application Preset` で `Jekyll` を選択します。新規作成画面の名称です。既存プロジェクトの公式ビルド設定資料では `Framework Preset` と表記されています。
+3. `Root Directory` はリポジトリのルートのままにします。ルートの `Gemfile` と `_config.yml` を使うため、サブディレクトリを選択しません。必要な場合は `Edit` からルートを選択します。
+4. `Build and Output Settings` を展開し、次の設定にします。
 
-1. Vercelの対象プロジェクトを開きます。
-2. `Settings` → `Domains` で登録済みのドメインを確認します。
-3. 希望する名前が登録されていなければ `Add Domain` を選択し、例えば `my-portfolio.vercel.app` を入力します。既に使用されている名前は取得できないため、利用可能な名前を選択します。
-4. そのドメインがProductionに関連付けられていることを確認します。
-5. GitHubリポジトリの `_config.yml` に、確定したドメインを記載します。
+| 入力項目 | Override | 内容 |
+| --- | --- | --- |
+| Build Command | ON | `bundle exec ruby -E UTF-8 -S jekyll build` |
+| Output Directory | OFF | 自動設定（通常は `_site`） |
+| Install Command | OFF | 自動設定 |
+
+Overrideを無効にする操作は入力欄を空文字列にして独自コマンドを保存する操作ではありません。既定値を使用する状態に戻します。新規作成画面で上書き用のコントロールの形が異なる場合も、この設定状態を目標にします。
+
+5. `Environment Variables` を展開し、`Key` に `JEKYLL_ENV`、`Value` に `production` を入力します。新規作成画面で環境を指定できる場合はProductionとPreviewを対象とします。環境の選択欄がなければ、作成後に次項の方法で適用範囲を確認・変更します。
+6. `Deploy` をクリックします。
+7. 初回ビルドが終了したら作成したプロジェクトをダッシュボードから開きます。プロジェクトの `Deployments` で新しく作成されたデプロイメントを選択し、`Ready` になっていることを確認します。失敗した場合はその詳細画面のBuild Logsを開き、第3部を参照します。
+
+参照：[Vercelの新規作成画面](https://vercel.com/new/import)、[ビルド設定](https://vercel.com/docs/builds/configure-a-build)、[Gitリポジトリのデプロイ](https://vercel.com/docs/git)
+
+#### 既存プロジェクトでビルド設定・環境変数を確認する
+
+初回作成後に修正する場合は、新規プロジェクトを作成し直す必要はありません。
+
+- Vercel Dashboardで対象プロジェクトを選択し、`Settings` → `Build and Deployment` を開きます。Framework SettingsのFramework Preset、Build Command、Output Directory、Install Commandを確認し、変更した設定欄の `Save` で確定します。
+- 同じプロジェクトの `Settings` → `Environment Variables` を開きます。新しい変数を登録する場合は `Add New` の入力欄でKeyとValueを指定し、既に登録されている場合はその変数を編集します。適用するEnvironmentsはProductionとPreview（全Previewブランチ）です。 `Save` で確定し、一覧の適用範囲を確認します。
+
+`JEKYLL_ENV` はDevelopmentに必須ではありません。Previewでも本番向けのJekyll処理を使うため、ProductionとPreviewに同じ値を指定します。Vercelの公開先をProductionに変更する設定ではありません。
+
+変更した設定は新しいデプロイメントで反映します。ソースの変更を伴わない場合は第17節の再デプロイ手順を使用します。
+
+参照：[Vercelのビルド設定](https://vercel.com/docs/builds/configure-a-build)、[環境変数の管理](https://vercel.com/docs/environment-variables/managing-environment-variables)、[環境変数の適用範囲](https://vercel.com/docs/environment-variables/manage-across-environments)
+
+### 5. 本番ブランチと無料サブドメインを設定する
+
+#### Git接続と本番ブランチを確認する
+
+1. Vercel Dashboardで作成したプロジェクトを開きます。
+2. `Settings` → `Git` を開き、Connected Git Repositoryが自分の `my-portfolio` になっていることを確認します。
+3. `Settings` → `Environments` → `Production` を開きます。
+4. `Branch Tracking` に本番公開に使用する `main` が指定されていることを確認します。別のブランチになっている場合は `main` を指定し、`Save` をクリックします。
+
+これ以降は `main` への変更がProduction Deploymentの対象になります。テンプレートから作成したリポジトリの既定ブランチが別名の場合は、そのブランチを本番とするか、mainを用意するかを先に決め、その名前に読み替えます。
+
+参照：[VercelのGit設定](https://vercel.com/docs/project-configuration/git-settings)、[Production Branchの設定](https://vercel.com/docs/git)、[Vercel Academyの設定確認手順](https://vercel.com/academy/build-and-launch-with-ai/save-your-first-edit)
+
+#### 無料サブドメインを確定する
+
+1. 同じプロジェクトの `Settings` → `Domains` を開きます。
+2. 本番用として割り当てられている `vercel.app` のドメインを確認します。その名前を使用するなら、新しいドメインの追加は不要です。
+3. 別の名前を使用する場合は `Add Domain` を選択し、例えば `my-portfolio.vercel.app` を入力します。URLの `https://` やパスは含めず、ホスト名を入力します。
+4. 関連付ける環境としてProductionを選択し、追加・保存を確定します。希望する名前が使用できない場合は別の利用可能な名前を選びます。
+5. Domains一覧に登録したホスト名が表示され、本番環境に割り当てられていることを確認します。
+
+参照：[Vercelのドメイン設定](https://vercel.com/docs/domains/working-with-domains/add-a-domain)、[Vercel Academyのドメイン設定](https://vercel.com/academy/vercel-foundations/vercel-settings)
+
+#### al-folioのURLを更新する
+
+GitHubに戻り、第3節の既存ファイル編集手順で `_config.yml` の既存の `url` と `baseurl` を変更します。下記のホスト名は例であり、Domainsで実際に確定した名前を入力します。
 
 ```yaml
 url: https://my-portfolio.vercel.app
 baseurl: ""
 ```
 
-6. 変更をコミットし、本番ブランチに反映します。
-7. Vercelで新しい本番デプロイメントが生成されたことを確認し、登録したドメインをブラウザで開きます。
+この設定を本番ブランチに反映します。`main` への直接コミットが許可されていなければ、第7節のPull Request手順で反映します。第6節の方法で対応するProduction DeploymentがReadyになったことを確認し、確定した公開URLをブラウザで開きます。
 
-`url` はサイトが生成する絶対URLの基準です。Vercelにドメインを登録する機能ではありません。`baseurl` はサイトを配置するサブディレクトリのパスです。今回のようにホスト名の直下に公開する場合は空文字列とします。
+`url` は生成される絶対URLの基準、`baseurl` はホスト内の配置パスです。Jekyllにホスト名を書いてもVercelへのドメイン登録にはなりません。`baseurl: /al-folio` が残っていると、テーマが生成するCSS・画像・ページリンクに余分なパスが付く場合があります。
 
-例えばGitHub Pagesのプロジェクトサイトで使われる `/my-portfolio` が `baseurl` に残っていると、テーマによって生成されたCSSや内部リンクに余分なパスが付く場合があります。実際の配置先とURL生成の基準を一致させます。
+参照：[al-folioの公式設定](https://github.com/alshedivat/al-folio/blob/main/_config.yml)、[カスタマイズガイド](https://github.com/alshedivat/al-folio/blob/main/docs/CUSTOMIZE.md)
 
-参照：[Vercelのドメイン設定](https://vercel.com/docs/domains/working-with-domains/add-a-domain)、[ドメインとGitブランチの関連付け](https://vercel.com/docs/domains/working-with-domains/assign-domain-to-a-git-branch)、[al-folioのカスタマイズガイド](https://github.com/alshedivat/al-folio/blob/main/docs/CUSTOMIZE.md)
+### 6. GitHubからの自動デプロイを確認する
 
-### 6. GitHubの変更を自動的に公開する
-
-Vercelのプロジェクト設定で、Connected Git Repositoryが対象リポジトリになっていることを確認します。次に `Settings` → `Environments` → `Production` のBranch Trackingで、本番ブランチが `main` であることを確認します。
-
-Git連携が有効で、各ブランチがデプロイ対象である場合、pushしたコミットをVercelが取得してビルドします。
+GitHub上でコミットを作成すると、接続済みのVercelが対象コミットを取得してビルドします。ローカルで変更しただけでpushしていない場合はVercelに届きません。次の表は対象ブランチが自動デプロイ対象で、本番ブランチが `main` の場合です。
 
 | GitHubでの操作 | Vercelでの結果 |
 | --- | --- |
-| `main` へのpush・マージ | Production Deployment |
-| `preview` へのpush・マージ | Preview Deployment |
-| 記事用の作業ブランチへのpush | Preview Deployment |
+| mainへのpush・マージ | Production Deployment |
+| previewへのpush・マージ | Preview Deployment |
+| その他の作業ブランチへのpush | Preview Deployment |
 
-例えば、記事の追加を作業ブランチで行い、Pull Requestを `preview` にマージすると、更新後の `preview` に対応するサイトが生成されます。この時点では本番ブランチは更新されていないため、本番ドメインには反映されません。`main` に変更を取り込むと、そのコミットに対応するProduction Deploymentが作成されます。
+`preview` はGitブランチ名の例であり、Vercelが作成するブランチではありません。専用のpreviewブランチがなくても、main以外の作業ブランチでPreview Deploymentを利用できます。GitHub Appの権限、コミット作成者、Ignored Build Stepなどの条件によってデプロイが拒否・省略されることがあります。
 
-確認する際は、Vercelの `Deployments` を開き、対象ブランチ、コミット、デプロイメントの状態を確認します。Previewの場合は、そのデプロイメントのURLを開きます。本番の場合は、登録した公開用ドメインを開きます。新しいビルドが失敗した場合は、その変更が正常な本番デプロイメントとして公開されたわけではありません。
+#### 対象コミットのデプロイメントを確認する
 
-GitHubの変更を自動デプロイするために、Vercel用のGitHub Actionsや独自のデプロイスクリプトを追加する必要はありません。今回の構成ではVercelのGit連携を使用します。
+1. GitHubの `Code` タブで対象ブランチを選択し、最新コミットを確認します。
+2. Vercel Dashboardから対象プロジェクトを選び、`Deployments` を開きます。
+3. 一覧で対象のブランチとコミットに対応するデプロイメントを選択します。必要ならブランチ・状態・環境の絞り込みを使用します。
+4. デプロイメントの詳細でコミットと対象環境（ProductionまたはPreview）を照合し、`Ready` を確認します。Errorの場合はBuild Logsを開きます。
+5. Previewはそのデプロイメントに割り当てられたURL、本番はDomainsに登録した公開URLを開きます。Previewにアクセス制限がある場合は許可されたアカウントで認証します。
+6. 変更した内容が表示されていることを確認します。Readyはデプロイメントの作成が成功したことを示し、すべてのページや個別機能の正常動作を保証する状態ではありません。
 
-参照：[Git連携によるデプロイ](https://vercel.com/docs/git)、[Production・Preview環境](https://vercel.com/docs/deployments/environments)
+Git連携だけで自動デプロイを実現するので、Vercel専用のGitHub Actionsや独自デプロイスクリプトを追加する必要はありません。
+
+参照：[Git連携によるデプロイ](https://vercel.com/docs/git)、[デプロイメントの管理](https://vercel.com/docs/deployments/managing-deployments)、[Production・Preview環境](https://vercel.com/docs/deployments/environments)
 
 ### 7. プロフィール、開発実績、ブログを更新する
 
-al-folioの既存のページ・コレクション・ブログ機能を使用します。具体的なファイル名や設定項目はテンプレートの版によって異なるため、取得した版の構成に従います。
+al-folioの既存機能を使用します。具体的なファイル名やメタデータは取得した版に従います。
 
 | 掲載内容 | 主な編集対象 |
 | --- | --- |
@@ -168,20 +280,82 @@ al-folioの既存のページ・コレクション・ブログ機能を使用し
 | 画像 | `assets/img/` |
 | SNS・外部リンク | `_data/` やプロフィール設定 |
 
-開発したアプリケーションの紹介には、プロジェクト用MarkdownのFront Matterと本文に説明やGitHubリポジトリへのリンクを記載します。技術記事は `_posts/YYYY-MM-DD-title.md` の形式で追加します。
+公開前の確認を行う運用の例として、`main` を本番、`preview` を公開前確認、個別の作業ブランチを編集用に使用します。previewは必須ではなく、作業ブランチからmainへ直接Pull Requestを作る運用も成立します。
 
-GitHubのブラウザ画面で編集してコミットする方法と、ローカルPCで編集してpushする方法のどちらも利用できます。例えば、追跡ブランチが設定された作業ブランチで技術記事を追加した場合は、次の操作を行います。
+#### 必要なブランチを作成する
+
+1. GitHubで自分のリポジトリの `Code` タブを開きます。
+2. ファイル一覧のブランチ選択メニューから `View all branches` を選択します。
+3. ブランチ一覧の `New branch` をクリックします。
+4. `New branch name` に `preview`、`Source` に `main` を指定します。
+5. `Create new branch` をクリックします。
+6. 同じ方法で作業ブランチ（例：`blog/example`）を作成します。今回は `Source` に `preview` を指定します。
+7. `Code` タブのブランチ選択欄で `blog/example` を選択します。
+
+previewを設けない運用では、作業ブランチをmainから作成し、以後の取り込み先をmainに読み替えます。ブランチ作成やコミットにはリポジトリへの書き込み権限が必要です。
+
+参照：[GitHubのブランチ作成](https://docs.github.com/en/pull-requests/how-tos/commit-changes/managing-branches-within-your-repository#creating-a-branch)
+
+#### GitHubのブラウザで技術記事を追加する
+
+1. `Code` タブで作業ブランチを選択した状態で `_posts/` を開きます。
+2. ファイル一覧の上の `Add file` → `Create new file` を選択します。
+3. 新規ファイル名の欄に `2026-12-08-example.md` などJekyllの `YYYY-MM-DD-title.md` 形式に従った名前を入力します。
+4. 既存記事と同じFront Matter形式と本文を記述します。例えば次の内容です（公開日とタイトルは実際の記事に合わせます）。
+
+```markdown
+---
+layout: post
+title: "開発したアプリケーションの紹介"
+date: 2026-12-08
+---
+
+アプリケーションの概要を記載します。
+```
+
+5. `Commit changes...` をクリックし、`Commit message` に変更内容を入力して現在の作業ブランチへのコミットを選び、`Commit changes` をクリックします。
+6. 第6節のデプロイメント確認手順で作業ブランチのPreview Deploymentを開き、ブログ一覧と記事の表示を確認します。
+
+既存ファイルを変更する場合は第3節のファイル編集手順を使用します。プロフィールやアプリケーションの説明、GitHubリンクは各ページ・コレクションの既存形式に従って編集します。
+
+参照：[GitHubのファイル作成](https://docs.github.com/en/repositories/working-with-files/managing-files/creating-new-files)、[Jekyllのブログ記事](https://jekyllrb.com/docs/posts/)
+
+#### Pull Requestで公開前確認と本番反映を行う
+
+1. GitHubで対象リポジトリの `Pull requests` タブを開き、`New pull request` を選択します。作業ブランチのファイル一覧上部に `Compare & pull request` が表示されている場合は、そこからも開始できます。
+2. 比較画面で `base`（取り込み先）に `preview`、`compare`（変更元）に `blog/example` を選択します。変更差分を確認します。
+3. `Create pull request` をクリックし、タイトルと説明を入力してPull Requestを作成します。
+4. Pull Requestの変更差分と必要な検査を確認します。マージが許可され、通常のマージ方式が有効であれば、`Merge pull request` → `Confirm merge` で取り込みます。別のマージ方式のみ許可されている場合は、リポジトリの設定に従います。
+5. Vercelの `Deployments` で、更新されたpreviewブランチに対応するPreview Deploymentを確認します。この時点ではmainの本番公開内容は変更されていません。
+6. 本番に反映するときは同じPull Request作成手順で `base: main`、`compare: preview` を指定し、内容を確認してマージします。
+7. VercelのProduction DeploymentがReadyになり、本番ドメインで変更内容が表示されることを確認します。
+
+参照：[Pull Requestの作成](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request)、[Pull Requestのマージ](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request)
+
+#### ローカルPCから更新する場合
+
+ここまでのブラウザ操作だけでも公開・更新が成立します。ローカルPCで編集する方式は別の選択肢です。Gitが導入済みで、GitHubに対する認証が設定済みであることを前提とします。初回は、リポジトリを保存したいディレクトリで、GitHubのCodeタブにあるHTTPSのクローンURLを使用します。
+
+```bash
+git clone https://github.com/YOUR-USERNAME/my-portfolio.git
+cd my-portfolio
+git switch preview
+git pull --ff-only
+git switch -c blog/example
+```
+
+これはまだローカルにクローンしておらず、リモートにpreviewがあり、blog/exampleが未作成の場合の例です。`YOUR-USERNAME` は自分のアカウント名に置き換えます。編集後、次の操作で追加したファイルだけをコミットし、作業ブランチを公開します。
 
 ```bash
 git status
 git add _posts/2026-12-08-example.md
 git commit -m "Add technical article"
-git push
+git push -u origin blog/example
 ```
 
-作成されたPreview Deploymentで、記事の本文、画像、リンク、PC・スマートフォンでの表示を確認します。その後、本番ブランチへ変更を取り込みます。
+以後、同じ作業ブランチからのpushには設定済みの追跡先を利用できます。Pull Requestの作成から公開確認までは前項と同じです。既にブラウザで作業ブランチを作成した場合は新規作成コマンドを繰り返さず、そのブランチへ切り替えます。
 
-参照：[Jekyllのブログ記事](https://jekyllrb.com/docs/posts/)、[al-folioのカスタマイズガイド](https://github.com/alshedivat/al-folio/blob/main/docs/CUSTOMIZE.md)
+参照：[リポジトリのクローン](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)、[git switch](https://git-scm.com/docs/git-switch)、[git push](https://git-scm.com/docs/git-push)
 
 ## 第2部　各方式・設定の採用理由
 
@@ -224,7 +398,7 @@ GitHub Pagesでも静的ポートフォリオを公開できます。今回はVe
 
 ### 9. Framework Presetとビルド処理
 
-Framework Preset（設定画面によってはApplication Preset）は、ソースをどの生成ツールやフレームワークで処理するかを指定する設定です。
+新規作成画面のApplication Presetと、既存プロジェクトのビルド設定資料で用いられるFramework Presetは、ソースをどの生成ツールやフレームワークで処理するかを指定する設定です。操作場所は第4節を参照してください。
 
 | Preset | 対象 |
 | --- | --- |
@@ -461,7 +635,7 @@ jekyll-terserはJekyllのサイト生成時にJavaScriptを圧縮するプラグ
 | BUNDLE_FROZENを指定する | ロックファイルを固定する用途。参照先の不一致だけを解消する設定ではない |
 | jekyll-terserを削除・差し替えする | プラグイン自体の不具合を示す根拠がないため採用しない |
 
-Build Commandでbundle installを再実行する方式は、インストール工程とビルド工程の間の参照先の不一致を直接解消するものではありません。今回は標準の導入経路を使用します。
+Build Commandでbundle installを再実行する方式は、インストール工程とビルド工程の間の参照先の不一致を直接解消するものではありません。今回は標準の導入経路を使用します。既存プロジェクトでは第4節のビルド設定画面でInstall CommandのOverrideを無効にし、Saveで確定して、第17節の再デプロイを行います。
 
 #### 実際に確認された結果
 
@@ -491,7 +665,7 @@ invalid byte sequence in US-ASCII (ArgumentError)
 
 Rubyではファイルの読み込み時に外部エンコーディングが指定されていなければ、既定の外部エンコーディングが使用されます。UTF-8で保存された日本語のバイト列がUS-ASCIIとして扱われると、文字列を正規表現で処理する際にこの例外が発生し得ます。
 
-第1部のBuild CommandではRubyの `-E UTF-8` を指定して、読み込み側の外部エンコーディングを明示します。Jekyllの `_config.yml` のencodingを変更するだけでは、外部ライブラリが直接実行するファイル読み込み処理へその値が自動的に渡るわけではありません。
+第1部のBuild CommandではRubyの `-E UTF-8` を指定して、読み込み側の外部エンコーディングを明示します。既存プロジェクトでは第4節のビルド設定画面でBuild CommandのOverrideを有効にし、第1節のコマンドを入力してSaveで確定し、第17節の再デプロイを行います。Jekyllの `_config.yml` のencodingを変更するだけでは、外部ライブラリが直接実行するファイル読み込み処理へその値が自動的に渡るわけではありません。
 
 Bootstrap互換モードの有効化や日本語の削除は、ファイルの文字コードとRubyの読み込み条件の不一致を解消する方式ではありません。ライブラリ側がUTF-8のファイルを前提とするのであれば、ライブラリの読み込み処理でエンコーディングを明示する実装も考えられますが、利用側で独自にモンキーパッチを追加する方式は採用しません。
 
@@ -528,7 +702,7 @@ concat filter requires an array argument in _pages/projects.md
 | `technologies:` | NULL | 不適合 |
 | 項目省略 | 既定値がなければ未定義 | 不適合 |
 
-プロジェクトのFront Matterでは、項目を文字列の配列として統一します。
+GitHubのCodeタブで対象の作業ブランチを選び、`_projects/` 内の各プロジェクトMarkdownの先頭にある、二つの区切り線 `---` で囲まれたFront Matterを確認します。項目の型が一致していなければ、第3節のファイル編集手順で文字列の配列に統一し、変更をコミットします。第6・7節の方法で修正したコミットのPreviewを確認します。
 
 ```yaml
 categories:
@@ -574,13 +748,21 @@ technologies:
 
 Readyは希望するすべてのホスト名が登録されたことを示すものではありません。VercelのDomainsに登録されていない `vercel.app` のホスト名をJekyll側に記述しても、その名前でサイトが配信されるようにはなりません。Vercelが対応するデプロイメントを見つけられない場合、`404 DEPLOYMENT_NOT_FOUND` が返されることがあります。
 
-個別のDeployment URLでは表示されるのに、希望する公開ドメインでは表示されない場合は、第1部のドメイン登録手順を適用します。ホスト名が正しいのにCSSや画像など特定のファイルだけが見つからない場合は、Jekyllの生成物と `baseurl` が実際の配置先に一致しているかを確認します。ホスト名の割り当てとサイト内のパスの問題は区別する必要があります。
+個別のDeployment URLでは表示されるのに、希望する公開ドメインでは表示されない場合は、第5節のDomains設定で、対象ホスト名が登録され、Productionへ関連付けられているかを確認し、未登録なら追加・保存します。GitHubの `_config.yml` にも同じホスト名を指定します。ホスト名が正しいのにCSSや画像など特定のファイルだけが見つからない場合は、Jekyllの生成物と `baseurl` が実際の配置先に一致しているかを確認します。ホスト名の割り当てとサイト内のパスの問題は区別する必要があります。
 
 参照：[DEPLOYMENT_NOT_FOUND](https://vercel.com/docs/errors/deployment_not_found)、[Vercelの404に関する資料](https://vercel.com/kb/guide/why-is-my-deployed-project-giving-404)
 
 ### 17. ビルドの成功と個別機能の動作確認
 
-Vercelの設定だけを変更した場合は、`Deployments` から対象のデプロイメントを選択し、`Redeploy` を実行します。GitHub側のソースを変更した場合は、新しいコミットに対応するデプロイメントを確認します。
+Vercelの設定だけを変更した場合は、同じソースコミットからサイトを生成し直します。
+
+1. Vercel Dashboardで対象プロジェクトを選択し、`Deployments` を開きます。
+2. 対象のブランチ、コミット、環境（ProductionまたはPreview）を確認します。
+3. 対象デプロイメントの三点メニューから `Redeploy` を選択します。
+4. 確認画面で再デプロイ対象を確認し、`Redeploy` を確定します。ビルドキャッシュの使用可否を選択する項目がある場合は、通常は既定の設定を使用します。
+5. 新しいデプロイメントのBuild Logsと状態を確認し、第6節の手順で該当URLを開きます。
+
+GitHubのソース自体を変更した場合は、古いデプロイメントを再生成するのではなく、新しいコミットに対応するデプロイメントを確認します。参照：[Vercelのプロジェクト設定と再デプロイ](https://vercel.com/docs/project-configuration/project-settings)。
 
 2026年12月の対象サイトの既存Preview Deploymentでは、標準の依存関係導入処理でRubyのGemが `vendor/bundle` に導入され、Pythonパッケージも導入されました。Jekyllによる生成の終了、Build Completed、Deployment completedを確認しています。
 

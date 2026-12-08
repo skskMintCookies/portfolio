@@ -1,8 +1,8 @@
 ---
 title: 映像制作・技術指導
-categories:
-- 映像制作・技術指導
-- 技術支援
+category_ids:
+- video-production
+- technical-support
 technology_ids:
 - adobe-after-effects
 - adobe-illustrator

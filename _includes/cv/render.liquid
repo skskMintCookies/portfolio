@@ -27,7 +27,7 @@
       {% assign cv = site.data.cv.cv %}
       {% if cv.summary %}
         <div class="card mt-3 p-3">
-          <h3 class="card-title font-weight-medium">職務経歴概要</h3>
+          <h2 class="card-title font-weight-medium">職務経歴概要</h2>
           <p>{{ cv.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>
         </div>
       {% endif %}
@@ -36,7 +36,7 @@
       {% if experience.size > 0 %}
         <a class="anchor" id="experience"></a>
         <div class="card mt-3 p-3">
-          <h3 class="card-title font-weight-medium">職務経歴詳細</h3>
+          <h2 class="card-title font-weight-medium">職務経歴詳細</h2>
           <div>
             {% assign entries = experience %}
             {% include cv/experience.liquid %}

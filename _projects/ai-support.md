@@ -1,9 +1,9 @@
 ---
 title: AI開発・プラットフォーム構築の技術支援
-categories:
-- AI・生成AI
-- セキュリティ
-- 技術支援
+category_ids:
+- ai
+- security
+- technical-support
 technology_ids:
 - generative-ai
 icon: shield-halved

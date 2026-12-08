@@ -1,9 +1,9 @@
 ---
 title: 通信・交通・娯楽関連システム開発
-categories:
-- Web開発
-- バックエンド開発
-- セキュリティ
+category_ids:
+- web
+- backend
+- security
 technology_ids:
 - java
 - javascript

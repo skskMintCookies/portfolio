@@ -1,9 +1,9 @@
 ---
 title: 近距離通信対応カードゲームアプリ
-categories:
-- モバイルアプリケーション開発
-- ゲーム開発
-- AI・生成AI
+category_ids:
+- mobile
+- game
+- ai
 technology_ids:
 - flutter
 - dart

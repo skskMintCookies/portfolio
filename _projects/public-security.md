@@ -1,9 +1,9 @@
 ---
 title: 行政関連システム改修・PSIRTシステム構築
-categories:
-- 業務システム開発
-- Web開発
-- セキュリティ
+category_ids:
+- business-systems
+- web
+- security
 technology_ids:
 - java
 - javascript

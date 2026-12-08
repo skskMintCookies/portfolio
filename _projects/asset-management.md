@@ -1,7 +1,7 @@
 ---
 title: 固定資産管理システム
-categories:
-- 業務システム開発
+category_ids:
+- business-systems
 technology_ids:
 - php
 - sql

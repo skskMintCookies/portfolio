@@ -1,8 +1,8 @@
 ---
 title: 生命保険会社向け営業支援システム
-categories:
-- 業務システム開発
-- Web開発
+category_ids:
+- business-systems
+- web
 technology_ids:
 - java
 - javascript

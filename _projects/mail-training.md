@@ -1,10 +1,10 @@
 ---
 title: 標的型攻撃メール訓練支援サービス
-categories:
-- Web開発
-- バックエンド開発
-- セキュリティ
-- 業務自動化・開発支援
+category_ids:
+- web
+- backend
+- security
+- automation
 technology_ids:
 - javascript
 - html

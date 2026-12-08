@@ -1,8 +1,8 @@
 ---
 title: 業務自動化・開発支援ツール
-categories:
-- 業務自動化・開発支援
-- AI・生成AI
+category_ids:
+- automation
+- ai
 technology_ids:
 - autohotkey-v2
 - generative-ai

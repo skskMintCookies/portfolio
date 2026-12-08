@@ -1,9 +1,9 @@
 ---
 title: ブラウザゲーム・Webアプリケーション
-categories:
-- Web開発
-- ゲーム開発
-- AI・生成AI
+category_ids:
+- web
+- game
+- ai
 technology_ids:
 - python
 - flask

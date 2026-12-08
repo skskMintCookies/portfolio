@@ -28,6 +28,8 @@ career_id: core-accounting
 
 {{ page.technologies | join: '、' }}
 
+Oracle Databaseの使用バージョン：12c。
+
 ## 担当業務・実装内容
 
 - HTML、jQuery、Thymeleafなどを使用して5画面を新規開発。登録、更新、削除、照会機能を実装。

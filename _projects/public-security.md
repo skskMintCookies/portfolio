@@ -29,6 +29,8 @@ career_id: public-security
 
 {{ page.technologies | join: '、' }}
 
+Oracle Databaseの使用バージョン：12c。
+
 ## 担当業務・実装内容
 
 - 10画面分の仕様検討・基本設計を実施し、HTML・JavaScriptなどでモックアップを作成。

@@ -37,6 +37,8 @@ career_id: multi-domain-web
 
 {{ page.technologies | join: '、' }}
 
+Oracle Databaseの使用バージョン：11g・12c。
+
 ## 担当業務・実装内容
 
 - Apache POIのバージョン更新とFisshplateに代わるライブラリの調査・検討・選定・実装を担当。

@@ -26,6 +26,8 @@ career_id: banking-controls
 
 {{ page.technologies | join: '、' }}
 
+Oracle Databaseの使用バージョン：11g・12c。
+
 ## 担当業務・実装内容
 
 - HTML、CSS、JavaScript、jQuery、JSPを使用してWebアプリケーション画面を開発・改修。

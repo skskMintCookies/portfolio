@@ -30,6 +30,8 @@ career_id: insurance-support
 
 {{ page.technologies | join: '、' }}
 
+Oracle Databaseの使用バージョン：12c。
+
 ## 担当業務・実装内容
 
 - 新システムのテストを実施し、不具合を検証。

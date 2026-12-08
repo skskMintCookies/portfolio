@@ -28,7 +28,6 @@ career_id: independent-activities
 ## 担当業務・実装内容
 
 - EA（Expert Advisor）の稼働状況、取引判断、注文・約定、ポジション、リスク、異常を一元的に監視・分析するツールを開発。
-- React、TypeScript、Honoを使用。
 
 [関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 

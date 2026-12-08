@@ -29,6 +29,36 @@ html[data-theme="dark"] {
   --global-hover-text-color: #0f172a;
 }
 body { overflow-wrap: anywhere; }
+
+:root {
+  --portfolio-section-spacing: 2rem;
+  --portfolio-subsection-spacing: 1.5rem;
+  --portfolio-heading-content-spacing: .75rem;
+  --portfolio-section-divider-width: 1px;
+}
+:is(.post > article, .post > article.post-content > #markdown-content) > h2,
+.post > article > .cv > .card > h2 {
+  padding-block-end: var(--portfolio-heading-content-spacing);
+  margin-block-end: var(--portfolio-heading-content-spacing);
+  border-block-end: var(--portfolio-section-divider-width) solid var(--global-divider-color);
+}
+:is(.post > article, .post > article.post-content > #markdown-content) > h2 {
+  margin-block-start: var(--portfolio-section-spacing);
+}
+:is(.post > article, .post > article.post-content > #markdown-content) > h3 {
+  margin-block-start: var(--portfolio-subsection-spacing);
+  margin-block-end: var(--portfolio-heading-content-spacing);
+}
+:is(.post > article, .post > article.post-content > #markdown-content) > :is(h2, h3):first-child {
+  margin-block-start: 0;
+}
+:is(.post > article, .post > article.post-content > #markdown-content) > h2 + h3 {
+  margin-block-start: var(--portfolio-heading-content-spacing);
+}
+.post > article > .cv > .card > h2 {
+  margin-block-start: 0;
+}
+
 .portfolio-project { min-width: 0; display: flex; flex-direction: column; }
 .portfolio-project > .col { width: 100%; padding-inline: 0; flex: 1; }
 .portfolio-project > .col > a { display: block; height: 100%; }

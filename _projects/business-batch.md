@@ -1,9 +1,9 @@
 ---
 title: 業務システム構築
-categories:
-- 業務システム開発
-- バックエンド開発
-- データ処理・分析
+category_ids:
+- business-systems
+- backend
+- data-processing
 technology_ids:
 - java
 - java-se

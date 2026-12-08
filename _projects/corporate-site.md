@@ -1,7 +1,7 @@
 ---
 title: コーポレートサイト制作
-categories:
-- Web開発
+category_ids:
+- web
 technology_ids:
 - wordpress
 - webarena

@@ -1,9 +1,9 @@
 ---
 title: ブラウザ拡張機能開発
-categories:
-- Web開発
-- 業務自動化・開発支援
-- AI・生成AI
+category_ids:
+- web
+- automation
+- ai
 technology_ids:
 - javascript
 - generative-ai

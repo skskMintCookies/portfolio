@@ -1,10 +1,10 @@
 ---
 title: アルゴリズム取引監視・分析システム
-categories:
-- Web開発
-- バックエンド開発
-- データ処理・分析
-- AI・生成AI
+category_ids:
+- web
+- backend
+- data-processing
+- ai
 technology_ids:
 - react
 - typescript

@@ -1,8 +1,8 @@
 ---
 title: 売上・請求・入金管理基幹システム
-categories:
-- 業務システム開発
-- Web開発
+category_ids:
+- business-systems
+- web
 technology_ids:
 - java
 - javascript

@@ -8,9 +8,8 @@
 <ul class="card-text font-weight-light list-group list-group-flush">
   {% for entry in entries %}
     <li class="list-group-item">
-      {% if entry.career_id %}<a class="anchor" id="career-{{ entry.career_id | escape }}"></a>{% endif %}
-      <div class="row">
-        <div class="col-xs-2 col-sm-2 col-md-2 text-center date-column">
+      <div class="portfolio-career-entry">
+        <div class="portfolio-career-date">
           {% comment %} `capture` keeps the surrounding whitespace, so strip before testing for emptiness {% endcomment %}
           {% capture start_date %}
             {% if entry.start_date %}{{ entry.start_date }}{% elsif entry.startDate %}{{ entry.startDate }}{% endif %}
@@ -44,56 +43,25 @@
             {% assign date = null %}
           {% endif %}
 
-          <table class="table-cv">
-            <tbody>
-              <tr>
-                <td>
-                  {% if date %}
-                    <span class="badge font-weight-bold danger-color-dark align-middle" style="white-space: normal">{{ date }}</span>
-                  {% endif %}
-                </td>
-              </tr>
-              {% capture location %}
-                {% if entry.location %}{{ entry.location }}{% endif %}
-              {% endcapture %}
-              {% assign location = location | strip %}
-              {% if location != '' %}
-                <tr>
-                  <td>
-                    <p class="location">
-                      <i class="fa-solid fa-location-dot iconlocation"></i>
-                      {{ location }}
-                    </p>
-                  </td>
-                </tr>
-              {% endif %}
-            </tbody>
-          </table>
+          {% if date %}<p class="mb-1">{{ date | escape }}</p>{% endif %}
+          {% capture location %}{% if entry.location %}{{ entry.location }}{% endif %}{% endcapture %}
+          {% assign location = location | strip %}
+          {% if location != '' %}<p class="location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ location | escape }}</p>{% endif %}
         </div>
-        <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+        <div>
           {% capture position_title %}
             {% if entry.position %}{{ entry.position }}{% endif %}
           {% endcapture %}
 
-          {% if entry.url %}
-            <h6 class="title font-weight-bold ml-1 ml-md-4">
-              <a href="{{ entry.url }}">{{ position_title }}</a>
-            </h6>
-          {% elsif position_title != '' %}
-            <h6 class="title font-weight-bold ml-1 ml-md-4">{{ position_title }}</h6>
+          {% capture company_name %}{% if entry.name %}{{ entry.name }}{% elsif entry.company %}{{ entry.company }}{% elsif entry.organization %}{{ entry.organization }}{% endif %}{% endcapture %}
+          {% assign company_name = company_name | strip %}
+          {% assign position_title = position_title | strip %}
+          <h3 class="title font-weight-bold"{% if entry.career_id %} id="career-{{ entry.career_id | escape }}"{% endif %}>{% if entry.url %}<a href="{{ entry.url | escape }}">{% endif %}{{ company_name | default: position_title | escape }}{% if entry.url %}</a>{% endif %}</h3>
+          {% if company_name != '' and position_title != '' %}
+            <p>{{ position_title | escape }}</p>
           {% endif %}
-
-          {% capture company_name %}
-            {% if entry.name %}{{ entry.name }}{% elsif entry.company %}{{ entry.company }}{% elsif entry.organization %}{{ entry.organization }}{% endif %}
-          {% endcapture %}
-          {% if company_name != '' %}
-            <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem">{{ company_name }}</h6>
-          {% endif %}
-
           {% if entry.summary %}
-            <h6 class="ml-1 ml-md-4" style="font-size: 0.95rem; font-style: italic">
-              {{ entry.summary | markdownify | remove: '<p>' | remove: '</p>' }}
-            </h6>
+            <div class="portfolio-career-summary">{{ entry.summary | markdownify }}</div>
           {% endif %}
 
           {% if entry.highlights %}
@@ -108,7 +76,7 @@
           {% if entry.career_id %}
             {% assign related_projects = site.projects | where: 'career_id', entry.career_id | sort: 'importance' %}
             {% if related_projects.size > 0 %}
-              <p class="ml-1 ml-md-4 mt-2 mb-1">関連する開発実績</p>
+              <h4 class="mt-2 mb-1">関連する開発実績</h4>
               <ul class="items">
                 {% for project in related_projects %}
                   <li><a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a></li>

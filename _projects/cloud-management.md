@@ -1,9 +1,9 @@
 ---
 title: クラウド型統合管理サービス
-categories:
-- Web開発
-- 業務システム開発
-- バックエンド開発
+category_ids:
+- web
+- business-systems
+- backend
 technology_ids:
 - java
 - javascript

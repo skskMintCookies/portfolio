@@ -1,9 +1,9 @@
 ---
 title: インターネットバンキング基盤更改
-categories:
-- 業務システム開発
-- データ処理・分析
-- 業務自動化・開発支援
+category_ids:
+- business-systems
+- data-processing
+- automation
 technology_ids:
 - java
 - pl-sql

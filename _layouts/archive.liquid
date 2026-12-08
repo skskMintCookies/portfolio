@@ -32,5 +32,5 @@ layout: default
       </table>
     </div>
   </article>
-  <p><a href="{{ '/blog/' | relative_url }}">ブログ一覧へ</a></p>
+  <p>{% if page.type == 'categories' %}<a href="{{ '/blog/' | relative_url }}?category={{ page.title | url_encode }}">このカテゴリで検索する</a> ／ {% elsif page.type == 'tags' %}<a href="{{ '/blog/' | relative_url }}?tag={{ page.title | url_encode }}">このタグで検索する</a> ／ {% endif %}<a href="{{ '/blog/' | relative_url }}">ブログ一覧へ</a></p>
 </div>

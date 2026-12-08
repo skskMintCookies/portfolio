@@ -1,8 +1,8 @@
 ---
 title: インターネットバンキング取引制限機能開発
-categories:
-- Web開発
-- 業務システム開発
+category_ids:
+- web
+- business-systems
 technology_ids:
 - java
 - javascript

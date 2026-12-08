@@ -16,6 +16,9 @@ Scope: `_pages/**`, `_posts/**`, `_projects/**`, `_news/**`, `_teachings/**`, `_
 - 開発実績の `technology_ids` は `_data/skills.yml` の `technologies` のキーを参照する。表示名称の定義を個別の実績メタデータへ複製しない。
 - 技術分類は技術・製品そのものの種類を基準とし、用途による分類は開発実績のカテゴリで扱う。`technologies` の `category_id` は `categories` のキーを参照する。カテゴリ名称は `categories` にのみ定義する。
 
+- 開発実績の `category_ids` は `_data/project_categories.yml` のキーを参照する。カテゴリは案件の対象・活動分野を表し、複数分野に該当する場合は複数指定する。表示名称は定義ファイルでのみ管理する。
+- 一覧ページの検索は共通の `portfolio-filter.liquid` と `portfolio-filter.js` を使用する。検索対象のキーワード・分類は公開データから生成し、HTML要素を文字列に変換して再構築しない。通常のリンク・カード・ボタンの役割を区別し、ページヘッダーには共通レイアウトを使用する。
+
 ## Validation
 
 Use the validated command set in `AGENTS.md`.

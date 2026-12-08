@@ -132,8 +132,6 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # Blog
 # -----------------------------------------------------------------------------
 
-blog_name: ブログ
-blog_description: ソフトウェアの設計・開発に関する技術記事
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
@@ -228,6 +226,9 @@ exclude:
   - gems/
   - migrations/
   - vendor
+  - test/
+  - playwright-report/
+  - test-results/
   - vercel.json
 keep_files: []
 

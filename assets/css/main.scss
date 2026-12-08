@@ -61,27 +61,23 @@ body { overflow-wrap: anywhere; }
   --portfolio-heading-content-spacing: .75rem;
   --portfolio-section-divider-width: 1px;
 }
-:is(.post > article, .post > article.post-content > #markdown-content) > h2,
-.post > article > .cv > .card > h2 {
-  padding-block-end: var(--portfolio-heading-content-spacing);
-  margin-block-end: var(--portfolio-heading-content-spacing);
-  border-block-end: var(--portfolio-section-divider-width) solid var(--global-divider-color);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h2 {
-  margin-block-start: var(--portfolio-section-spacing);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h3 {
-  margin-block-start: var(--portfolio-subsection-spacing);
-  margin-block-end: var(--portfolio-heading-content-spacing);
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > :is(h2, h3):first-child {
-  margin-block-start: 0;
-}
-:is(.post > article, .post > article.post-content > #markdown-content) > h2 + h3 {
-  margin-block-start: var(--portfolio-heading-content-spacing);
-}
-.post > article > .cv > .card > h2 {
-  margin-block-start: 0;
+:is(.post, .post > article, .post > article > .clearfix, .post > article.post-content > #markdown-content, .post > article > .cv > .card) {
+  > h2 {
+    margin-block-start: var(--portfolio-section-spacing);
+    padding-block-end: var(--portfolio-heading-content-spacing);
+    margin-block-end: var(--portfolio-heading-content-spacing);
+    border-block-end: var(--portfolio-section-divider-width) solid var(--global-divider-color);
+  }
+  > h3 {
+    margin-block-start: var(--portfolio-subsection-spacing);
+    margin-block-end: var(--portfolio-heading-content-spacing);
+  }
+  > :is(h2, h3):first-child {
+    margin-block-start: 0;
+  }
+  > h2 + h3 {
+    margin-block-start: var(--portfolio-heading-content-spacing);
+  }
 }
 
 .portfolio-project { min-width: 0; display: flex; flex-direction: column; }

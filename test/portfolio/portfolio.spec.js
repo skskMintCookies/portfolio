@@ -772,26 +772,81 @@ for (const viewport of viewports) {
 }
 
 const sectionHeadingPaths = [
-  paths.home, paths.skills, paths.philosophy, "/projects/nearby-card-game/",
-  "/blog/2026/what-makes-a-professional-engineer/"
+  paths.home, paths.skills, paths.philosophy, paths.career, paths.projects, paths.blog,
+  "/projects/nearby-card-game/", "/blog/2026/what-makes-a-professional-engineer/",
+  "/blog/2026/al-folio-vercel-deployment/", "/blog/2026/github-main-read-only/"
 ];
 
-async function assertSectionHeadingStyle(heading) {
-  await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("border-bottom-style", "solid");
-  await expect(heading).toHaveCSS("border-bottom-width", "1px");
-  const result = await heading.evaluate(element => {
-    const style = getComputedStyle(element);
-    const probe = document.createElement("span");
+async function assertPageHeadingHierarchy(page, path) {
+  const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+  expect(response.ok(), path).toBeTruthy();
+  const main = page.locator(".post");
+  await expect(main).toBeVisible();
+  const headings = await main.locator("h2, h3").evaluateAll(elements => {
+    const probe = document.createElement("div");
     probe.style.color = "var(--global-divider-color)";
-    element.append(probe);
+    document.body.append(probe);
     const dividerColor = getComputedStyle(probe).color;
+    const length = name => {
+      probe.style.marginTop = name;
+      return parseFloat(getComputedStyle(probe).marginTop);
+    };
+    const sectionSpacing = length("var(--portfolio-section-spacing)");
+    const subsectionSpacing = length("var(--portfolio-subsection-spacing)");
+    const contentSpacing = length("var(--portfolio-heading-content-spacing)");
+    const dividerWidth = length("var(--portfolio-section-divider-width)");
     probe.remove();
-    return { colorMatches: style.borderBottomColor === dividerColor, padding: parseFloat(style.paddingBottom), margin: parseFloat(style.marginBottom) };
+    return elements.map(element => {
+      const style = getComputedStyle(element);
+      const itemHeading = Boolean(element.closest(".portfolio-project, .post-list, .featured-posts, .portfolio-career-entry"));
+      const section = element.tagName === "H2";
+      const expectedTop = element.previousElementSibling === null ? 0
+        : section ? sectionSpacing
+        : element.previousElementSibling.tagName === "H2" ? contentSpacing : subsectionSpacing;
+      return {
+        text: element.textContent.trim(),
+        itemHeading, section,
+        borderWidth: parseFloat(style.borderBottomWidth),
+        borderStyle: style.borderBottomStyle,
+        colorMatches: style.borderBottomColor === dividerColor,
+        top: parseFloat(style.marginTop),
+        bottom: parseFloat(style.marginBottom),
+        padding: parseFloat(style.paddingBottom),
+        expectedTop, contentSpacing, dividerWidth
+      };
+    });
   });
-  expect(result.colorMatches).toBeTruthy();
-  expect(result.padding).toBeGreaterThan(0);
-  expect(result.margin).toBeGreaterThan(0);
+  for (const heading of headings) {
+    const label = `${path}: ${heading.text}`;
+    if (heading.itemHeading) {
+      expect(heading.borderWidth, label).toBe(0);
+      continue;
+    }
+    expect(heading.top, label).toBe(heading.expectedTop);
+    expect(heading.bottom, label).toBe(heading.contentSpacing);
+    expect(heading.contentSpacing, label).toBeGreaterThan(0);
+    if (heading.section) {
+      expect(heading.borderStyle, label).toBe("solid");
+      expect(heading.dividerWidth, label).toBeGreaterThan(0);
+      expect(heading.borderWidth, label).toBe(heading.dividerWidth);
+      expect(heading.colorMatches, label).toBeTruthy();
+      expect(heading.padding, label).toBe(heading.contentSpacing);
+    } else {
+      expect(heading.borderWidth, label).toBe(0);
+    }
+  }
+  if (path === paths.home) {
+    await expect(main.getByRole("heading", { name: "自己紹介", exact: true })).toBeVisible();
+    expect(headings.some(heading => heading.text === "自己紹介" && heading.section && !heading.itemHeading)).toBeTruthy();
+  }
+  if (path === paths.career) {
+    expect(headings.some(heading => heading.text === "職務経歴詳細" && heading.section && !heading.itemHeading)).toBeTruthy();
+  }
+  if (path === paths.projects || path === paths.blog) {
+    expect(headings.some(heading => heading.itemHeading)).toBeTruthy();
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  expect(overflow, path).toBeFalsy();
 }
 
 for (const theme of themes) {
@@ -801,48 +856,26 @@ for (const theme of themes) {
       await page.setViewportSize(viewport);
       await page.addInitScript(value => localStorage.setItem("theme", value), theme);
       for (const path of sectionHeadingPaths) {
-        const response = await page.goto(path);
-        expect(response.ok()).toBeTruthy();
+        await assertPageHeadingHierarchy(page, path);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        const headings = page.locator(".post > article > h2, .post > article.post-content > #markdown-content > h2");
-        expect(await headings.count()).toBeGreaterThan(0);
-        for (const heading of await headings.all()) await assertSectionHeadingStyle(heading);
-        const hierarchy = await page.locator(".post > article > h3, .post > article.post-content > #markdown-content > h3").evaluateAll(elements => elements.map(element => {
-          const style = getComputedStyle(element);
-          const parent = element.parentElement;
-          const section = Array.from(parent.children).find(child => child.tagName === "H2" && child !== parent.firstElementChild);
-          return {
-            border: parseFloat(style.borderBottomWidth),
-            top: parseFloat(style.marginTop),
-            bottom: parseFloat(style.marginBottom),
-            followsSection: element.previousElementSibling?.tagName === "H2",
-            sectionTop: section ? parseFloat(getComputedStyle(section).marginTop) : null
-          };
-        }));
-        for (const heading of hierarchy) {
-          expect(heading.border).toBe(0);
-          expect(heading.bottom).toBeGreaterThan(0);
-          expect(heading.top).toBeGreaterThan(0);
-          if (heading.sectionTop !== null) expect(heading.top).toBeLessThan(heading.sectionTop);
-          if (heading.followsSection) expect(heading.top).toBe(heading.bottom);
-        }
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-        expect(overflow, path).toBeFalsy();
       }
-      const careerResponse = await page.goto(paths.career);
-      expect(careerResponse.ok()).toBeTruthy();
-      const careerHeadings = page.locator(".cv > .card > h2");
-      expect(await careerHeadings.count()).toBeGreaterThan(0);
-      for (const heading of await careerHeadings.all()) await assertSectionHeadingStyle(heading);
-      await expect(page.locator(".portfolio-career-entry h3").first()).toHaveCSS("border-bottom-width", "0px");
-      await ready(page, paths.projects);
-      const cardHeading = page.locator(".portfolio-project .card-title").first();
-      await expect(cardHeading).toHaveCSS("border-bottom-width", "0px");
-      await ready(page, paths.blog);
-      await expect(page.locator(".post-list h2").first()).toHaveCSS("border-bottom-width", "0px");
     });
   }
 }
+
+test("サイトマップに掲載された公開ページの見出し規則を検証する", async ({ page }) => {
+  test.setTimeout(crawlTimeout);
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  const xml = await sitemap.text();
+  const publishedPaths = await page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, "application/xml");
+    return [...new Set(Array.from(document.getElementsByTagName("loc"), location => new URL(location.textContent).pathname))];
+  }, xml);
+  expect(publishedPaths.length).toBeGreaterThan(0);
+  expect(publishedPaths).toContain(paths.home);
+  for (const path of publishedPaths) await assertPageHeadingHierarchy(page, path);
+});
 
 for (const theme of themes) {
   for (const viewport of viewports) {

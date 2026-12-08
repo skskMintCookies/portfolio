@@ -4,107 +4,152 @@ cv:
   sections:
     Experience:
     - company: 開発・制作・技術支援
-      position: 個別の担当役割・工程は資料上未特定
+      position: "個人での開発・制作・技術支援"
       start_date: 2021-10
       end_date: present
-      summary: 活動記録全体の期間。個別案件の参画期間は資料上未特定。
+      summary: "Webサイト制作、ソフトウェア開発、映像制作、技術指導・支援に取り組んでいます。以下は2021年10月以降の活動をまとめたものであり、個別案件の参画期間を示すものではありません。"
       highlights:
-      - 活動記録上の人数：1名
-      - コーポレートサイト制作
-      - 業務自動化・開発支援ツール
-      - 近距離通信対応カードゲームアプリ
-      - ブラウザゲーム・Webアプリケーション
-      - アルゴリズム取引監視・分析システム
-      - ブラウザ拡張機能開発
-      - AI開発・プラットフォーム構築の技術支援
-      - 映像制作・技術指導
+      - "活動人数：1名"
+      - "コーポレートサイトのデザイン設計、コーディング、公開までを一貫して担当。"
+      - "AI開発支援ツールとAutoHotkey v2を用いたツール開発。"
+      - "AI開発支援ツール、Flutter、Dart、Google Nearby Connectionsを用いた近距離通信対応のカードゲームアプリ開発。"
+      - "AI開発支援ツールとPythonを用いたブラウザゲーム開発、およびローカルのFlaskアプリケーションの開発とCloudflare Tunnelによる外部公開。"
+      - "AI開発支援ツール、React、TypeScript、Honoを用いたEA（Expert Advisor）の監視・分析ツール開発。稼働状況、取引判断、注文・約定、ポジション、リスク、異常を一元的に扱う機能を開発。"
+      - "AI開発支援ツールとJavaScriptを用いたブラウザ拡張機能開発。"
+      - "AIを利用した開発におけるセキュリティ上の脆弱性やプラットフォーム構築に関する相談対応・技術支援。"
+      - "企業PR動画の企画、制作、編集、公開および運用。動画編集ソフトウェアの操作方法と編集技術の指導。"
+      - "使用技術・ツール：AutoHotkey v2、Flutter、Dart、Google Nearby Connections、JavaScript、Python、Flask、Cloudflare Tunnel、React、TypeScript、Hono、ChatGPT、Claude Code、WordPress、WebARENA、Adobe After Effects、Adobe Illustrator、Adobe Lightroom、Adobe Photoshop、Adobe Premiere Pro"
     - company: クラウド型統合管理サービス
       position: システムエンジニア・プログラマ
       start_date: 2020-04
       end_date: 2021-09
-      summary: 商用クラウドサービスの設計・機能開発・仕様調整。
+      summary: "商用クラウドサービスの画面機能の設計・開発と、顧客との仕様調整を担当しました。"
       highlights:
       - チーム人数：6名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・システムテスト
+      - "基本設計・詳細設計、新規画面開発、顧客との仕様調整を担当。"
+      - "登録、更新、削除、照会、CSV出力機能を実装。"
+      - "既存機能の不具合調査、原因分析、修正、修正後の動作確認を実施。"
+      - "使用技術：Java、JavaScript、HTML、CSS、SQL、Spring Boot、Thymeleaf、jQuery、Bootstrap"
       project_id: cloud-management
     - company: 固定資産管理システム
       position: システムエンジニア
       start_date: 2020-01
       end_date: 2020-03
-      summary: 既存システムの分析と次期システムの要件定義。
+      summary: "既存システムの仕様・処理内容を分析し、顧客との協議を通じて次期システムの要件を定義しました。"
       highlights:
       - チーム人数：2名
       - 担当工程：調査・分析
+      - "PHPとVBAの既存ソースコードを解析し、現行システムの仕様と処理内容を把握。"
+      - "既存機能の必要性と課題を整理し、顧客と協議して次期システムの仕様策定・要件定義を実施。"
+      - "使用技術：PHP、VBA、SQL、PostgreSQL"
       project_id: asset-management
     - company: 標的型攻撃メール訓練支援サービス
       position: プログラマ
       start_date: 2019-01
       end_date: 2020-01
-      summary: 商用のメール訓練支援サービスの画面・定期処理・CLI開発。
+      summary: "商用の標的型攻撃メール訓練支援サービスにおいて、画面機能、メールの定期送信処理、コマンドラインから実行する再送信処理を開発しました。"
       highlights:
       - チーム人数：3名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・システムテスト
+      - "基本設計・詳細設計を担当。"
+      - "AdonisJSとMaterializeなどを用いて20画面を開発し、登録、更新、削除、照会機能を実装。"
+      - "node-scheduleを使用して定期レポートメールの送信処理を実装。"
+      - "oclifを使用してメールおよび定期レポートメールを再送信するCLI（コマンドラインインターフェース）を実装。"
+      - "使用技術：JavaScript、HTML、CSS、SQL、AdonisJS、Materialize、node-schedule、oclif、PostgreSQL"
       project_id: mail-training
     - company: 売上・請求・入金管理基幹システム
       position: プログラマ（チームリーダー業務を担当）
       start_date: 2018-07
       end_date: 2018-11
-      summary: 売上・請求・入金処理を支える基幹システムのマスタ管理機能開発。
+      summary: "売上・請求・入金処理を支える基幹システムのマスタ管理機能を開発し、チームリーダーとして開発を支援しました。"
       highlights:
       - チーム人数：3名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・メンバー管理
+      - "HTML、jQuery、Thymeleafなどを用いて5画面を開発し、登録、更新、削除、照会機能を実装。"
+      - "チームリーダーとして進捗管理とプログラマの開発支援を担当。"
+      - "仕様書をレビューし、仕様の妥当性、不備、矛盾点を確認。課題の整理と改善提案を実施。"
+      - "使用技術：Java、JavaScript、HTML、CSS、シェルスクリプト、Hibernate、jQuery、Thymeleaf、Oracle Database 12c"
       project_id: core-accounting
     - company: 行政関連システム改修・PSIRTシステム構築
       position: システムエンジニア・プログラマ
       start_date: 2018-01
       end_date: 2018-06
-      summary: 画面の仕様検討、基本設計、モックアップ作成および改修。
+      summary: "行政関連システムの改修とPSIRT（製品セキュリティインシデント対応チーム）向けシステムの構築に携わり、画面の仕様検討・設計・開発を担当しました。"
       highlights:
       - チーム人数：3名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・システムテスト
+      - "10画面分の仕様検討と基本設計を担当。"
+      - "HTML、JavaScriptなどを使用して10画面分のモックアップを作成。"
+      - "Javaなどを使用して既存のWebアプリケーション画面に項目を追加。"
+      - "使用技術：Java、JavaScript、HTML、CSS、シェルスクリプト、Apache POI、Apache Log4j、jQuery、Oracle Database 12c"
       project_id: public-security
     - company: 業務システム構築
       position: システムエンジニア・プログラマ
       start_date: 2017-05
       end_date: 2017-12
-      summary: CSVを利用する業務バッチ処理とサーバー間データ連携の設計・実装。
+      summary: "Java SEを使用した業務バッチ処理と、CSVファイルを介したサーバー間データ連携機能の設計・実装を担当しました。"
       highlights:
       - チーム人数：7名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・システムテスト
+      - "処理フロー、CSV入出力、データベースアクセス、ログ出力、異常発生時の処理方針を設計し、CSVの読み込みからデータ加工、業務処理、ファイル出力までを実装。"
+      - "Java I/O（java.io）とJava NIO.2（java.nio.file）を使用し、CSVファイルの読み書き、移動、配置、コピー、削除などのファイル操作を実装。"
+      - "JDBCを使用してOracle Database 12cとの接続処理を実装し、SQLによるデータ取得、登録、更新を担当。"
+      - "CSVファイルを介したサーバー間データ連携機能を設計し、シェルスクリプトと連携する処理を実装。"
+      - "Apache Log4jを使用して処理開始、終了、処理結果、異常発生時のエラー情報を記録する機能を実装。"
+      - "JUnitによる単体テストでファイル操作、データベースアクセス、業務処理、例外発生時の動作を検証。"
+      - "画面のボタン操作によってサーバー上のファイルをダウンロードする機能を設計・実装。"
+      - "使用技術：Java、JavaScript、HTML、SQL、シェルスクリプト、JDBC、Apache Log4j、JUnit、Oracle Database 12c"
       project_id: business-batch
     - company: 生命保険会社向け営業支援システム
       position: プログラマ
       start_date: 2017-03
       end_date: 2017-04
-      summary: 新システムの品質検証と設計・実装の整合性確認。
+      summary: "生命保険会社向け営業支援システムにおいて、テストと設計・実装の整合性確認を担当しました。"
       highlights:
       - チーム人数：4名
       - 担当工程：プログラムテスト・システムテスト
+      - "新システムのテストを実施し、不具合を検証。"
+      - "設計書とソースコードの差異を調査し、整合性の確認と修正を実施。"
+      - "使用技術：Java、JavaScript、HTML、CSS、SQL、シェルスクリプト、Apache Struts、Hibernate、jQuery、JUnit、Oracle Database 12c"
       project_id: insurance-support
     - company: 通信・交通・娯楽関連システム開発
       position: プログラマ
       start_date: 2016-04
       end_date: 2017-02
-      summary: 通信システムの脆弱性対応、予約システム、採点結果保存機能に関する開発。
+      summary: "通信会社向けシステムの脆弱性対応、高速バスのオンライン予約システム、カラオケの採点結果保存機能に関する開発を担当しました。"
       highlights:
       - チーム人数：5名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト・システムテスト
+      - "Apache POIのバージョン更新と、既存ライブラリを置き換えるための代替ライブラリの調査・比較・選定・実装を担当。"
+      - "HTML、jQuery、Thymeleafなどを使用し、全14画面のうち5画面を開発。登録、更新、削除機能を実装。"
+      - "チーム内のソースコードとコーディング規約・設計書との不一致に対応。"
+      - "データベースから取得したデータをXML形式で画面側に返すAPIと、TSV（タブ区切り）ファイルとして出力するAPIを実装。"
+      - "使用技術：Java、JavaScript、HTML、CSS、SQL、Apache POI、Apache Struts、Bootstrap、Hibernate、jQuery、JUnit、MyBatis、Spring Boot、Thymeleaf、MySQL、Oracle Database 11g・12c"
       project_id: multi-domain-web
     - company: インターネットバンキング取引制限機能開発
       position: プログラマ
       start_date: 2016-01
       end_date: 2016-03
-      summary: 取引制限に関するWeb画面の開発・改修。
+      summary: "インターネットバンキングの取引制限機能に関するWeb画面を開発・改修しました。"
       highlights:
       - チーム人数：3名
       - 担当工程：調査・分析・基本設計・詳細設計・実装・プログラムテスト
+      - "HTML、CSS、JavaScript、jQuery、JSPを使用したWebアプリケーション画面の開発・改修。"
+      - "取引制限に関するポップアップ表示機能を実装。"
+      - "JavaScriptとjQueryによるボタン制御、画面操作に応じた動作制御を実装。"
+      - "使用技術：Java、JavaScript、HTML、CSS、jQuery、JSP、Oracle Database 11g・12c"
       project_id: banking-controls
     - company: インターネットバンキング基盤更改
       position: プログラマ
       start_date: 2015-08
       end_date: 2015-12
-      summary: データベース基盤の更改に伴う動作検証と作業自動化。
+      summary: "インターネットバンキングのデータベース基盤更改に伴う移行作業、動作確認、作業自動化を担当しました。"
       highlights:
       - チーム人数：3名
       - 担当工程：プログラムテスト
+      - "Oracle Database 11gから12cへの移行作業に対応。"
+      - "移行前後のデータベースでSQLとストアドプロシージャの動作を確認。"
+      - "Tera Termの自動ログインマクロを作成。"
+      - "使用技術：Java、PL/SQL、SQL、Oracle Database 11g・12c、Tera Term"
       project_id: banking-platform

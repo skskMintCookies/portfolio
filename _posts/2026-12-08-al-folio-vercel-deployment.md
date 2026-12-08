@@ -163,10 +163,10 @@ baseurl: ""
 1. [Vercel Dashboard](https://vercel.com/dashboard)を開きます。チーム切り替え欄で自身のHobbyチームを選択します。
 2. ダッシュボードの `Add New…` メニューから `Project` を選択します。
 3. `Import Git Repository` でGitHubのアカウントを選択します。GitHubが未接続であればGitHubへの接続操作を行います。
-4. GitHub Appのインストール画面が表示されたら、自分のリポジトリを所有するアカウントを選択します。アクセス範囲で `Only select repositories` を選び、`Select repositories` から `my-portfolio` を指定して、画面のインストール操作を確定します。`All repositories` を選ぶ方式でも連携できますが、許可されるリポジトリの範囲が異なります。
+4. GitHub Appのインストール画面が表示されたら、自分のリポジトリを所有するアカウントを選択します。アクセス範囲で `Only select repositories` を選び、`Select repositories` から `my-portfolio` を指定します。要求される権限を確認し、個人アカウントへのインストールでは `Install` をクリックします。`All repositories` を選ぶ方式でも連携できますが、許可されるリポジトリの範囲が異なります。
 5. Vercelのリポジトリ一覧に戻り、対象リポジトリの横の `Import` をクリックします。
 
-既にGitHub Appを導入していて対象リポジトリが表示されない場合は、GitHubの個人設定の `Applications` にあるインストール済みGitHub AppsのVercelの設定を開き、Repository accessで対象リポジトリを追加します。GitHub Appのアクセス許可はソース取得と自動デプロイに必要です。GitHub Pagesを有効にすることとは関係ありません。
+既にGitHub Appを導入していて対象リポジトリが表示されない場合は、GitHubの画面右上のプロフィール画像から個人アカウントの `Settings` を開き、左側の `Applications` → `Installed GitHub Apps` でVercelの横の `Configure` をクリックします。`Repository access` で `Only select repositories` を使用している場合は、`Select repositories` から対象リポジトリを追加し、`Save` をクリックします。GitHub Appのアクセス許可はソース取得と自動デプロイに必要です。GitHub Pagesを有効にすることとは関係ありません。
 
 参照：[Vercelのプロジェクト作成](https://vercel.com/docs/projects/managing-projects#creating-a-project)、[GitHub連携の権限](https://vercel.com/docs/git/vercel-for-github)、[GitHub Appのインストール](https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party)、[インストール済みGitHub Appsの設定](https://docs.github.com/en/apps/using-github-apps/reviewing-and-modifying-installed-github-apps)
 
@@ -185,9 +185,11 @@ baseurl: ""
 
 Overrideを無効にする操作は入力欄を空文字列にして独自コマンドを保存する操作ではありません。既定値を使用する状態に戻します。新規作成画面で上書き用のコントロールの形が異なる場合も、この設定状態を目標にします。
 
-5. `Environment Variables` を展開し、`Key` に `JEKYLL_ENV`、`Value` に `production` を入力します。新規作成画面で環境を指定できる場合はProductionとPreviewを対象とします。環境の選択欄がなければ、作成後に次項の方法で適用範囲を確認・変更します。
-6. `Deploy` をクリックします。
-7. 初回ビルドが終了したら作成したプロジェクトをダッシュボードから開きます。プロジェクトの `Deployments` で新しく作成されたデプロイメントを選択し、`Ready` になっていることを確認します。失敗した場合はその詳細画面のBuild Logsを開き、第3部を参照します。
+#### 環境変数を入力して初回デプロイする
+
+1. `Environment Variables` を展開し、`Key` に `JEKYLL_ENV`、`Value` に `production` を入力します。新規作成画面で環境を指定できる場合はProductionとPreviewを対象とします。環境の選択欄がなければ、作成後に次項の方法で適用範囲を確認・変更します。
+2. `Deploy` をクリックします。
+3. 初回ビルドが終了したら作成したプロジェクトをダッシュボードから開きます。プロジェクトの `Deployments` で新しく作成されたデプロイメントを選択し、`Ready` になっていることを確認します。失敗した場合はその詳細画面のBuild Logsを開き、第3部を参照します。
 
 参照：[Vercelの新規作成画面](https://vercel.com/new/import)、[ビルド設定](https://vercel.com/docs/builds/configure-a-build)、[Gitリポジトリのデプロイ](https://vercel.com/docs/git)
 
@@ -313,8 +315,10 @@ date: 2026-12-08
 アプリケーションの概要を記載します。
 ```
 
-5. `Commit changes...` をクリックし、`Commit message` に変更内容を入力して現在の作業ブランチへのコミットを選び、`Commit changes` をクリックします。
-6. 第6節のデプロイメント確認手順で作業ブランチのPreview Deploymentを開き、ブログ一覧と記事の表示を確認します。
+##### 記事のコミットと確認
+
+1. `Commit changes...` をクリックし、`Commit message` に変更内容を入力して現在の作業ブランチへのコミットを選び、`Commit changes` をクリックします。
+2. 第6節のデプロイメント確認手順で作業ブランチのPreview Deploymentを開き、ブログ一覧と記事の表示を確認します。
 
 既存ファイルを変更する場合は第3節のファイル編集手順を使用します。プロフィールやアプリケーションの説明、GitHubリンクは各ページ・コレクションの既存形式に従って編集します。
 
@@ -324,7 +328,7 @@ date: 2026-12-08
 
 1. GitHubで対象リポジトリの `Pull requests` タブを開き、`New pull request` を選択します。作業ブランチのファイル一覧上部に `Compare & pull request` が表示されている場合は、そこからも開始できます。
 2. 比較画面で `base`（取り込み先）に `preview`、`compare`（変更元）に `blog/example` を選択します。変更差分を確認します。
-3. `Create pull request` をクリックし、タイトルと説明を入力してPull Requestを作成します。
+3. `Create pull request` をクリックします。タイトルと説明を入力する画面で内容を記載し、再度 `Create pull request` をクリックして作成を確定します。
 4. Pull Requestの変更差分と必要な検査を確認します。マージが許可され、通常のマージ方式が有効であれば、`Merge pull request` → `Confirm merge` で取り込みます。別のマージ方式のみ許可されている場合は、リポジトリの設定に従います。
 5. Vercelの `Deployments` で、更新されたpreviewブランチに対応するPreview Deploymentを確認します。この時点ではmainの本番公開内容は変更されていません。
 6. 本番に反映するときは同じPull Request作成手順で `base: main`、`compare: preview` を指定し、内容を確認してマージします。
@@ -759,7 +763,7 @@ Vercelの設定だけを変更した場合は、同じソースコミットか�
 1. Vercel Dashboardで対象プロジェクトを選択し、`Deployments` を開きます。
 2. 対象のブランチ、コミット、環境（ProductionまたはPreview）を確認します。
 3. 対象デプロイメントの三点メニューから `Redeploy` を選択します。
-4. 確認画面で再デプロイ対象を確認し、`Redeploy` を確定します。ビルドキャッシュの使用可否を選択する項目がある場合は、通常は既定の設定を使用します。
+4. 確認画面で再デプロイ対象を確認し、`Redeploy` を確定します。ビルドキャッシュを使用するかは、`Use existing Build Cache` で選択します。設定変更を反映するだけなら既定の状態を使用し、キャッシュを使用せずに再ビルドする必要がある場合はチェックを外します。
 5. 新しいデプロイメントのBuild Logsと状態を確認し、第6節の手順で該当URLを開きます。
 
 GitHubのソース自体を変更した場合は、古いデプロイメントを再生成するのではなく、新しいコミットに対応するデプロイメントを確認します。参照：[Vercelのプロジェクト設定と再デプロイ](https://vercel.com/docs/project-configuration/project-settings)。

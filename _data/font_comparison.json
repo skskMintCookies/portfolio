@@ -1,0 +1,192 @@
+[
+  {
+    "label": "現在の設定",
+    "fonts": [
+      {
+        "id": "roboto",
+        "name": "Roboto（現在の設定）"
+      }
+    ]
+  },
+  {
+    "label": "ゴシック体",
+    "fonts": [
+      {
+        "id": "noto-sans-jp",
+        "name": "Noto Sans JP",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "ibm-plex-sans-jp",
+        "name": "IBM Plex Sans JP",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "biz-udp-gothic",
+        "name": "BIZ UDPGothic",
+        "weights": [
+          400,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "biz-ud-gothic",
+        "name": "BIZ UDGothic",
+        "weights": [
+          400,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "m-plus-1",
+        "name": "M PLUS 1",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "m-plus-2",
+        "name": "M PLUS 2",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "zen-kaku-gothic-new",
+        "name": "Zen Kaku Gothic New",
+        "weights": [
+          300,
+          400,
+          500,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "zen-kaku-gothic-antique",
+        "name": "Zen Kaku Gothic Antique",
+        "weights": [
+          300,
+          400,
+          500,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "sawarabi-gothic",
+        "name": "Sawarabi Gothic",
+        "weights": [
+          400
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "kosugi",
+        "name": "Kosugi",
+        "weights": [
+          400
+        ],
+        "generic": "sans-serif"
+      }
+    ]
+  },
+  {
+    "label": "丸ゴシック体",
+    "fonts": [
+      {
+        "id": "zen-maru-gothic",
+        "name": "Zen Maru Gothic",
+        "weights": [
+          300,
+          400,
+          500,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "m-plus-rounded-1c",
+        "name": "M PLUS Rounded 1c",
+        "weights": [
+          300,
+          400,
+          500,
+          700
+        ],
+        "generic": "sans-serif"
+      },
+      {
+        "id": "kosugi-maru",
+        "name": "Kosugi Maru",
+        "weights": [
+          400
+        ],
+        "generic": "sans-serif"
+      }
+    ]
+  },
+  {
+    "label": "明朝体",
+    "fonts": [
+      {
+        "id": "noto-serif-jp",
+        "name": "Noto Serif JP",
+        "weights": [
+          300,
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "serif"
+      },
+      {
+        "id": "biz-udp-mincho",
+        "name": "BIZ UDPMincho",
+        "weights": [
+          400,
+          700
+        ],
+        "generic": "serif"
+      },
+      {
+        "id": "shippori-mincho",
+        "name": "Shippori Mincho",
+        "weights": [
+          400,
+          500,
+          600,
+          700
+        ],
+        "generic": "serif"
+      }
+    ]
+  }
+]

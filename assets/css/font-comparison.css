@@ -1,0 +1,45 @@
+html[data-font-comparison] body {
+  font-family: var(--portfolio-comparison-font);
+}
+html[data-font-comparison] ninja-keys {
+  font-family: var(--portfolio-comparison-font);
+}
+#font-comparison-menu[hidden] { display: none !important; }
+#font-comparison-options {
+  width: max-content;
+  min-width: 0;
+  max-width: min(calc(100vw - 2rem), 24rem);
+  max-height: min(65dvh, 32rem);
+  overflow: auto;
+  text-align: start;
+}
+#font-comparison-options .dropdown-item {
+  display: block;
+  width: 100%;
+  background-color: transparent;
+  border: 0;
+  text-align: start;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: normal;
+  cursor: pointer;
+}
+#font-comparison-options .dropdown-item.active {
+  background-color: var(--global-hover-color);
+}
+.font-comparison-state,
+.font-comparison-group-label {
+  padding: .25rem .75rem;
+  margin: 0;
+  color: var(--global-text-color-light);
+  overflow-wrap: anywhere;
+}
+.font-comparison-group + .font-comparison-group {
+  border-top: 1px solid var(--global-divider-color);
+  padding-top: .25rem;
+}
+#font-comparison-toggle[aria-busy="true"] { color: var(--global-theme-color); }
+@media (max-width: 60rem) {
+  #font-comparison-options { width: 100%; max-width: 100%; }
+}

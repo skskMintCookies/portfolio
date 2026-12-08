@@ -1,0 +1,18 @@
+<li class="nav-item dropdown font-comparison" id="font-comparison-menu" hidden>
+  <button type="button" class="nav-link dropdown-toggle" id="font-comparison-toggle" data-nav-dropdown-toggle="true" aria-controls="font-comparison-options" aria-expanded="false" title="書体を比較する">
+    <i class="fa-solid fa-font" aria-hidden="true"></i>
+    <span class="sr-only">書体を比較する</span>
+  </button>
+  <div class="dropdown-menu dropdown-menu-right" id="font-comparison-options" aria-labelledby="font-comparison-toggle">
+    <p class="font-comparison-state" id="font-comparison-state" role="status">適用中：Roboto（現在の設定）</p>
+    {% for group in site.data.font_comparison %}
+      <div class="font-comparison-group" role="group" aria-label="{{ group.label | escape }}">
+        <p class="font-comparison-group-label">{{ group.label | escape }}</p>
+        {% for font in group.fonts %}
+          <button type="button" class="dropdown-item{% if font.id == 'roboto' %} active{% endif %}" data-comparison-font="{{ font.id | escape }}" aria-pressed="{% if font.id == 'roboto' %}true{% else %}false{% endif %}">{{ font.name | escape }}</button>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <span class="sr-only" id="font-comparison-announcement" aria-live="polite"></span>
+</li>

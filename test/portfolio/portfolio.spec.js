@@ -922,10 +922,11 @@ const contentLinkCases = [
   { path: paths.skills, selectors: [".portfolio-skills-table tbody a", ".post article > p a[href='/qualifications/']"] },
   { path: paths.career, selectors: [".portfolio-career-entry a[href^='/projects/']"] },
   { path: "/projects/nearby-card-game/", selectors: [".post article a[href='https://github.com/skskMintCookies/shusousei']", ".post article a[href^='/career/#']", ".post article > p a[href='/projects/']"] },
-  { path: "/blog/2026/github-main-read-only/", selectors: ["#markdown-content p a[href]", "#markdown-content li a[href]"] },
-  { path: "/blog/2026/al-folio-vercel-deployment/", selectors: ["#markdown-content a[href^='https://']", "#markdown-content a[href^='#']"] },
+  { path: "/blog/2026/github-main-read-only/", selectors: ["#markdown-content p a[href]", "#markdown-content li a[href]", ".portfolio-related-posts a"] },
+  { path: "/blog/2026/al-folio-vercel-deployment/", selectors: ["#markdown-content a[href^='https://']", "#markdown-content a[href^='#']", ".portfolio-related-posts a"] },
   { path: paths.contact, selectors: [".post article a[href^='mailto:']", ".post article a[href^='https://github.com/']"] },
-  { path: "/blog/tag/github/", selectors: [".post > p a[href^='/blog/?']", ".post > p a[href='/blog/']"] }
+  { path: "/blog/tag/github/", selectors: [".archive td a[href]", ".post > p a[href^='/blog/?']", ".post > p a[href='/blog/']"] },
+  { path: "/blog/2026/", selectors: [".archive td a[href]", ".post > p a[href='/blog/']"] }
 ];
 
 async function assertContentLink(link, foreground, accent) {
@@ -977,12 +978,6 @@ for (const theme of themes) {
             await expect(link).toHaveCSS("text-decoration-line", "none");
           }
         }
-        if (entry.path.startsWith("/blog/")) {
-          for (const link of await page.locator(".portfolio-related-posts a, .archive .post-link").all()) {
-            await expect(link).toHaveCSS("color", foreground);
-            await expect(link).toHaveCSS("text-decoration-line", "none");
-          }
-        }
       }
       await ready(page, paths.projects);
       await expect(page.locator(".portfolio-project > .col > a").first()).toHaveCSS("text-decoration-line", "none");
@@ -994,4 +989,56 @@ for (const theme of themes) {
       await expect(page.locator(".social .contact-icons a").first()).toHaveCSS("text-decoration-line", "none");
     });
   }
+}
+
+for (const theme of themes) {
+  test(`公開ページ全体のリンクの役割と表示の一貫性：${theme}`, async ({ page }) => {
+    test.setTimeout(crawlTimeout);
+    await page.addInitScript(value => localStorage.setItem("theme", value), theme);
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBeTruthy();
+    const publishedPaths = await page.evaluate(source => {
+      const xml = new DOMParser().parseFromString(source, "application/xml");
+      return [...new Set(Array.from(xml.getElementsByTagName("loc"), entry => new URL(entry.textContent).pathname))];
+    }, await sitemap.text());
+    expect(publishedPaths).toContain(paths.home);
+    const observedRoles = new Set();
+    for (const path of publishedPaths) {
+      await page.mouse.move(0, 0);
+      const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(response.ok(), path).toBeTruthy();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const foreground = await themeColor(page, "--global-text-color");
+      const metadata = await themeColor(page, "--global-text-color-light");
+      const links = await page.locator(".post a[href]").evaluateAll(elements => elements.map(link => {
+        let role = "text";
+        if (link.closest(".portfolio-related-posts")) role = "related";
+        else if (link.closest("article.archive")) role = "archive";
+        else if (link.closest(".post-meta, .post-tags")) role = "metadata";
+        else if (link.closest(".post-list h2")) role = "list-title";
+        else if (link.querySelector(":scope > .card")) role = "card";
+        else if (link.closest(".contact-icons") || !link.textContent.trim()) role = "icon";
+        else if (link.closest("nav, #table-of-contents, .af-pagination")) role = "navigation";
+        else if (link.matches(".btn, [role=button], [role=tab]") || link.closest(".tab")) role = "control";
+        const style = getComputedStyle(link);
+        return { role, label: link.textContent.trim() || link.getAttribute("href"), color: style.color, decoration: style.textDecorationLine };
+      }));
+      for (const link of links) {
+        observedRoles.add(link.role);
+        const label = `${path}: ${link.label} (${link.role})`;
+        if (["text", "related", "archive"].includes(link.role)) {
+          expect(link.color, label).toBe(foreground);
+          expect(link.decoration, label).toBe("underline");
+        } else if (link.role === "metadata") {
+          expect(link.color, label).toBe(metadata);
+          expect(link.decoration, label).toBe("none");
+        } else if (["list-title", "card", "icon"].includes(link.role)) {
+          expect(link.decoration, label).toBe("none");
+        }
+      }
+    }
+    for (const role of ["text", "related", "archive", "metadata", "list-title", "card", "icon"]) {
+      expect(observedRoles.has(role), role).toBeTruthy();
+    }
+  });
 }

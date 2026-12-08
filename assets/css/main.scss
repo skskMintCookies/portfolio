@@ -217,11 +217,11 @@ table.portfolio-content-table {
   cursor: pointer;
 }
 .post a:any-link:not(:where(
-  .post-header *, .post-meta *, .post-tags *,
-  .portfolio-project *, .post-list *, .featured-posts *,
-  .portfolio-related-posts *, .archive .post-link,
-  .social *, .af-pagination *, nav *, #table-of-contents *,
-  .btn, [role="button"], .tab *, [role="tab"]
+  .post-meta a, .post-tags a,
+  .post-list .post-title, a:has(> .card), .post-header .post-title a,
+  .social .contact-icons a,
+  .af-pagination a, nav a, #table-of-contents a,
+  .btn, [role="button"], .tab a, [role="tab"]
 )) {
   color: var(--global-text-color);
   text-decoration: underline;
@@ -233,24 +233,15 @@ table.portfolio-content-table {
 }
 
 .post .post-meta a,
-.post .post-tags a,
-.post .portfolio-related-posts a,
-.post .archive .post-link {
+.post .post-tags a {
+  color: var(--global-text-color-light);
   text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+  }
 }
-.post .post-meta a,
-.post .post-tags a { color: var(--global-text-color-light); }
-.post .portfolio-related-posts a,
-.post .archive .post-link { color: var(--global-text-color); }
-.post .post-meta a:hover,
-.post .post-meta a:focus-visible,
-.post .post-tags a:hover,
-.post .post-tags a:focus-visible,
-.post .post-list .post-title:focus-visible,
-.post .portfolio-related-posts a:hover,
-.post .portfolio-related-posts a:focus-visible,
-.post .archive .post-link:hover,
-.post .archive .post-link:focus-visible {
+.post .post-list .post-title:focus-visible {
   color: var(--global-theme-color);
 }
 .post .portfolio-post-taxonomy {

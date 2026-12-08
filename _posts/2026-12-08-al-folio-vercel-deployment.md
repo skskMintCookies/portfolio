@@ -45,7 +45,7 @@ bundle exec ruby -E UTF-8 -S jekyll build
 
 この初期設定は、UTF-8で記述したプロフィール、開発実績、Markdown記事などの静的ページを公開するための推奨構成です。Rubyのパッケージ（Gem）は依存関係管理ツールのBundlerで扱います。Notebook変換や派生画像の生成を利用する場合は、[初回ビルドの条件](#initial-build) と [追加ツール](#additional-tools) を確認してください。`BUNDLE_PATH`、`BUNDLE_FROZEN`、`BUNDLE_DEPLOYMENT`、`LANG`、`LC_ALL`、`RUBYOPT` は [必要に応じて追加する設定](#build-environment) とします。
 
-公開手順はブラウザ上の操作を基本とします。Production Deploymentは本番環境へのデプロイメント、Preview Deploymentは本番反映前の確認などに使うデプロイメントです。操作画面の名称は2026年12月8日付の公式資料・公開画面に基づきます。
+公開手順はブラウザ上の操作を基本とします。Production Deploymentは本番環境へのデプロイメント、Preview Deploymentは本番反映前の確認などに使うデプロイメントです。操作画面の名称は2026年12月8日に参照した公式資料・公開画面に基づきます。
 
 推奨初期設定は、私のサイトで用いた設定を整理し、Vercelの公式実装から追加指定の必要性を再検討したものです。表の設定だけで新規プロジェクトを作成する一連の再現試験は行っていません。[第3部](#build-errors) では、実際に使用した設定と確認できた結果を示します。
 
@@ -392,7 +392,7 @@ git push -u origin blog/example
 
 AcademicPagesもal-folioと同じくJekyllを使用しているため、生成した静的ファイルをVercelで配信する構成を採用できます。ただし、テーマによってGemやプラグインの構成が異なります。同じJekyllを使用しているという理由だけで、依存関係のインストール方法まで共通化できるとは限りません。
 
-今回は開発したアプリケーションの紹介と技術記事の掲載にal-folioの機能を利用します。閲覧者に配信するのは生成済みのHTML、CSS、JavaScript、画像などであり、閲覧者のブラウザでRubyやJekyllを動かす必要はありません。
+私のポートフォリオでは、開発したアプリケーションの紹介と技術記事の掲載にal-folioの機能を利用しています。閲覧者に配信するのは生成済みのHTML、CSS、JavaScript、画像などであり、閲覧者のブラウザでRubyやJekyllを動かす必要はありません。
 
 #### 公開方式の比較
 
@@ -405,7 +405,7 @@ AcademicPagesもal-folioと同じくJekyllを使用しているため、生成�
 
 Vercel Dropは生成済みの静的ファイルのアップロードにも利用でき、対応するプロジェクトのビルドにも対応しています。ただし、アップロードだけではGitHub上の変更と継続的に同期されません。CLIは手動操作や独自のCI/CDに適していますが、Git連携だけで自動公開する今回の目的には追加する必要がありません。
 
-GitHub Pagesでも静的ポートフォリオを公開できます。今回はVercelを配信先とするため、GitHub Pagesを経由する必要はありません。両者を公開先として稼働させると、管理する公開URLや公開設定が二つになります。
+GitHub Pagesでも静的ポートフォリオを公開できます。Vercelを配信先とする本記事の構成では、GitHub Pagesを経由する必要はありません。両者を公開先として稼働させると、管理する公開URLや公開設定が二つになります。
 
 参照：[AcademicPages](https://github.com/academicpages/academicpages.github.io)、[al-folio](https://github.com/alshedivat/al-folio)、[Vercel Drop](https://vercel.com/changelog/vercel-drop)、[Vercel CLI](https://vercel.com/docs/cli/deploy)
 
@@ -417,7 +417,7 @@ GitHub Pagesでも静的ポートフォリオを公開できます。今回はVe
 
 ### 9. Framework Presetとビルド処理
 
-新規作成画面のApplication Presetと、既存プロジェクトのビルド設定資料で用いられるFramework Presetは、ソースをどの生成ツールやフレームワークで処理するかを指定する設定です。操作場所は第4節を参照してください。
+新規作成画面のApplication Presetと、既存プロジェクトのビルド設定資料で用いられるFramework Presetは、ソースをどの生成ツールやフレームワークで処理するかを指定する設定です。操作場所は [Vercelのプロジェクト作成と設定](#import-vercel) を参照してください。
 
 | Preset | 対象 |
 | --- | --- |
@@ -442,7 +442,7 @@ Vercelの[フレームワーク定義](https://github.com/vercel/vercel/blob/mai
 
 Install CommandとBuild Commandの違いは、依存関係を準備する工程なのか、その依存関係を使用してサイトを生成する工程なのかという点です。Output Directoryはサイトを生成するコマンドではなく、生成済みファイルのうち配信対象となる場所です。
 
-例えばJekyllが `_site` に出力する構成で、存在しない `dist` をOutput Directoryに指定すると、Jekyllの生成に成功しても公開工程で失敗することがあります。Jekyll Presetが参照する生成先と一致しているため、今回はOutput Directoryを上書きしません。
+例えばJekyllが `_site` に出力する構成で、存在しない `dist` をOutput Directoryに指定すると、Jekyllの生成に成功しても公開工程で失敗することがあります。Jekyll Presetが参照する生成先と一致しているため、本記事の推奨設定ではOutput Directoryを上書きしません。
 
 参照：[Vercelのビルド設定](https://vercel.com/docs/builds/configure-a-build)、[Jekyllの設定オプション](https://jekyllrb.com/docs/configuration/options/)
 
@@ -479,7 +479,7 @@ PATHはコマンドの探索先、PYTHONPATHはPythonのモジュール探索先
 
 `bundle install && pip3 install nbconvert` は、左側が正常終了した場合だけ右側を実行するシェルコマンドです。しかし、私のポートフォリオの `requirements.txt` にはnbconvertだけでなく、pyyaml、rendercv、scholarlyも定義されています。そのコマンドは、requirements.txt全体を導入するものではありません。Node.js依存関係も対象になっていません。
 
-ここで判断すべきなのは、コマンド単体が実行できるかではなく、プロジェクトが定義する依存関係を導入し、後続のJekyllから参照できるかです。標準処理が担当する工程を個別のコマンドで置き換える必要がないため、今回はOverrideを無効にします。空文字列を指定してインストールをスキップする操作とは異なります。
+ここで判断すべきなのは、コマンド単体が実行できるかではなく、プロジェクトが定義する依存関係を導入し、後続のJekyllから参照できるかです。標準処理が担当する工程を個別のコマンドで置き換える必要がないため、本記事の推奨設定ではInstall CommandのOverrideを無効にします。空文字列を指定してインストールをスキップする操作とは異なります。
 
 標準処理が対象とするのは、上記の依存関係ファイルに基づくパッケージの導入です。ImageMagickなどOS側の実行ファイルや、インストールしたツールの個別機能まで、この処理だけで利用可能になるとは限りません。
 
@@ -711,7 +711,7 @@ BundlerはGitリポジトリからGemを取得し、Gemfile.lockに記録され�
 
 必要な依存関係はGemfile、requirements.txt、package.jsonなどに記述されています。そのため、独自Install Commandで標準処理を置き換える方式から、標準の依存関係管理を使用する方式に変更することにしました。手動の仮想環境を使用しない場合は、Build Commandのactivateも不要です。
 
-[既存プロジェクトのビルド設定](#edit-build-settings) でInstall CommandとOutput DirectoryのOverrideを無効にし、Build Commandを `bundle exec jekyll build` に変更するのがこの段階での対処方針です。文字エンコーディングへの対応を含む最終的な推奨コマンドは第14節を参照してください。
+[既存プロジェクトのビルド設定](#edit-build-settings) でInstall CommandとOutput DirectoryのOverrideを無効にし、Build Commandを `bundle exec jekyll build` に変更するのがこの段階での対処方針です。文字エンコーディングへの対応を含む最終的な推奨コマンドは [第14節](#encoding-error) を参照してください。
 
 #### 変更後のビルド結果
 
@@ -915,7 +915,7 @@ GitHub上のソースを変更した場合は、古いデプロイメントを�
 
 #### 私のポートフォリオのビルド結果
 
-私のポートフォリオの `preview` ブランチ、コミット `1c38010` に対応する [Preview Deploymentのビルドログ](https://vercel.com/sun-amazing/skskmintcookies-portfolio/G6fkjLC5zHuLz3hRtrhyRdM9wtyQ)（2026年12月8日確認）では、標準Install処理によるGemの導入が完了しています。
+私のポートフォリオの `preview` ブランチ、コミット `1c38010` に対応する [Preview Deploymentのビルドログ](https://vercel.com/sun-amazing/skskmintcookies-portfolio/G6fkjLC5zHuLz3hRtrhyRdM9wtyQ)（2026年12月8日確認）では、標準Install処理によるGemの導入が完了しています。リンク先はVercelの管理画面であり、閲覧にはプロジェクトへのアクセス権が必要です。説明に必要なログを以下に掲載します。
 
 ```text
 Installing dependencies...

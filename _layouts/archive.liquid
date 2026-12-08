@@ -1,0 +1,36 @@
+---
+layout: default
+---
+<div class="post">
+  <header class="post-header">
+    {% if page.type == 'categories' %}
+      <h1 class="post-title"><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> カテゴリ：{{ page.title | escape }}</h1>
+    {% elsif page.type == 'year' %}
+      <h1 class="post-title"><i class="fa-solid fa-calendar fa-sm" aria-hidden="true"></i> {{ page.date | date: '%Y年' }}の記事一覧</h1>
+    {% elsif page.type == 'tags' %}
+      <h1 class="post-title"><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> タグ：{{ page.title | escape }}</h1>
+    {% endif %}
+  </header>
+
+  <article class="archive">
+    <div class="table-responsive">
+      <table class="table table-sm table-borderless">
+        {% for document in page.documents %}
+          <tr>
+            <th scope="row">{% include portfolio-post-date.liquid post=document link=false %}</th>
+            <td>
+              {% if document.redirect == blank %}
+                <a class="post-link" href="{{ document.url | relative_url }}">{{ document.title }}</a>
+              {% elsif document.redirect contains '://' %}
+                <a class="post-link" href="{{ document.redirect }}" target="_blank" rel="noopener noreferrer">{{ document.title }}</a>
+              {% else %}
+                <a class="post-link" href="{{ document.redirect | relative_url }}">{{ document.title }}</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+  </article>
+  <p>{% if page.type == 'categories' %}<a href="{{ '/blog/' | relative_url }}?category={{ page.title | url_encode }}">このカテゴリで検索する</a> ／ {% elsif page.type == 'tags' %}<a href="{{ '/blog/' | relative_url }}?tag={{ page.title | url_encode }}">このタグで検索する</a> ／ {% endif %}<a href="{{ '/blog/' | relative_url }}">ブログ一覧へ</a></p>
+</div>

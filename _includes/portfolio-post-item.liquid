@@ -1,0 +1,40 @@
+{% assign post = include.post %}
+
+    <li data-filter-record data-filter-values='{"category":{{ post.categories | jsonify | escape }},"tag":{{ post.tags | jsonify | escape }}}' data-filter-keywords="{{ post.title | append: ' ' | append: post.description | escape }} {{ post.categories | join: ' ' | escape }} {{ post.tags | join: ' ' | escape }}">
+
+{% if post.thumbnail %}
+
+<div class="row">
+          <div class="col-sm-9">
+{% endif %}
+        <h2>
+        {% if post.redirect == blank %}
+          <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        {% elsif post.redirect contains '://' %}
+          <a class="post-title" href="{{ post.redirect }}" target="_blank" rel="noopener noreferrer">{{ post.title }}</a>
+          <svg width="2rem" height="2rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        {% else %}
+          <a class="post-title" href="{{ post.redirect | relative_url }}">{{ post.title }}</a>
+        {% endif %}
+      </h2>
+      <p>{{ post.description }}</p>
+      <p class="post-meta">
+        {% include portfolio-post-date.liquid post=post %}
+        {% if post.external_source %}
+        <span class="portfolio-meta-separator" aria-hidden="true"> · </span>{{ post.external_source | escape }}
+        {% endif %}
+      </p>
+      {% include portfolio-post-taxonomy.liquid post=post %}
+
+{% if post.thumbnail %}
+
+</div>
+
+  <div class="col-sm-3">
+    <img class="card-img" src="{{ post.thumbnail | relative_url }}" style="object-fit: cover; height: 90%" alt="">
+  </div>
+</div>
+{% endif %}
+    </li>

@@ -1,0 +1,15 @@
+<form class="card portfolio-filter" data-filter-controls hidden role="search" aria-label="{{ include.label | escape }}">
+  <div class="portfolio-filter-fields">
+    <label class="portfolio-filter-field">
+      キーワード
+      <input type="search" name="q" placeholder="{{ include.placeholder | escape }}">
+    </label>
+    {{ include.fields }}
+  </div>
+  <div class="portfolio-filter-footer">
+    <p data-filter-count role="status" aria-live="polite"></p>
+    <button type="reset" class="btn portfolio-filter-reset" disabled>条件を解除</button>
+  </div>
+</form>
+<p class="portfolio-filter-init-error" data-filter-init-error role="status">検索機能を初期化できませんでした。ページを再読み込みしてください。</p>
+<noscript><p>JavaScriptを有効にすると、検索・絞り込みを利用できます。</p></noscript>

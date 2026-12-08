@@ -1,0 +1,48 @@
+<div class="post">
+  <header class="post-header">
+    <h1 class="post-title">
+      {{ page.title }}
+      {% if page.cv_pdf %}
+        <a
+          {% if page.cv_pdf contains '://' %}
+            href="{{ page.cv_pdf }}"
+          {% else %}
+            href="{{ page.cv_pdf | relative_url }}"
+          {% endif %}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="float-right"
+        >
+          <i class="fa-solid fa-file-pdf"></i>
+        </a>
+      {% endif %}
+    </h1>
+    {% if page.description %}
+      <p class="post-description">{{ page.description }}</p>
+    {% endif %}
+  </header>
+
+  <article>
+    <div class="cv">
+      {% assign cv = site.data.cv.cv %}
+      {% if cv.summary %}
+        <div class="card mt-3 p-3">
+          <h2 class="card-title font-weight-medium">職務経歴概要</h2>
+          <p>{{ cv.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+        </div>
+      {% endif %}
+
+      {% assign experience = cv.sections.Experience | al_cv_sort_by_date %}
+      {% if experience.size > 0 %}
+        <a class="anchor" id="experience"></a>
+        <div class="card mt-3 p-3">
+          <h2 class="card-title font-weight-medium">職務経歴詳細</h2>
+          <div>
+            {% assign entries = experience %}
+            {% include cv/experience.liquid %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </article>
+</div>

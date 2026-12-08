@@ -1,34 +1,42 @@
 ---
 layout: about
-title: about
+title: 自己紹介
 permalink: /
-subtitle: <a href='#'>Affiliations</a>. Address. Contacts. Motto. Etc.
-
-profile:
-  align: right
-  image: prof_pic.jpg
-  image_circular: false # crops the image to make it circular
-  more_info: >
-    <p>555 your office number</p>
-    <p>123 your address street</p>
-    <p>Your City, State 12345</p>
-
-selected_papers: true # includes a list of papers marked as "selected={true}"
-social: true # includes social icons at the bottom of the page
-
+subtitle: ソフトウェアエンジニア｜ソフトウェアの設計・開発
+profile: null
+selected_papers: false
+social: true
 announcements:
-  enabled: true # includes a list of news items
-  scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 5 # leave blank to include all the news in the `_news` folder
-
+  enabled: false
 latest_posts:
-  enabled: true
-  scrollable: true # adds a vertical scroll bar if there are more than 3 new posts items
-  limit: 3 # leave blank to include all the blog posts
+  enabled: false
 ---
 
-Write your biography here. Tell the world about yourself. Link to your favorite [subreddit](https://www.reddit.com). You can put a picture in, too. The code is already in, just name your picture `prof_pic.jpg` and put it in the `img/` folder.
+{% assign first_career = site.data.cv.cv.sections.Experience | sort: 'start_date' | first %}
+{% assign development_start = first_career.start_date | split: '-' %}
 
-Put your address / P.O. box / other info right below your picture. You can also disable any of these elements by editing `profile` property of the YAML header of your `_pages/about.md`. Edit `_bibliography/papers.bib` and Jekyll will render your [publications page](/al-folio/publications/) automatically.
+<dl>
+  <dt>活動拠点</dt><dd>{{ site.data.profile.location }}</dd>
+  <dt>就業形態</dt><dd>{{ site.data.profile.employment }}</dd>
+  <dt>生年月</dt><dd>{{ site.data.profile.birth }}</dd>
+  <dt>性別</dt><dd>{{ site.data.profile.gender }}</dd>
+  <dt>開発業務開始年月</dt><dd><time datetime="{{ first_career.start_date }}">{{ development_start[0] }}年{{ development_start[1] | plus: 0 }}月</time></dd>
+</dl>
 
-Link to your social media connections, too. This theme is set up to use [Font Awesome icons](https://fontawesome.com/) and [Academicons](https://jpswalsh.github.io/academicons/), like the ones below. Add your Facebook, Twitter, LinkedIn, Google Scholar, or just disable all of them.
+## 自己紹介
+
+私は、日本を拠点に活動するフリーランスのソフトウェアエンジニアです。
+
+ソフトウェア開発では、金融、通信、行政、業務システム、クラウドサービスなど、さまざまな分野のシステム開発を経験してきました。
+
+要求分析・要件定義から、システム設計、実装、テスト、リリース、運用・保守まで、ソフトウェア開発の各工程に携わってきました。また、チームリーダーとしての進捗管理や開発支援、顧客との仕様調整、技術選定、既存システムの分析なども経験しています。
+
+現在は、Webアプリケーション、デスクトップアプリケーション、モバイルアプリケーション、業務自動化ツール、ブラウザ拡張機能など、特定の言語やプラットフォームに限定せず、目的や要求に応じたソフトウェアの設計・開発に取り組んでいます。
+
+ソフトウェア開発においては、要求仕様と実装の整合性、設計の一貫性、責務の明確化、保守性、処理効率を重視しています。国際規格や標準仕様、公式API、既存の技術資産を活用し、不要な複雑性を排除しながら、品質と生産性を両立する開発を目指しています。
+
+技術的な課題に対しては、客観的な根拠に基づいて原因を分析し、複数の選択肢を比較・検証したうえで、根本的な解決につながる設計や実装を行うことを心掛けています。
+
+近年は、生成AIやAI開発支援ツールも積極的に活用し、設計、実装、技術調査、品質検証などの開発プロセスの改善に取り組んでいます。
+
+継続的な技術習得を通じて自身の専門性を広げ、利用者の目的やビジネス上の要求を理解し、実際の課題解決につながるソフトウェアを提供することを大切にしています。

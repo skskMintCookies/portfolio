@@ -1,0 +1,22 @@
+ai:
+  name: "AI・生成AI"
+security:
+  name: "セキュリティ"
+technical-support:
+  name: "技術支援"
+business-systems:
+  name: "業務システム開発"
+automation:
+  name: "業務自動化・開発支援"
+web:
+  name: "Web開発"
+data-processing:
+  name: "データ処理・分析"
+game:
+  name: "ゲーム開発"
+backend:
+  name: "バックエンド開発"
+mobile:
+  name: "モバイルアプリケーション開発"
+video-production:
+  name: "映像制作・技術指導"

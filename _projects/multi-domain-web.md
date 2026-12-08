@@ -32,13 +32,6 @@ career_id: multi-domain-web
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -46,9 +39,11 @@ career_id: multi-domain-web
 
 ## 担当業務・実装内容
 
-- Apache POI の更新対応および既存ライブラリの代替技術の調査・比較・選定・実装。
-- 全14画面のうち5画面の新規開発を担当し、登録・更新・削除機能を実装。
-- チーム内のソースコードと設計書・コーディング規約の相違を解消。
-- DB から取得したデータを XML に整形して返す API と、TSV ファイルを出力する API を実装。
+- Apache POIのバージョン更新とFisshplateに代わるライブラリの調査・検討・選定・実装を担当。
+- HTML、jQuery、Thymeleafなどを使用して全14画面のうち5画面を新規開発し、登録、更新、削除機能を実装。
+- ソースコードとコーディング規約・設計書との相違に対応。
+- データベースから取得したデータをXML形式で画面側に返すAPIと、TSV（タブ区切り）ファイルとして出力するAPIを実装。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

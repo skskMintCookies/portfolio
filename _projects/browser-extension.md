@@ -12,17 +12,11 @@ layout: page
 importance: 16
 description: JavaScriptによるブラウザ拡張機能開発。
 permalink: /projects/browser-extension/
+career_id: independent-activities
 ---
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -30,6 +24,8 @@ permalink: /projects/browser-extension/
 
 ## 担当業務・実装内容
 
-- AIツールとJavaScriptを利用したブラウザ拡張機能を開発。
+- JavaScriptを使用したブラウザ拡張機能を開発。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

@@ -15,17 +15,11 @@ layout: page
 importance: 15
 description: EA（Expert Advisor）の稼働状況・取引情報を一元的に監視・分析するツール。
 permalink: /projects/trading-monitor/
+career_id: independent-activities
 ---
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -33,7 +27,9 @@ permalink: /projects/trading-monitor/
 
 ## 担当業務・実装内容
 
-- 取引判断、注文・約定、ポジション、リスク、異常および稼働状況を監視・分析するツールを開発。
-- AIツール、React/TypeScript、Honoを使用。
+- EA（Expert Advisor）の稼働状況、取引判断、注文・約定、ポジション、リスク、異常を一元的に監視・分析するツールを開発。
+- React、TypeScript、Honoを使用。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

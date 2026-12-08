@@ -11,17 +11,11 @@ layout: page
 importance: 17
 description: AI開発の脆弱性やプラットフォーム構築に関する技術支援。
 permalink: /projects/ai-support/
+career_id: independent-activities
 ---
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -29,6 +23,8 @@ permalink: /projects/ai-support/
 
 ## 担当業務・実装内容
 
-- AI開発におけるセキュリティ上の脆弱性やプラットフォーム構築に関する相談対応・技術支援を実施。
+- AIを利用した開発におけるセキュリティ上の脆弱性やプラットフォーム構築に関する相談対応・技術支援を実施。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

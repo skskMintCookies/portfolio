@@ -23,13 +23,6 @@ career_id: core-accounting
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -37,8 +30,8 @@ career_id: core-accounting
 
 ## 担当業務・実装内容
 
-- チームリーダーとして進捗管理とプログラマの支援を担当。
-- HTML、jQuery、Thymeleaf 等を用いた5画面の新規開発。登録・更新・削除・照会を実装。
-- 仕様書レビューを通じた妥当性確認、不備・矛盾・課題の抽出および改善提案。
+- HTML、jQuery、Thymeleafなどを使用して5画面を新規開発。登録、更新、削除、照会機能を実装。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

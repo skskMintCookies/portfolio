@@ -25,13 +25,6 @@ career_id: mail-training
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -39,9 +32,10 @@ career_id: mail-training
 
 ## 担当業務・実装内容
 
-- 商用サービスの基本設計、詳細設計を担当。
-- AdonisJS、Materialize 等で20画面を開発し、登録・更新・削除・照会機能を実装。
-- node-schedule を利用した定期レポートメール送信処理を実装。
-- oclif によるメール・定期レポートメール再送信のCLIコマンドを実装。
+- AdonisJS、Materializeなどを使用して20画面を開発。登録、更新、削除、照会機能を実装。
+- node-scheduleを使用した定期レポートメールの送信処理を実装。
+- oclifを使用し、メールおよび定期レポートメールを再送信するCLI（コマンドラインインターフェース）を実装。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

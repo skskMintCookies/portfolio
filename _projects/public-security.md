@@ -24,13 +24,6 @@ career_id: public-security
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -38,8 +31,9 @@ career_id: public-security
 
 ## 担当業務・実装内容
 
-- 10画面分の仕様検討・基本設計を担当。
-- HTML、JavaScript 等で10画面分のモックアップを作成。
-- Java 等を使用してWeb画面に新規項目を追加。
+- 10画面分の仕様検討・基本設計を実施し、HTML・JavaScriptなどでモックアップを作成。
+- Javaなどを使用して既存Web画面に新規項目を追加。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

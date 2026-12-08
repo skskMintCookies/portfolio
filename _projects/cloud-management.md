@@ -24,13 +24,6 @@ career_id: cloud-management
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -38,8 +31,9 @@ career_id: cloud-management
 
 ## 担当業務・実装内容
 
-- 基本設計、詳細設計、新規画面の開発および顧客との仕様調整を担当。
-- 登録・更新・削除・照会・CSV出力機能を実装。
-- 既存機能の不具合調査、原因分析、修正と動作確認を実施。
+- Web画面の登録・更新・削除・照会・CSV出力機能を開発。
+- 既存機能の不具合に対して、原因分析、修正および修正後の動作確認を実施。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

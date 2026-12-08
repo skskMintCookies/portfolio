@@ -27,13 +27,6 @@ career_id: business-batch
 
 <p><i class="fa-solid fa-{{ page.icon }}" aria-hidden="true"></i> {{ page.categories | join: '・' }}</p>
 
-{% if page.career_id %}
-{% assign career = site.data.cv.cv.sections.Experience | where: 'project_id', page.career_id | first %}
-- 参画期間：{{ career.start_date }} ～ {{ career.end_date }}
-- 担当役割：{{ career.position }}
-{% for fact in career.highlights %}- {{ fact }}
-{% endfor %}
-{% endif %}
 
 ## 使用技術
 
@@ -41,12 +34,14 @@ career_id: business-batch
 
 ## 担当業務・実装内容
 
-- 処理フロー、CSV入出力、DBアクセス、ログ出力、異常時の処理方針を整理し、一連のバッチ処理を実装。
-- Java I/O・Java NIO.2 によるCSV読み書きおよびファイル操作を設計・実装。
-- JDBC と SQL によるデータ取得・登録・更新を設計・実装。
-- CSVによるサーバー間連携とシェルスクリプトを組み合わせたファイル連携を実装。
-- Apache Log4j による開始・終了・結果・エラーのログ出力を設計・実装。
-- JUnit でファイル操作、DBアクセス、業務処理、例外時の動作を検証。
-- サーバーに保管されたファイルの画面からのダウンロード機能を設計・実装。
+- Java SEでCSVファイルの読み込み、データ加工、業務処理、ファイル出力を行うバッチ処理を開発。処理フロー、CSV入出力、データベースアクセス、ログ出力、異常発生時の処理方針を整理。
+- Java I/O（java.io）とJava NIO.2（java.nio.file）を使用し、CSVファイルの読み書き、移動、配置、コピー、削除などのファイル操作を設計・実装。
+- JDBCを用いてOracle Database 12cへの接続とSQLによるデータ取得、登録、更新処理を設計・実装。
+- CSVファイルを介したサーバー間データ連携機能と、シェルスクリプトと連携するファイル処理を実装。
+- Apache Log4jで処理開始、終了、処理結果、異常時のエラー情報を記録する機能を設計・実装。
+- JUnitによる単体テストでファイル操作、データベースアクセス、業務処理、例外発生時の動作を検証。
+- 画面のボタン操作でサーバー上のファイルをダウンロードする機能を設計・実装。
+
+[関連する職務経歴を見る]({{ '/career/' | relative_url }}#career-{{ page.career_id }})
 
 [開発実績の一覧へ]({{ "/projects/" | relative_url }})

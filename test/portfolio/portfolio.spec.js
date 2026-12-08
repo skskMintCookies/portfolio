@@ -146,7 +146,7 @@ test("職務経歴と開発実績の全相互参照およびブログの分類�
     await careerLink.click();
     const anchor = new URL(page.url()).hash;
     await expect(page.locator(anchor)).toBeVisible();
-    await expect(page.locator(anchor).locator(`a[href="${href}"]`)).toHaveCount(1);
+    await expect(page.locator(anchor).locator("xpath=ancestor::li[1]").locator(`a[href="${href}"]`)).toHaveCount(1);
   }
   await ready(page, paths.blog);
   const archiveLinks = await page.locator(selectors.template).evaluate(template => Array.from(new Set(Array.from(template.content.querySelectorAll(".post-tags a, .post-meta a"), a => a.getAttribute("href")))));

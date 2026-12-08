@@ -7,7 +7,7 @@
 
 <ul class="card-text font-weight-light list-group list-group-flush">
   {% for entry in entries %}
-    <li class="list-group-item"{% if entry.career_id %} id="career-{{ entry.career_id | escape }}"{% endif %}>
+    <li class="list-group-item">
       <div class="portfolio-career-entry">
         <div class="portfolio-career-date">
           {% comment %} `capture` keeps the surrounding whitespace, so strip before testing for emptiness {% endcomment %}
@@ -56,7 +56,7 @@
           {% capture company_name %}{% if entry.name %}{{ entry.name }}{% elsif entry.company %}{{ entry.company }}{% elsif entry.organization %}{{ entry.organization }}{% endif %}{% endcapture %}
           {% assign company_name = company_name | strip %}
           {% assign position_title = position_title | strip %}
-          <h3 class="title font-weight-bold">{% if entry.url %}<a href="{{ entry.url | escape }}">{% endif %}{{ company_name | default: position_title | escape }}{% if entry.url %}</a>{% endif %}</h3>
+          <h3 class="title font-weight-bold"{% if entry.career_id %} id="career-{{ entry.career_id | escape }}"{% endif %}>{% if entry.url %}<a href="{{ entry.url | escape }}">{% endif %}{{ company_name | default: position_title | escape }}{% if entry.url %}</a>{% endif %}</h3>
           {% if company_name != '' and position_title != '' %}
             <p>{{ position_title | escape }}</p>
           {% endif %}

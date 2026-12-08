@@ -16,18 +16,19 @@ if (search) {
     "system-theme": { title: "システム設定に従う", description: "端末の配色設定に合わせる" },
     "social-email": { title: "メール" }
   };
-  await customElements.whenDefined("ninja-keys");
-  search.placeholder = "サイト内を検索";
-  if (Array.isArray(search.data)) {
-    search.data = search.data.map(item => ({
-      ...item,
-      section: sections[item.section] || item.section,
-      ...(actions[item.id] || {})
-    }));
-  }
-  const footer = document.createElement("div");
-  footer.slot = "footer";
-  footer.className = "portfolio-search-help";
-  footer.textContent = "Enter：選択　↑ ↓：移動　Esc：閉じる";
-  search.append(footer);
+  customElements.whenDefined("ninja-keys").then(() => {
+    search.placeholder = "サイト内を検索";
+    if (Array.isArray(search.data)) {
+      search.data = search.data.map(item => ({
+        ...item,
+        section: sections[item.section] || item.section,
+        ...(actions[item.id] || {})
+      }));
+    }
+    const footer = document.createElement("div");
+    footer.slot = "footer";
+    footer.className = "portfolio-search-help";
+    footer.textContent = "Enter：選択　↑ ↓：移動　Esc：閉じる";
+    search.append(footer);
+  });
 }

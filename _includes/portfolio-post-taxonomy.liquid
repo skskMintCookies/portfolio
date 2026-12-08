@@ -2,18 +2,18 @@
 {% assign taxonomy_url = taxonomy_post.url | slice: 0, 6 %}
 {% if taxonomy_post.tags.size > 0 or taxonomy_post.categories.size > 0 %}
   <p class="post-tags portfolio-post-taxonomy">
-    {% for tag in taxonomy_post.tags %}
-      {% if taxonomy_url == '/blog/' %}
-        <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}"><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> {{ tag | escape }}</a>
-      {% else %}
-        <span><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> {{ tag | escape }}</span>
-      {% endif %}
-    {% endfor %}
     {% for category in taxonomy_post.categories %}
       {% if taxonomy_url == '/blog/' %}
         <a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}"><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> {{ category | escape }}</a>
       {% else %}
         <span><i class="fa-solid fa-tag fa-sm" aria-hidden="true"></i> {{ category | escape }}</span>
+      {% endif %}
+    {% endfor %}
+    {% for tag in taxonomy_post.tags %}
+      {% if taxonomy_url == '/blog/' %}
+        <a href="{{ tag | slugify | prepend: '/blog/tag/' | relative_url }}"><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> {{ tag | escape }}</a>
+      {% else %}
+        <span><i class="fa-solid fa-hashtag fa-sm" aria-hidden="true"></i> {{ tag | escape }}</span>
       {% endif %}
     {% endfor %}
   </p>

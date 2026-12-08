@@ -119,8 +119,14 @@ test("ブログは全公開記事を検索し、解除すると通常のペー�
   await expect(page.locator(selectors.matches)).toBeVisible();
   await expect(visibleRecords(page)).toHaveCount(expected);
   await expect(page.locator(selectors.count)).toHaveText(countText(expected, records.length));
+  for (const record of await visibleRecords(page).all()) {
+    await assertRecordTaxonomy(record);
+  }
   await page.reload();
   await expect(visibleRecords(page)).toHaveCount(expected);
+  for (const record of await visibleRecords(page).all()) {
+    await assertRecordTaxonomy(record);
+  }
   await page.getByRole("button", { name: "条件を解除" }).click();
   await expect(page.locator(selectors.paged)).toBeVisible();
   await expect(page.locator(selectors.matches)).toBeHidden();
@@ -289,9 +295,30 @@ async function assertTaxonomy(taxonomy) {
       child.querySelectorAll("i.fa-hashtag, i.fa-tag").length === 1);
     const noTextBetween = Array.from(element.childNodes).every(node =>
       node.nodeType !== Node.TEXT_NODE || node.textContent.trim() === "");
-    return children.length > 0 && onlyItems && noTextBetween;
+    const types = children.map(child => child.querySelector("i.fa-tag") ? "category" : "tag");
+    const firstTag = types.indexOf("tag");
+    const lastCategory = types.lastIndexOf("category");
+    const categoriesFirst = firstTag === -1 || lastCategory < firstTag;
+    return children.length > 0 && onlyItems && noTextBetween && categoriesFirst;
   });
   expect(valid).toBeTruthy();
+}
+
+async function assertRecordTaxonomy(record) {
+  const facets = JSON.parse(await record.getAttribute("data-filter-values"));
+  const taxonomy = record.locator(".portfolio-post-taxonomy");
+  const expected = [...facets.category.map(name => ({ type: "category", name })),
+    ...facets.tag.map(name => ({ type: "tag", name }))];
+  if (!expected.length) {
+    await expect(taxonomy).toHaveCount(0);
+    return;
+  }
+  await assertTaxonomy(taxonomy);
+  const actual = await taxonomy.evaluate(element => Array.from(element.children, child => ({
+    type: child.querySelector("i.fa-tag") ? "category" : "tag",
+    name: child.textContent.trim()
+  })));
+  expect(actual).toEqual(expected);
 }
 
 const desktopViewport = { width: 1280, height: 900 };
@@ -341,7 +368,9 @@ for (const theme of themes) {
       return { gap, distances };
     });
     for (const distance of spacing.distances) expect(Math.abs(distance - spacing.gap)).toBeLessThanOrEqual(2);
-    await assertTaxonomy(taxonomy);
+    for (const record of await page.locator("[data-filter-paged] .post-list > li").all()) {
+      await assertRecordTaxonomy(record);
+    }
     const dated = page.locator("[data-filter-paged] .post-list > li").filter({ hasText: "al-folioとVercelでポートフォリオを無料公開する方法" });
     await expect(dated.locator("time")).toHaveText("2026年12月08日");
     await expect(dated.locator("time")).toHaveAttribute("datetime", /^2026-12-08T00:00:00\+09:00$/);

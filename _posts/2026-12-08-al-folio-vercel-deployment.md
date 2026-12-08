@@ -198,7 +198,7 @@ Overrideを無効にする操作は入力欄を空文字列にして独自コマ
 初回作成後に修正する場合は、新規プロジェクトを作成し直す必要はありません。
 
 - Vercel Dashboardで対象プロジェクトを選択し、`Settings` → `Build and Deployment` を開きます。Framework SettingsのFramework Preset、Build Command、Output Directory、Install Commandを確認し、変更した設定欄の `Save` で確定します。
-- 同じプロジェクトの `Settings` → `Environment Variables` を開きます。新しい変数を登録する場合は `Add New` の入力欄でKeyとValueを指定し、既に登録されている場合はその変数を編集します。適用するEnvironmentsはProductionとPreview（全Previewブランチ）です。 `Save` で確定し、一覧の適用範囲を確認します。
+- 同じプロジェクトの `Settings` → `Environment Variables` を開きます。新規登録は `Add New` の変数名の欄（公式管理手順では `Name`）に `JEKYLL_ENV`、`Value` に `production` を入力します。既に登録されている場合は一覧で変数名の右側にある三点メニューを開き、編集操作を選択します。適用先はProductionとPreview（全Previewブランチ）です。`Save` で確定し、一覧で値の登録と適用範囲を確認します。
 
 `JEKYLL_ENV` はDevelopmentに必須ではありません。Previewでも本番向けのJekyll処理を使うため、ProductionとPreviewに同じ値を指定します。Vercelの公開先をProductionに変更する設定ではありません。
 

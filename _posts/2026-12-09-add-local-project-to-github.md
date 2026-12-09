@@ -85,9 +85,29 @@ GitではSHA-1とSHA-256を選択できます。SHA-256はSHA-1よりも衝突�
 
 SHA-256を選ぶ要件があり、使用するGitクライアントや外部ツールが対応している場合は、`git init -b main --object-format=sha256` を代わりに実行し、[手順5](#create-repository)でもSHA-256を選択します。GitHub CLIによる新規作成はこの選択の対象外です。
 
-`git status -sb` で `No commits yet on main` に相当する表示があることを確認します。`-s` は簡潔な形式、`-b` はブランチ情報の表示を指定します。この時点ではまだコミットはありません。
+#### 初期化結果を確認する
 
-参照：[git init](https://git-scm.com/docs/git-init)、[GitHubのSHA-256リポジトリの仕様](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories)
+`git status` は、現在のブランチや作業ツリー、ステージング領域の状態を確認するコマンドです。`git status -sb` の `-sb` は、2つの短縮オプション `-s` と `-b` をまとめて指定したものです。`git status -s -b` や `git status --short --branch` と同じ意味になります。
+
+| オプション | 正式なオプション名 | 意味 |
+| --- | --- | --- |
+| `-s` | `--short` | ファイルの状態とパスを簡潔な形式で表示します。 |
+| `-b` | `--branch` | 簡潔な表示形式でも、現在のブランチ名と上流ブランチの情報（設定されている場合）を表示します。 |
+
+`git status -s` だけでは通常、ブランチ情報が表示されません。今回のように現在のブランチ名とファイルの状態を同時に確認したい場合は、`-s` と `-b` を組み合わせます。なお、`git init -b main` の `-b` は初期ブランチ名を指定するオプションであり、`git status -b` の表示オプションとは役割が異なります。
+
+例えば、README.mdが存在する未管理のプロジェクトを初期化した直後は、次のような形式で表示されます。
+
+```text
+## No commits yet on main
+?? README.md
+```
+
+先頭の `##` の行はブランチの状態を示し、`No commits yet on main` はmainにまだコミットがないことを表します。`??` は未追跡のファイルを表します。実際のファイル名や表示言語は環境によって異なります。
+
+初期化直後は、指定したmainブランチが表示され、まだコミットがないことを確認します。以降も `git status -sb` を使用し、コミット後は未コミットの変更が残っていないか、上流ブランチを設定した後はその名前やコミットの進み具合を確認します。上流ブランチとの比較はローカルに保持する情報に基づくため、GitHub上の現在の状態を直接取得する操作ではありません。
+
+参照：[git init](https://git-scm.com/docs/git-init)、[git status](https://git-scm.com/docs/git-status)、[GitHubのSHA-256リポジトリの仕様](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories)
 
 ### 3. 管理対象ファイルの設定 {#ignore}
 

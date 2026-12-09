@@ -27,7 +27,7 @@ GitHubへのソースコードの登録と、Webアプリケーションなど�
 
 ### 1. Gitとプロジェクトの準備 {#prepare}
 
-1. Gitを導入していない場合は、[Gitの公式ダウンロードページ](https://git-scm.com/downloads)からGit for Windowsを導入します。HTTPS認証には同梱のGit Credential Manager（GCM）を使用します。
+1. Gitを導入していない場合は、[Gitの公式ダウンロードページ](https://git-scm.com/downloads)からGit for Windowsを導入します。HTTPS認証には、同梱されているGit Credential Manager（GCM）を使用します。認証方式を選ぶ理由は[第7節](#push)で説明します。
 2. PowerShellを開き、次のコマンドでGitが起動することを確認します。
 
    ```powershell
@@ -59,9 +59,33 @@ git init -b main --object-format=sha1
 git status -sb
 ```
 
-既存ファイルはそのままで、Gitの管理情報が作成されます。初期ブランチ名は `main`、オブジェクトの識別に使用するハッシュアルゴリズムはSHA-1とします。GitHubの既定のハッシュ形式に合わせた設定です。
+既存ファイルはそのままで、Gitの管理情報が作成されます。
 
-`git status -sb` で `No commits yet on main` に相当する表示があることを確認します。この時点ではまだコミットはありません。
+| オプション | 意味と指定する理由 |
+| --- | --- |
+| `-b main` | 初期ブランチ名をmainに指定します。PCごとの初期ブランチ名の設定に左右されず、以降の手順で使用するブランチ名を統一するためです。 |
+| `--object-format=sha1` | コミットやファイル内容などのGitオブジェクトを識別するためのハッシュアルゴリズムをSHA-1に指定します。SHA-1を選択する理由は次のとおりです。 |
+
+#### なぜSHA-1を選択するのか
+
+GitではSHA-1とSHA-256を選択できます。SHA-256はSHA-1よりも衝突耐性の高いハッシュアルゴリズムです。ただし、GitHubへの登録ではアルゴリズムの特性だけでなく、登録先や利用するツールが同じ形式に対応している必要があります。
+
+| 比較項目 | SHA-1 | SHA-256 |
+| --- | --- | --- |
+| オブジェクトIDの長さ | 16進数40文字 | 16進数64文字 |
+| Gitの標準の初期形式 | 既定値 | 明示的に指定して利用 |
+| GitHubでのリポジトリ作成 | 既定の形式 | パブリックプレビュー |
+| GitHub CLI・GitHub Desktopでの新規リポジトリ作成 | 対応 | SHA-256の選択オプションなし |
+
+2026年12月9日時点のGitHubの仕様では、異なるハッシュ形式のリポジトリ間でPushやFetchはできず、作成済みのGitHubリポジトリのハッシュ形式もその場では変更できません。また、オブジェクトIDを取り扱う外部ツールやスクリプトは、選択した形式に対応している必要があります。
+
+本記事では、SHA-256を利用する固有の要件がなく、GitHubの標準の作成手順と[GitHub CLIによる代替手順](#github-cli)のどちらでも登録できるSHA-1を採用します。Gitの既定値もSHA-1ですが、`init.defaultObjectFormat` や環境変数 `GIT_DEFAULT_HASH` による設定に左右されないよう、コマンドで明示しています。
+
+SHA-256を選ぶ要件があり、使用するGitクライアントや外部ツールが対応している場合は、`git init -b main --object-format=sha256` を代わりに実行し、[第5節](#create-repository)でもSHA-256を選択します。GitHub CLIによる新規作成はこの選択の対象外です。
+
+`git status -sb` で `No commits yet on main` に相当する表示があることを確認します。`-s` は簡潔な形式、`-b` はブランチ情報の表示を指定します。この時点ではまだコミットはありません。
+
+参照：[git init](https://git-scm.com/docs/git-init)、[GitHubのSHA-256リポジトリの仕様](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories)
 
 ### 3. 管理対象ファイルの設定 {#ignore}
 
@@ -86,6 +110,14 @@ my-project/
 ```powershell
 git status --short --untracked-files=all --ignored
 ```
+
+| オプション | 意味 |
+| --- | --- |
+| `--short` | ファイルの状態とパスを簡潔な形式で表示します。追跡済みファイルでは、先頭の2列がステージング領域と作業ツリーの状態を表します。 |
+| `--untracked-files=all` | 未追跡のディレクトリをディレクトリ名だけでまとめず、その中の個々のファイルまで表示します。 |
+| `--ignored` | 通常は表示されない除外対象も表示します。`--untracked-files=all` と組み合わせると、除外されたディレクトリの中のファイルも表示します。 |
+
+例えば、除外規則を設定した後に `git status --short` だけを実行すると、標準設定では未追跡の `src/` はディレクトリ単位で表示され、除外した `.env` は表示されません。今回のように登録対象を決める段階では、個々のファイルと除外対象を同時に確認したいため、3つのオプションを組み合わせます。どのオプションも表示方法を指定するものであり、ファイルをステージングしたり、GitHubへ送ったりするものではありません。
 
 次にテキストエディタでプロジェクト直下に `.gitignore` を作成します。既にファイルが存在する場合は既存の規則を確認し、必要な規則を追加します。ファイル名を `.gitignore.txt` にはしません。
 
@@ -113,7 +145,9 @@ git check-ignore -v .env
 !! logs/app.log
 ```
 
-`??` は未追跡のファイル、`!!` は除外されたファイルです。`git check-ignore -v` は該当する除外規則と記述場所を表示します。
+`??` は未追跡のファイル、`!!` は除外されたファイルです。`git check-ignore -v .env` は.envに適用される除外規則について、その記述元ファイル、行番号、規則、対象パスを表示します。`-v`（`--verbose`）を指定するのは、除外されることだけでなく、どの規則によって除外されたのかを確認するためです。
+
+参照：[git status](https://git-scm.com/docs/git-status)、[git check-ignore](https://git-scm.com/docs/git-check-ignore)
 
 ### 4. コミットの作成 {#commit}
 
@@ -137,19 +171,62 @@ git config --local user.email "your-email@example.com"
 
 GitHub上で自身のアカウントとコミットを関連付けるには、GitHubで確認済みのメールアドレス、またはGitHubが発行した自身のnoreplyメールアドレスを指定します。個人アカウントのプロフィール画像から `Settings` → `Emails` を開いて確認します。
 
-`--local` は現在のリポジトリだけに適用する設定です。全ローカルリポジトリの既定値を設定する場合は `--global` を使用します。作成者情報はGitHubへのログイン情報とは異なります。
+#### Gitの設定はどこに保存されるのか
+
+`git config` は設定の読み取り・書き込みを行うコマンドで、`--local` は操作対象を現在のリポジトリの設定に限定するオプションです。保存先は、読み取る場合と書き込む場合で区別します。
+
+| 操作例 | 読み取り・書き込みの対象 |
+| --- | --- |
+| `git config --get user.name` | システム・ユーザー・リポジトリなどの設定を読み取り、有効な値を表示 |
+| `git config --local --get user.name` | 現在のリポジトリの設定だけを読み取り |
+| `git config user.name "Your Name"` | 現在のリポジトリの設定ファイルに書き込み（範囲を省略した場合の既定） |
+| `git config --local user.name "Your Name"` | 同じリポジトリの設定ファイルに書き込み |
+| `git config --global user.name "Your Name"` | 現在のユーザーの設定ファイルに書き込み |
+
+この例で使用する通常のローカルリポジトリでは、`--local` の保存先は `C:\MyWork\Software\my-project\.git\config` です。プロジェクト内のGit管理領域に保存され、通常のPushで送られるコミットの内容には含まれません。
+
+`--global` の保存先は通常、Gitが認識するホームディレクトリの `~/.gitconfig` です。Windowsでは例えば `C:\Users\ユーザー名\.gitconfig` に相当します。設定によっては `$XDG_CONFIG_HOME/git/config`（未設定時は `~/.config/git/config`）も使用されます。後者が存在し、前者が存在しない場合は、後者が書き込み先になります。
+
+同じ設定項目がシステム、ユーザー、リポジトリの各設定に存在する場合、通常の単一値の設定では後から読み込まれるリポジトリの値が優先されます。実際に値がどこから読み込まれているかを確認する場合は、次のコマンドを使用します。
+
+```powershell
+git config --show-origin --get user.name
+git config --show-origin --get user.email
+```
+
+`--show-origin` は値に加えて読み込み元を表示します。例えば、プロジェクト固有の名前を設定した場合には `file:.git/config` と設定した名前が表示されます。これらは確認用のコマンドであり、設定を書き換えるものではありません。
+
+本記事で `--local` を指定するのは、他のプロジェクトの作成者情報を変更せず、設定の適用範囲を明示するためです。全ローカルリポジトリで共通の作成者情報を使う場合は `--global` で設定し、必要なプロジェクトだけ `--local` で上書きします。
+
+なお、作成者の名前とメールアドレスはコミット自体にも記録されます。設定ファイルがPushされないことと、コミット作成者情報がGitHubで参照されることは区別します。作成者情報はGitHubへのログイン情報ではありません。
+
+参照：[git config — FILES](https://git-scm.com/docs/git-config#FILES)
 
 #### ファイルをステージングしてコミットする
 
-ステージングとは、次のコミットに含めるファイルの状態を準備する操作です。
+ステージングとは、次のコミットに含めるファイルの状態を準備する操作です。まず、第3節で管理対象を確認したファイルをステージングします。
 
 ```powershell
 git add --all
-git diff --cached --name-status
+```
+
+`--all` は作業ツリー全体の追加・変更・削除をステージングします。未追跡の除外対象は通常追加されません。既存プロジェクトを初めて登録する場合は、管理対象を一括して登録するために使用します。一部だけを登録する場合は、例えば `git add -- README.md` のようにパスを指定します。
+
+次に、コミットに含まれる差分を確認します。
+
+```powershell
 git diff --cached
 ```
 
-ファイル一覧と内容を確認します。第3節の例では次の一覧になることを確認します。
+`--cached`（`--staged` と同じ意味）は、ステージング領域とHEADが指すコミットとの比較を指定します。初回コミット前にはHEADが指すコミットが存在しないため、ステージングした内容が追加として表示されます。単に `git diff` とすると、ステージング領域と作業ツリーを比較するため、既にステージングした内容の確認には適しません。
+
+ファイルの内容ではなく、追加・変更・削除するファイルの一覧を先に確認したい場合は、次のコマンドも使用できます。
+
+```powershell
+git diff --cached --name-status
+```
+
+`--name-status` は差分の内容を表示せず、変更の種類とファイル名だけを表示するオプションです。第3節の例では次の一覧が表示されます。
 
 ```text
 A   .gitignore
@@ -157,7 +234,17 @@ A   README.md
 A   src/app.txt
 ```
 
-`A` は追加を意味します。バイナリはテキスト差分だけでは内容を確認できないため、対象ファイル自体も確認します。意図しない未追跡ファイルを追加した場合は、そのパスを指定してステージングから外し、必要に応じて除外規則を見直します。初回コミット前の未追跡ファイル `local.txt` を誤って追加した例は次のとおりです。
+`A` は追加、`M` は変更、`D` は削除を表します。
+
+| コマンド | 目的 | 実行する条件 |
+| --- | --- | --- |
+| `git add --all` | コミット対象を準備する | 管理対象を一括してステージングするとき |
+| `git diff --cached` | コミットするファイルと内容を確認する | ステージングした変更の内容を確認するとき |
+| `git diff --cached --name-status` | コミットするファイル名と変更種別を一覧で確認する | 内容の確認前に一覧を把握したいとき（任意） |
+
+2種類の `git diff --cached` は同じ差分を異なる形式で表示するだけであり、どちらもステージング領域を変更しません。両方を実行しないとコミットできないわけではありません。本記事では内容を確認する `git diff --cached` を基本とし、ファイル一覧の確認が必要な場合に `--name-status` を追加します。差分表示にページャーが起動した場合は、`q` キーで終了してPowerShellの入力に戻ります。
+
+バイナリはテキスト差分だけでは内容を確認できないため、対象ファイル自体も確認します。意図しない未追跡ファイルを追加した場合は、そのパスを指定してステージングから外し、必要に応じて除外規則を見直します。初回コミット前の未追跡ファイル `local.txt` を誤って追加した例は次のとおりです。
 
 ```powershell
 git rm --cached -- local.txt
@@ -173,7 +260,15 @@ git status -sb
 git rev-parse HEAD
 ```
 
-コミットが成功し、コミットIDが表示されることを確認します。登録予定の変更が残っていないことも確認します。
+コミットが成功し、`git status -sb` で登録予定の変更が残っていないことを確認します。
+
+`git rev-parse HEAD` は、現在のHEADが指すコミットの完全なIDを表示するコマンドです。HEADは、通常は現在選択しているブランチを指す参照で、この例では初回コミットを作成したmainを指します。
+
+実行する理由は、GitHubへ送信するコミットを識別し、[第8節の登録結果の確認](#verify)でGitHub上のコミットと照合するためです。ファイル名の一覧が一致していても、ファイルの内容やコミットが一致しているとは限りません。コミットIDが一致することで、送信したコミットとGitHubのブランチが指すコミットが同一であることを確認できます。
+
+このコマンドはコミットの作成やPushに必要な処理ではありません。初回コミット直後のIDを記録しておきたい場合の確認操作です。第8節では対象ブランチを明示してローカルのIDを改めて取得するため、ここでの実行を省略しても登録手順は成立します。
+
+参照：[git add](https://git-scm.com/docs/git-add)、[git diff](https://git-scm.com/docs/git-diff)、[git rev-parse](https://git-scm.com/docs/git-rev-parse)
 
 ### 5. GitHubリポジトリの作成 {#create-repository}
 
@@ -219,7 +314,43 @@ git rev-parse HEAD
 
 #### Git Credential Managerの準備
 
-既にGitHub CLIやSSHで認証を設定している場合は、その方式と接続URLを一致させて使用します。ここではHTTPSとGCMを使用します。
+#### なぜ認証が必要なのか
+
+ローカルのGitリポジトリへのコミットにはGitHubの認証は必要ありません。しかし、GitHub上のリポジトリにPushする場合は、GitHubが送信者を認証し、対象リポジトリへの書き込みを許可されているかを判定します。Publicリポジトリでも書き込みには認証が必要です。
+
+ブラウザでGitHubにログインしてリポジトリを作成しても、PowerShellから起動したGitがそのブラウザのログイン状態をそのまま使用するわけではありません。HTTPS接続に必要な資格情報（アクセストークンなど）をGitへ渡す仕組みが別途必要になります。GitHubアカウントの通常のパスワードはGitのHTTPS認証に使用できません。
+
+#### Git Credential Managerは必須なのか
+
+GCMはGitの資格情報ヘルパーであり、GitHubへのPushに必須のソフトウェアではありません。GitHubが要求する認証を別の方法で成立させられるなら、GCMを使用する必要はありません。
+
+| 方式 | 認証・資格情報の扱い | GCM |
+| --- | --- | --- |
+| HTTPS + GCM | ブラウザで認証し、GCMが取得した資格情報を保存・再利用する | 使用する |
+| HTTPS + Personal access token | GitHubで作成したアクセストークンを、Gitの認証時にパスワードの代わりに入力する | 不要 |
+| HTTPS + GitHub CLI | GitHub CLIで認証し、Gitの資格情報ヘルパーとして設定する | 不要 |
+| SSH | ローカルのSSH秘密鍵に対応する公開鍵をGitHubに登録して認証する | 不要 |
+
+例えばGCMも別の資格情報ヘルパーも使用していない場合でも、必要なリポジトリの書き込み権限を持つPersonal access tokenを用意し、Gitが認証情報を要求したときに入力すればHTTPSでPushできます。資格情報を保存・再利用する仕組みがなければ、認証が必要になるたびに入力します。SSHを選ぶ場合は、HTTPS URLではなくSSH URLをリモートに設定します。
+
+#### 本記事でGCMを使用する理由
+
+Windowsの主手順では、Git for Windowsに同梱されているGCMを使用します。既存のHTTPS URLをそのまま使用でき、アクセストークンを手動で作成して入力したり、SSH鍵を新たに登録したりする必要がないためです。GitHubの公式資料でも、HTTPSの資格情報管理にはGCMまたはGitHub CLIを推奨しています。本記事ではGitHubリポジトリの作成にブラウザを使用するため、認証だけのために別途GitHub CLIを導入する必要はありません。
+
+GCMを使用した場合の処理は次のとおりです。
+
+- GitがHTTPSでGitHubへ接続し、必要な資格情報をGCMに要求します。
+- GCMに有効な資格情報がなければ、ブラウザでの認証などを通じて資格情報を取得します。
+- Gitが資格情報を使用してGitHubと通信し、GitHubが書き込み権限を確認します。
+- 認証が成功すると、GCMはWindowsの既定の資格情報ストアであるWindows資格情報マネージャーに資格情報を保存し、後続の認証で再利用します。
+
+第4節の `.git/config` などに記録するGitの設定は、GCMを利用する設定やリモートURLなどです。GCMが既定の保存方式で管理するアクセストークン自体をその設定ファイルに保存するわけではありません。保存先はGCMの設定によって変更できます。
+
+GitHub CLIによる認証やSSHを既に利用している場合は、その方式を変更する必要はありません。GitHub CLIを使用する場合は[第15節](#github-cli)を参照してください。SSHやアクセストークンの新規設定手順は本記事の対象外です。
+
+参照：[GitHubの認証方式](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github#authenticating-with-the-command-line)、[Gitの資格情報管理](https://git-scm.com/docs/gitcredentials)、[GCMの資格情報ストア](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/credstores.md)
+
+#### GCMの導入・設定状態を確認する
 
 PowerShellで次のコマンドを実行します。
 
@@ -228,7 +359,7 @@ git credential-manager --version
 git config --show-origin --get-all credential.helper
 ```
 
-GCMのバージョンが表示され、資格情報ヘルパーとして `manager` またはGCMの実行ファイルを指す設定が存在することを確認します。コマンドが存在しない場合は、[GCMの公式導入手順](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md)に従って導入します。GCMが導入済みで、ほかのヘルパーを使用する設定がなく、まだ構成していない場合は次のコマンドで構成します。
+GCMのバージョン表示は、GCMのコマンドが起動するかどうかを確認するためのものです。`git config --show-origin --get-all credential.helper` は、設定されている資格情報ヘルパーの値をすべて読み込み元とともに表示します。`--get-all` を使用するのは、複数の資格情報ヘルパーを設定できるためです。資格情報ヘルパーとして `manager` またはGCMの実行ファイルを指す設定が存在することを確認します。コマンドが存在しない場合は、[GCMの公式導入手順](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md)に従って導入します。GCMが導入済みで、ほかのヘルパーを使用する設定がなく、まだ構成していない場合は次のコマンドで構成します。
 
 ```powershell
 git credential-manager configure
@@ -247,8 +378,6 @@ git push -u origin main
 2. ブラウザに表示されるGitHubのログイン画面で、作成したリポジトリへの書き込み権限を持つアカウントでログインします。OAuthアプリの認可や二要素認証が求められた場合は、その画面の指示に従います。
 3. 認証後はPowerShellに戻り、Pushが成功して `main` がリモートに作成されたことを確認します。既に有効な資格情報がある場合は、認証画面が表示されないことがあります。
 
-   GCMはWindowsの資格情報マネージャーに資格情報を保存し、後続のGit操作で再利用します。GitHubアカウントの通常のパスワードはGitのHTTPS認証に使用できません。
-
    `-u` は上流ブランチ（ローカルブランチが追跡するリモートブランチ）を設定するオプションです。この例では `origin/main` が設定されます。既存の上流設定を維持したい場合は[第14節](#existing-remote)に従います。
 
    参照：[GitHubの資格情報管理（Windows）](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git?platform=windows)、[git push](https://git-scm.com/docs/git-push)
@@ -266,7 +395,7 @@ git rev-parse $branch
 git ls-remote --exit-code $remote "refs/heads/$branch"
 ```
 
-`git rev-parse` が返したIDと、`git ls-remote` の出力の先頭のIDが一致していることを確認します。`git ls-remote` はリモートへ問い合わせるコマンドです。取得用URLと送信用URLが異なる設定では、実際の送信先URLを `git ls-remote` に指定して比較します。
+`git rev-parse $branch` は指定したローカルブランチが指すコミットIDを表示します。第4節で `git rev-parse HEAD` を実行して記録しており、その後対象ブランチのコミットが変わっていなければ、同じIDが表示されます。このIDと、`git ls-remote` の出力の先頭のIDが一致していることを確認します。`--exit-code` は、指定したリモート参照が存在しない場合も終了ステータスで判別するための指定です。`git ls-remote` はリモートへ問い合わせるコマンドです。取得用URLと送信用URLが異なる設定では、実際の送信先URLを `git ls-remote` に指定して比較します。
 
 続いてGitHubで作成したリポジトリの `Code` タブを開き、次の項目を確認します。
 
@@ -295,7 +424,7 @@ GitHubリポジトリ
 
 例えば、ファイルを編集しても `git add` と `git commit` を実行しなければ、その変更はPush対象のコミットに含まれません。コミットを作成してもPushしなければGitHubには反映されません。
 
-`git add --all` は未追跡ファイルの追加だけでなく、追跡済みファイルの変更・削除もステージングします。一部の変更だけを含める場合は `git add -- README.md` のようにパスを指定します。
+ステージングした内容の確認方法と、一括して追加するかパスを指定して追加するかの使い分けは、[第4節](#commit)を参照してください。
 
 ### 10. 管理対象ファイルの選定基準 {#file-selection}
 
@@ -401,12 +530,7 @@ READMEなどを使用しないという意味ではなく、必要なファイ�
 
 #### ハッシュ形式による違い
 
-| ローカルの形式 | GitHubのWeb画面での新規作成 | GitHub CLIのrepo create |
-| --- | --- | --- |
-| SHA-1 | 対応 | 対応 |
-| SHA-256 | 対応（パブリックプレビュー） | SHA-256を指定するオプションなし |
-
-2026年12月9日時点の[GitHub公式仕様](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories)では、ハッシュ形式の異なるリポジトリ間でPush・Fetchはできません。作成後の形式変更もできません。そのため、既存のSHA-256リポジトリを登録する場合はブラウザでSHA-256を選択して作成し、対応するGitクライアントで登録します。GitHub CLIの代替手順はSHA-1を対象とします。
+[第2節](#initialize)で説明したとおり、GitHubの登録先はローカルと同じハッシュ形式にする必要があります。既存のSHA-256リポジトリを登録する場合は、ブラウザでSHA-256を選択して作成し、対応するGitクライアントで登録します。GitHub CLIによる代替手順はSHA-1を対象とします。
 
 #### 追加で登録するブランチやタグ
 
@@ -512,7 +636,7 @@ GitHub CLI（`gh`）を使う場合は、GitHubのブラウザ画面でリポジ
 
    ブラウザ方式では作成画面で設定を確認しながらリポジトリを作成でき、GitHub CLI方式ではリポジトリ作成とリモート登録をコマンドで実行できます。既にGitHub CLIを使用している場合や、作成操作をコマンドラインに統一したい場合に後者を選択します。
 
-   認証方式については、GCMとGitHub CLIはいずれもHTTPSの資格情報を管理します。アクセストークンを手動入力するHTTPS認証やSSH鍵を使用する方式もありますが、その初期設定手順は本記事の対象外です。
+   GitHub CLIでGitの資格情報ヘルパーを構成した場合、GCMを追加で使用する必要はありません。[第7節の認証方式の比較](#push)を参照してください。
 
    参照：[gh auth login](https://cli.github.com/manual/gh_auth_login)、[gh auth setup-git](https://cli.github.com/manual/gh_auth_setup-git)、[gh repo create](https://cli.github.com/manual/gh_repo_create)
 
@@ -575,6 +699,8 @@ Gitで未管理のプロジェクトは、Gitを初期化し、管理対象を�
 - [Git — git-rev-parse](https://git-scm.com/docs/git-rev-parse)
 - [Git — git-config](https://git-scm.com/docs/git-config)
 - [Git — git-add](https://git-scm.com/docs/git-add)
+- [Git — git-diff](https://git-scm.com/docs/git-diff)
+- [Git — gitcredentials](https://git-scm.com/docs/gitcredentials)
 - [Git — git-status](https://git-scm.com/docs/git-status)
 - [Git — git-commit](https://git-scm.com/docs/git-commit)
 - [Git — git-check-ignore](https://git-scm.com/docs/git-check-ignore)

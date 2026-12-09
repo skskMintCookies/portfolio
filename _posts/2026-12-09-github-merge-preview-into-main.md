@@ -1,5 +1,7 @@
 ---
 layout: post
+mermaid:
+  enabled: true
 title: "GitHubでpreviewブランチをmainブランチに統合する方法"
 date: 2026-12-09
 description: "GitHubのPull Requestを使用してpreviewの変更をmainに統合する手順と、継続利用するブランチに適したマージ方式、ブランチ保護の扱い、統合結果の確認方法を解説します。"
@@ -249,9 +251,61 @@ GitHubでは、リポジトリの設定や統合先の規則に応じて、Creat
 
 コミットには識別子となるコミットID（SHA）があります。ファイルの内容が同じであっても、親コミットやコミット作成者の情報などが異なれば別のコミットになります。
 
-Create a merge commitでは、mainのマージコミットMから元のP2とP1を参照できるため、両コミットがmainに取り込まれたことをGitが判定できます。次回のPRではP2が比較の起点となり、P3で追加された変更が差分に表示されます。
+以下の図では、丸印が通常のコミット、線がコミット間の親子関係を表します。各ブランチの末尾が、次回のPRを作成する時点の最新コミットです。P3は最初の統合後にpreviewへ追加した変更です。
 
-Squash and mergeでは、P1とP2の変更内容を一つの新しいコミットSにまとめます。Rebase and mergeでは、各コミットの変更をmainに適用し直し、GitHubが新しいコミットIDを作成します。この例ではどちらも元のP1、P2はmainの祖先になりません。previewを同期しないまま次のPRを作成すると、既に反映した変更を含む以前のコミットが比較対象に残ります。同じ箇所を再度編集した場合などには、以前の変更に関する競合を再び解消する必要が生じることもあります。
+### Create a merge commit
+
+```mermaid
+gitGraph
+  commit id: "A"
+  branch preview
+  checkout preview
+  commit id: "P1"
+  commit id: "P2"
+  checkout main
+  merge preview id: "M"
+  checkout preview
+  commit id: "P3"
+```
+
+mainのマージコミットMはAとP2を親に持ちます。元のP1、P2はmainの祖先になるため、次回のPRに含まれるコミットはP3だけです。P2が比較の起点となり、P3で追加された変更が差分に表示されます。
+
+### Squash and merge
+
+```mermaid
+gitGraph
+  commit id: "A"
+  branch preview
+  checkout preview
+  commit id: "P1"
+  commit id: "P2"
+  checkout main
+  commit id: "S"
+  checkout preview
+  commit id: "P3"
+```
+
+P1とP2の変更内容を一つの新しいコミットSにまとめます。Sの親はAであり、P2ではありません。元のP1、P2はmainの祖先にならないため、次回のPRにはP1、P2、P3が含まれます。
+
+### Rebase and merge
+
+```mermaid
+gitGraph
+  commit id: "A"
+  branch preview
+  checkout preview
+  commit id: "P1"
+  commit id: "P2"
+  checkout main
+  commit id: "P1'"
+  commit id: "P2'"
+  checkout preview
+  commit id: "P3"
+```
+
+P1とP2の変更をmainに適用し直し、GitHubが新しいコミットIDを持つP1'、P2'を作成します。元のP1、P2はmainの祖先にならないため、次回のPRにはP1、P2、P3が含まれます。
+
+Squash and mergeとRebase and mergeでは、この例のようにpreviewを同期しないまま次のPRを作成すると、既に反映した変更を含む以前のコミットが比較対象に残ります。同じ箇所を再度編集した場合などには、以前の変更に関する競合を再び解消する必要が生じることもあります。
 
 Squash and mergeは一つのPRの変更を一つのコミットにまとめたい場合に、Rebase and mergeはマージコミットを作成せず、個々の変更をmain上に並べたい場合に適しています。いずれも、統合元をそのまま繰り返し使用する場合は、次回までにブランチの同期方法を決める必要があります。
 

@@ -257,23 +257,28 @@ git rm --cached -- local.txt
 ```powershell
 git commit -m "Initial commit"
 git status -sb
-git rev-parse HEAD
 ```
 
 コミットが成功し、`git status -sb` で登録予定の変更が残っていないことを確認します。
+
+初回コミット直後のコミットIDを記録しておきたい場合は、次のコマンドを実行します（任意）。
+
+```powershell
+git rev-parse HEAD
+```
 
 `git rev-parse HEAD` は、現在のHEADが指すコミットの完全なIDを表示するコマンドです。HEADは、通常は現在選択しているブランチを指す参照で、この例では初回コミットを作成したmainを指します。
 
 実行する理由は、GitHubへ送信するコミットを識別し、[第8節の登録結果の確認](#verify)でGitHub上のコミットと照合するためです。ファイル名の一覧が一致していても、ファイルの内容やコミットが一致しているとは限りません。コミットIDが一致することで、送信したコミットとGitHubのブランチが指すコミットが同一であることを確認できます。
 
-このコマンドはコミットの作成やPushに必要な処理ではありません。初回コミット直後のIDを記録しておきたい場合の確認操作です。第8節では対象ブランチを明示してローカルのIDを改めて取得するため、ここでの実行を省略しても登録手順は成立します。
+このコマンドはコミットの作成やPushに必要な処理ではありません。第8節では対象ブランチを明示してローカルのIDを改めて取得するため、ここでの実行を省略しても登録手順は成立します。
 
 参照：[git add](https://git-scm.com/docs/git-add)、[git diff](https://git-scm.com/docs/git-diff)、[git rev-parse](https://git-scm.com/docs/git-rev-parse)
 
 ### 5. GitHubリポジトリの作成 {#create-repository}
 
 1. GitHubへログインし、[新規リポジトリ作成画面](https://github.com/new)を開きます。画面右上のプラスメニューから `New repository` を選択しても同じ画面に進みます。
-2. 以下の表に従って設定します。既存Gitリポジトリの場合は、第13節で確認したハッシュ形式を選択してください。
+2. 以下の表に従って設定します。第2節で初期化したハッシュ形式、または第13節で確認した既存のハッシュ形式を選択してください。
 
    | 設定項目 | 設定値 |
    | --- | --- |
@@ -285,7 +290,7 @@ git rev-parse HEAD
    | Add README | 無効 |
    | Add .gitignore | なし |
    | Add license | なし |
-   | Hash algorithm（ハッシュアルゴリズム） | SHA-1（既存Gitリポジトリの場合は同じ形式） |
+   | Hash algorithm（ハッシュアルゴリズム） | ローカルと同じ形式（第2節の標準手順ではSHA-1） |
 
    | 公開範囲 | 選択する条件 |
    | --- | --- |
@@ -311,8 +316,6 @@ git rev-parse HEAD
    既存のリモートがある場合は、同じ名前を重複登録せず、[第14節](#existing-remote)の手順を使用します。
 
 ### 7. GitHubへのPushと認証 {#push}
-
-#### Git Credential Managerの準備
 
 #### なぜ認証が必要なのか
 

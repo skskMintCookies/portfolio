@@ -19,7 +19,7 @@ GitHubで `preview` ブランチの変更を `main` ブランチに反映する�
 | マージ方式 | Create a merge commit |
 | マージ後のpreview | 削除せず継続利用する |
 
-この記事では、同一リポジトリ内の `preview` を公開前の確認用、`main` を公開用として継続利用する運用を扱います。両ブランチはGitHub上に作成済みで、公開したい変更はすべて `preview` に反映されているものとします。previewを削除しない設定になっていることもマージ前に確認します。未設定の場合は [previewを継続利用する場合の削除設定](#keep-preview) を先に参照してください。GitHubにログインし、PRを作成・マージするための権限を持つアカウントで操作します。
+この記事では、同一リポジトリ内の `preview` を公開前の確認用、`main` を公開用として継続利用する運用を扱います。両ブランチはGitHub上に作成済みで、公開したい変更はすべて `preview` に反映されているものとします。previewを削除しない設定になっていることもマージ前に確認します。未設定の場合は [previewを継続利用する場合の削除設定](#keep-preview) を先に参照してください。GitHubにログインし、対象リポジトリへの書き込み権限を持つアカウントで操作します。
 
 操作はGitHubのブラウザ画面で行います。ローカルPCへのClone、GitHub CLIの導入、新しい作業ブランチの作成は必要ありません。既に `preview` にあるコミットを統合するためです。ローカルにしか存在しない変更は対象になりません。
 
@@ -48,11 +48,11 @@ PRは、preview上の個別の作業やファイルを選んで反映する操�
 
 既にpreviewのすべてのコミットがmainに取り込まれていれば、追加の統合は不要です。一方、両ブランチが分岐している場合、ファイルの内容が同じでもコミットの関係によってはPRを作成できることがあります。ファイル差分とコミットの有無は別々に確認します。
 
-PRに表示される差分は、両ブランチの共通の祖先にあたるコミット（merge base）からpreviewまでの変更です。mainだけに追加された変更がある場合、現在のmainとpreviewのファイル内容を直接比較した結果とは一致しないことがあります。詳細は [PRの差分とマージ後の状態](#merge-result) で説明します。
+PRに表示される差分は、両ブランチの比較の起点となる共通祖先（merge base）からpreviewまでの変更です。mainだけに追加された変更がある場合、現在のmainとpreviewのファイル内容を直接比較した結果とは一致しないことがあります。詳細は [PRの差分とマージ後の状態](#merge-result) で説明します。
 
 ### 3. Pull Requestを作成する
 
-比較対象と変更内容に問題がなければ、`Create pull request` をクリックします。既にmainをbase、previewをheadとする未マージのPRが存在する場合は、新規作成せず既存のPRを開いて使用します。
+既にmainをbase、previewをheadとするオープン状態のPRが存在する場合は、新規作成せず既存のPRを開き、手順4へ進みます。存在しない場合は、比較対象と変更内容に問題がなければ `Create pull request` をクリックします。
 
 PRの入力画面でタイトルと説明を入力します。例えば、ブログ記事と自己紹介を更新した場合は、次のように記載します。
 
@@ -79,7 +79,7 @@ PRの `Conversation` タブで、mainへpreviewの変更をマージする内容
 
 マージ競合（merge conflict）とは、両ブランチの変更をGitが自動的に統合できない状態です。
 
-previewがmainより古いコミットを含む状態でも、それだけで必ずマージが禁止されるわけではありません。最新のmainを取り込むことが必須かどうかは、適用されているブランチ保護やチェックの条件によって決まります。マージキューが必須のリポジトリではキューを通じた統合が必要になるため、この記事の直接マージ手順の対象外です。
+mainの最新コミットがpreviewに取り込まれていない状態でも、それだけで必ずマージが禁止されるわけではありません。最新のmainを取り込むことが必須かどうかは、適用されているブランチ保護やチェックの条件によって決まります。マージキューが必須のリポジトリではキューを通じた統合が必要になるため、この記事の直接マージ手順の対象外です。
 
 ### 5. マージ方式を選択して実行する {#merge-execution}
 
@@ -106,11 +106,9 @@ PRの `Conversation` タブで、PRの状態が `Merged` になったことを�
 
 続いてブランチ選択欄で `preview` が引き続き存在することを確認します。previewは次回も使用するため、PR画面に `Delete branch` が表示されてもクリックしません。
 
-mainの読み取り専用化を一時的に解除した場合は、元の設定に戻してから統合完了とします。
-
 ### 統合完了 {#merge-complete}
 
-PRが `Merged` となり、mainに公開対象の変更が反映され、previewが維持されていれば、GitHub上での統合は完了です。必要に応じて一時的に変更したブランチ保護も復元します。
+PRが `Merged` となり、mainに公開対象の変更が反映され、previewが維持されていれば、GitHub上での統合は完了です。mainの読み取り専用化を一時的に解除した場合は、保護の復元と確認まで行って統合作業を終えます。
 
 mainへの統合とWebサイトなどの本番デプロイメントは別の処理です。mainの変更を契機として外部サービスが自動デプロイする構成では、統合後にそのサービスでデプロイメントの成功と公開内容を確認してください。
 
@@ -128,7 +126,7 @@ GitHubでは、リポジトリの設定と統合先ブランチの規則に応�
 
 コミットには識別子となるコミットID（SHA）があります。ファイルの内容が同一でも、親コミットなどが異なれば別のコミットとして扱われます。
 
-例えば、mainとpreviewがコミットAから分岐し、previewにP1とP2の変更を追加したとします。main側に独自の変更や競合がない場合の説明用の例です。
+例えば、mainとpreviewが同じコミットAを指す状態から、previewにP1とP2の変更を追加したとします。main側に独自の変更や競合がない場合の説明用の例です。
 
 | マージ方式 | 統合後のmain | 統合後のpreview |
 | --- | --- | --- |
@@ -183,11 +181,11 @@ PRに戻り、マージ欄で更新禁止による制限が解消されたこと
 
 ### mainの取り込みが必要な場合 {#update-preview}
 
-mainに独自の変更が追加され、最新のmainをpreviewに取り込むことが必須になっている場合は、PRの `Conversation` タブ下部で `Update branch` を使用します。方式を選べる場合は `Update with merge commit` を選びます。
+mainにpreviewがまだ取り込んでいないコミットがあり、最新のmainをpreviewに取り込むことが必須になっている場合は、PRの `Conversation` タブ下部で `Update branch` を使用します。方式を選べる場合は `Update with merge commit` を選びます。
 
 この操作の方向は本番への統合とは逆で、mainの変更をpreviewへ取り込みます。previewが更新されたことを確認し、公開前の動作確認や必須チェックを改めて行ってから、元のPRのマージ手順に戻ります。mainを更新する操作ではありません。
 
-競合が発生していて `Resolve conflicts` が利用できる場合は、同じPRのマージ欄から競合解消画面を開きます。競合箇所ごとに採用する内容を編集し、競合を示す区切りを除去します。各ファイルの `Mark as resolved` をクリックして解決済みとし、すべての競合を解決したら `Commit merge` をクリックします。GitHubがmainをpreviewへマージするため、変更後のpreviewを再確認します。別のheadブランチを作成するよう求められた場合は、元のpreviewを統合するという前提が変わるため、そのまま進めないでください。
+競合が発生していて `Resolve conflicts` が利用できる場合は、同じPRのマージ欄から競合解消画面を開きます。競合箇所ごとに採用する内容を編集し、競合を示す区切り（`<<<<<<<`、`=======`、`>>>>>>>`）を除去します。各ファイルの `Mark as resolved` をクリックして解決済みとし、すべての競合を解決したら `Commit merge` をクリックします。GitHubがmainをpreviewへマージするため、変更後のpreviewを再確認します。別のheadブランチを作成するよう求められた場合は、元のpreviewを統合するという前提が変わるため、そのまま進めないでください。
 
 `Update branch` や `Resolve conflicts` が利用できない場合は、ブランチ保護や競合の種類によってブラウザから操作できない可能性があります。競合の解決にはファイルごとの判断が必要となるため、[GitHub公式のコマンドラインによる競合解決手順](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line) を参照し、preview側で解決した後に元のPRへ戻ります。
 
@@ -219,7 +217,7 @@ GitHubには、PRのマージ後に統合元のブランチを自動削除する
 
 Target branchesの `Add a target` → `Include by pattern` で `preview` を入力して追加します。`Create` をクリックし、作成したRulesetがActiveでpreviewの削除を禁止していることを確認します。既に同じ制限が有効なら、新しいRulesetを追加する必要はありません。削除禁止だけを設定する理由は、previewへの通常の更新やPRによる統合まで制限しないためです。
 
-この二つの方式は自動削除の設定範囲が異なります。previewを残すという目的のために両方を設定する必要はありません。自動削除が無効でも手動削除は可能なので、手動削除も禁止したい場合は後者の削除禁止が必要になります。
+この二つの方式は自動削除の設定範囲が異なります。previewの自動削除を防ぐために両方を設定する必要はありません。手動削除も禁止したい場合は、リポジトリ全体の自動削除設定とは別に、previewに対する削除禁止の規則を使用します。
 
 参照：[ブランチの自動削除](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches)、[Rulesetの作成](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
 
@@ -239,7 +237,7 @@ PRに表示される差分は共通の祖先AからPまでの変更です。現�
 
 ## 参考資料
 
-操作画面の名称と仕様は2026年12月9日に確認したGitHubの公式資料に基づいています。説明用のコミット例は実際のリポジトリの操作記録ではありません。
+操作画面の名称と仕様は2026年12月9日に確認したGitHubの公式資料に基づいています。操作手順は公式資料に基づく説明であり、説明用のコミット例は実際のリポジトリの操作記録ではありません。
 
 - [Creating a pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request?tool=webui)
 - [Comparing commits](https://docs.github.com/en/pull-requests/how-tos/commit-changes/comparing-commits)

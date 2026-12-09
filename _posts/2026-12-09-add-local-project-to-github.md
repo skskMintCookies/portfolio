@@ -30,25 +30,25 @@ GitHubへのソースコードの登録と、Webアプリケーションなど�
 1. Gitを導入していない場合は、[Gitの公式ダウンロードページ](https://git-scm.com/downloads)からGit for Windowsを導入します。HTTPS認証には同梱のGit Credential Manager（GCM）を使用します。
 2. PowerShellを開き、次のコマンドでGitが起動することを確認します。
 
-```powershell
-git --version
-```
+   ```powershell
+   git --version
+   ```
 
 3. 既存のプロジェクトのルートディレクトリへ移動します。ここでは `C:\MyWork\Software\my-project` を例とします。実際の保存場所に置き換えてください。
 
-```powershell
-cd "C:\MyWork\Software\my-project"
-git rev-parse --show-toplevel
-```
+   ```powershell
+   cd "C:\MyWork\Software\my-project"
+   git rev-parse --show-toplevel
+   ```
 
-| 実行結果 | 次に進む手順 |
-| --- | --- |
-| `not a git repository` | 独立したプロジェクトのルートであることを確認し、第2節へ進む |
-| 現在のプロジェクトのルート | 初期化済みなので[第13節](#existing-git)へ進む |
-| 親ディレクトリのパス | 親のGitリポジトリの一部であるため、本記事の手順を実行しない |
-| その他のエラー | 未初期化とは判断せず、エラーを確認する |
+   | 実行結果 | 次に進む手順 |
+   | --- | --- |
+   | `not a git repository` | 独立したプロジェクトのルートであることを確認し、第2節へ進む |
+   | 現在のプロジェクトのルート | 初期化済みなので[第13節](#existing-git)へ進む |
+   | 親ディレクトリのパス | 親のGitリポジトリの一部であるため、本記事の手順を実行しない |
+   | その他のエラー | 未初期化とは判断せず、エラーを確認する |
 
-プロジェクトの内部に別のGitリポジトリを含む場合も、その内容が通常のファイルとして登録されるとは限りません。そのような構成は本記事の対象外です。
+   プロジェクトの内部に別のGitリポジトリを含む場合も、その内容が通常のファイルとして登録されるとは限りません。そのような構成は本記事の対象外です。
 
 ### 2. ローカルリポジトリの初期化 {#initialize}
 
@@ -180,24 +180,24 @@ git rev-parse HEAD
 1. GitHubへログインし、[新規リポジトリ作成画面](https://github.com/new)を開きます。画面右上のプラスメニューから `New repository` を選択しても同じ画面に進みます。
 2. 以下の表に従って設定します。既存Gitリポジトリの場合は、第13節で確認したハッシュ形式を選択してください。
 
-| 設定項目 | 設定値 |
-| --- | --- |
-| Repository template | 使用しない |
-| Owner | 自分のアカウント、または作成権限のあるOrganization |
-| Repository name | `my-project`（例） |
-| Description | 任意 |
-| Visibility | PublicまたはPrivate |
-| Add README | 無効 |
-| Add .gitignore | なし |
-| Add license | なし |
-| Hash algorithm（ハッシュアルゴリズム） | SHA-1（既存Gitリポジトリの場合は同じ形式） |
+   | 設定項目 | 設定値 |
+   | --- | --- |
+   | Repository template | 使用しない |
+   | Owner | 自分のアカウント、または作成権限のあるOrganization |
+   | Repository name | `my-project`（例） |
+   | Description | 任意 |
+   | Visibility | PublicまたはPrivate |
+   | Add README | 無効 |
+   | Add .gitignore | なし |
+   | Add license | なし |
+   | Hash algorithm（ハッシュアルゴリズム） | SHA-1（既存Gitリポジトリの場合は同じ形式） |
 
-| 公開範囲 | 選択する条件 |
-| --- | --- |
-| Public | ソースコードを一般に公開する場合 |
-| Private | アクセスを許可した主体だけで管理する場合 |
+   | 公開範囲 | 選択する条件 |
+   | --- | --- |
+   | Public | ソースコードを一般に公開する場合 |
+   | Private | アクセスを許可した主体だけで管理する場合 |
 
-公開範囲とライセンスによる利用許諾は別の設定です。READMEなどの初期ファイルは追加しません。[空のリポジトリを作成する理由](#empty-repository)は第11節で説明します。Copilotによる初期ファイルの生成も使用しません。
+   公開範囲とライセンスによる利用許諾は別の設定です。READMEなどの初期ファイルは追加しません。[空のリポジトリを作成する理由](#empty-repository)は第11節で説明します。Copilotによる初期ファイルの生成も使用しません。
 
 3. `Create repository` をクリックし、空のリポジトリの `Quick setup` が表示されることを確認します。
 
@@ -206,14 +206,14 @@ git rev-parse HEAD
 1. GitHubの `Quick setup` で `HTTPS` を選択し、URLの横のコピーアイコンをクリックします。
 2. PowerShellでプロジェクトのルートにいることを確認し、コピーしたURLに置き換えて実行します。
 
-```powershell
-git remote add origin https://github.com/your-account/my-project.git
-git remote -v
-```
+   ```powershell
+   git remote add origin https://github.com/your-account/my-project.git
+   git remote -v
+   ```
 
-リモートとは接続先の定義で、`origin` はその名前です。ここではGitHubの所有者を `your-account` としています。表示された `fetch` と `push` のURLが作成したリポジトリを指していることを確認します。
+   リモートとは接続先の定義で、`origin` はその名前です。ここではGitHubの所有者を `your-account` としています。表示された `fetch` と `push` のURLが作成したリポジトリを指していることを確認します。
 
-既存のリモートがある場合は、同じ名前を重複登録せず、[第14節](#existing-remote)の手順を使用します。
+   既存のリモートがある場合は、同じ名前を重複登録せず、[第14節](#existing-remote)の手順を使用します。
 
 ### 7. GitHubへのPushと認証 {#push}
 
@@ -247,11 +247,11 @@ git push -u origin main
 2. ブラウザに表示されるGitHubのログイン画面で、作成したリポジトリへの書き込み権限を持つアカウントでログインします。OAuthアプリの認可や二要素認証が求められた場合は、その画面の指示に従います。
 3. 認証後はPowerShellに戻り、Pushが成功して `main` がリモートに作成されたことを確認します。既に有効な資格情報がある場合は、認証画面が表示されないことがあります。
 
-GCMはWindowsの資格情報マネージャーに資格情報を保存し、後続のGit操作で再利用します。GitHubアカウントの通常のパスワードはGitのHTTPS認証に使用できません。
+   GCMはWindowsの資格情報マネージャーに資格情報を保存し、後続のGit操作で再利用します。GitHubアカウントの通常のパスワードはGitのHTTPS認証に使用できません。
 
-`-u` は上流ブランチ（ローカルブランチが追跡するリモートブランチ）を設定するオプションです。この例では `origin/main` が設定されます。既存の上流設定を維持したい場合は[第14節](#existing-remote)に従います。
+   `-u` は上流ブランチ（ローカルブランチが追跡するリモートブランチ）を設定するオプションです。この例では `origin/main` が設定されます。既存の上流設定を維持したい場合は[第14節](#existing-remote)に従います。
 
-参照：[GitHubの資格情報管理（Windows）](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git?platform=windows)、[git push](https://git-scm.com/docs/git-push)
+   参照：[GitHubの資格情報管理（Windows）](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git?platform=windows)、[git push](https://git-scm.com/docs/git-push)
 
 ### 8. 登録結果の確認 {#verify}
 
@@ -367,36 +367,36 @@ READMEなどを使用しないという意味ではなく、必要なファイ�
 
 1. プロジェクトのルートで次のコマンドを実行します。
 
-```powershell
-git branch --show-current
-git status -sb
-git rev-parse --show-object-format
-git remote -v
-git branch -vv
-```
+   ```powershell
+   git branch --show-current
+   git status -sb
+   git rev-parse --show-object-format
+   git remote -v
+   git branch -vv
+   ```
 
-現在のブランチ、作業ツリーの状態、ハッシュ形式、リモート、上流設定を確認します。例では既存ブランチを `main` とします。別の名前なら以降のコマンドもその名前に置き換えます。
+   現在のブランチ、作業ツリーの状態、ハッシュ形式、リモート、上流設定を確認します。例では既存ブランチを `main` とします。別の名前なら以降のコマンドもその名前に置き換えます。
 
-`git branch --show-current` の出力が空の場合はDetached HEAD（ブランチ名ではなく特定のコミットを直接選択した状態）です。そのコミットを登録する目的なら、未使用のブランチ名を指定して作成します。
+   `git branch --show-current` の出力が空の場合はDetached HEAD（ブランチ名ではなく特定のコミットを直接選択した状態）です。そのコミットを登録する目的なら、未使用のブランチ名を指定して作成します。
 
-```powershell
-git switch -c import-project
-```
+   ```powershell
+   git switch -c import-project
+   ```
 
-既存ブランチを登録する目的なら `git switch main` など、対象ブランチへ切り替えます。切り替えで現在の未コミット変更と競合する場合は先にその変更の扱いを確定します。
+   既存ブランチを登録する目的なら `git switch main` など、対象ブランチへ切り替えます。切り替えで現在の未コミット変更と競合する場合は先にその変更の扱いを確定します。
 
 2. [第3節](#ignore)と[第10節](#file-selection)に従って除外規則と管理対象を確認します。追跡済みのファイル一覧は次のコマンドで表示します。
 
-```powershell
-git ls-files
-git ls-tree -r --name-only HEAD
-```
+   ```powershell
+   git ls-files
+   git ls-tree -r --name-only HEAD
+   ```
 
-まだコミットがない場合はHEADを指定するコマンドを省略します。既存コミットを送る場合は、そのコミットから参照される過去の内容も登録対象になることに注意してください。秘密情報や登録対象外のデータが既存コミットに含まれている場合は、本記事の適用範囲外です。そのままPushしません。
+   まだコミットがない場合はHEADを指定するコマンドを省略します。既存コミットを送る場合は、そのコミットから参照される過去の内容も登録対象になることに注意してください。秘密情報や登録対象外のデータが既存コミットに含まれている場合は、本記事の適用範囲外です。そのままPushしません。
 
 3. 未コミットの変更を登録する必要がある場合は[第4節](#commit)の作成者情報とステージング手順を使用し、実際の変更に対応するメッセージでコミットします。登録対象が既にコミットされていれば追加コミットは不要です。
-4. [第5節](#create-repository)に従ってGitHubに空のリポジトリを作成します。`git rev-parse --show-object-format` の結果と同じハッシュ形式を選びます。
-5. リモートが未登録なら[第6節](#remote)でoriginを追加し、[第7節](#push)で実際のブランチ名を指定してPushします。別のリモートが登録されている場合は[第14節](#existing-remote)へ進みます。目的のGitHubリポジトリへ接続済みなら新規作成・追加登録は不要です。空の接続先ならPushし、既に運用中なら[第16節](#update)を使用します。
+4. `git remote -v` の結果から、目的のGitHubリポジトリへ接続済みかを確認します。接続済みなら新規作成・追加登録は不要です。空の接続先なら第5手順へ進み、既に運用中なら[第16節](#update)を使用します。未接続で新規登録する場合は[第5節](#create-repository)で空のリポジトリを作成し、確認したハッシュ形式と同じ形式を選択します。
+5. リモートが未登録なら[第6節](#remote)でoriginを追加します。別のリモートが登録済みなら[第14節](#existing-remote)へ進みます。目的の空のGitHubリポジトリへ接続済みの場合も含め、[第7節](#push)で実際のリモート名とブランチ名を指定してPushします。既存の上流を維持する場合は `-u` を付けません。
 6. [第8節](#verify)で実際のリモート名とブランチ名を指定し、登録結果を確認します。
 
 #### ハッシュ形式による違い
@@ -425,29 +425,29 @@ GitHub側で既定ブランチを変更する必要があり、複数のブラ�
 
 ### 14. 既存のリモートがある場合 {#existing-remote}
 
-第13節でローカルの対象コミットが確定し、第5節で新しい空のGitHubリポジトリを作成済みであることを前提とします。既存の `origin` が目的のGitHubリポジトリを指す場合は追加・変更は不要です。
+第13節でローカルの対象コミットが確定し、第5節で新しい空のGitHubリポジトリを作成済みであることを前提とします。既存の接続先が目的のGitHubリポジトリを指す場合は追加・変更は不要です。未認証の場合は[第7節の認証手順](#push)に従います。
 
 #### 既存の接続先を維持してGitHubを追加する
 
 1. `git remote -v` と `git branch -vv` で接続先と上流を確認します。
 2. 未使用のリモート名を指定してGitHubを追加します。
 
-```powershell
-git remote add github https://github.com/your-account/my-project.git
-git remote -v
-```
+   ```powershell
+   git remote add github https://github.com/your-account/my-project.git
+   git remote -v
+   ```
 
 3. 既存の上流を維持する場合は `-u` を付けずにPushします。GitHubを新しい上流として扱う場合は `-u` を付けます。次の二つは選択肢であり、両方を順番に実行するものではありません。
 
-```powershell
-git push github main
-```
+   ```powershell
+   git push github main
+   ```
 
-または
+   または
 
-```powershell
-git push -u github main
-```
+   ```powershell
+   git push -u github main
+   ```
 
 4. `git branch -vv` で上流の状態を確認し、[第8節](#verify)で `$remote = "github"`、`$branch = "main"`（実際のブランチ名）を指定して登録結果を確認します。
 
@@ -479,42 +479,42 @@ GitHub CLI（`gh`）を使う場合は、GitHubのブラウザ画面でリポジ
 
 1. [GitHub CLI公式サイト](https://cli.github.com/)から導入し、PowerShellでログインします。
 
-```powershell
-gh auth login --hostname github.com --git-protocol https --web
-gh auth status --hostname github.com
-```
+   ```powershell
+   gh auth login --hostname github.com --git-protocol https --web
+   gh auth status --hostname github.com
+   ```
 
-ブラウザで認証し、対象リポジトリを作成できるアカウントであることを確認します。Gitの認証にもGitHub CLIを使用する場合はログイン時にその選択を行います。既にログインしていてGitの認証にCLIを使用する設定が未構成の場合は、`gh auth setup-git --hostname github.com` で資格情報ヘルパーを構成します。
+   ブラウザで認証し、対象リポジトリを作成できるアカウントであることを確認します。Gitの認証にもGitHub CLIを使用する場合はログイン時にその選択を行います。既にログインしていてGitの認証にCLIを使用する設定が未構成の場合は、`gh auth setup-git --hostname github.com` で資格情報ヘルパーを構成します。
 
-2. プロジェクトのルートで、GitHubにまだ同名のリポジトリがなく、originが未使用であることを確認して実行します。
+2. プロジェクトのルートで、GitHubにまだ同名のリポジトリがなく、originが未使用で、現在のローカルブランチの上流を新しいoriginのブランチに設定する場合に実行します。既存の上流設定を維持する場合は、後述する自動Pushを使わない手順を選びます。
 
-```powershell
-gh repo create your-account/my-project --private --source=. --remote=origin --push
-```
+   ```powershell
+   gh repo create your-account/my-project --private --source=. --remote=origin --push
+   ```
 
-Publicにする場合は `--private` を `--public` に置き換えます。
+   Publicにする場合は `--private` を `--public` に置き換えます。
 
-| オプション | 意味 |
-| --- | --- |
-| `--private` | Privateリポジトリを作成 |
-| `--source=.` | 現在のローカルリポジトリを指定 |
-| `--remote=origin` | 新規に登録するリモートの名前 |
-| `--push` | ローカルのコミットを新規リポジトリへPush |
+   | オプション | 意味 |
+   | --- | --- |
+   | `--private` | Privateリポジトリを作成 |
+   | `--source=.` | 現在のローカルリポジトリを指定 |
+   | `--remote=origin` | 新規に登録するリモートの名前 |
+   | `--push` | ローカルのコミットを新規リポジトリへPush |
 
-既存の上流設定を維持したい場合や複数リモートの運用をしている場合は、自動Pushを使わず、例えば次のようにリポジトリを作成してから明示的にPushします。githubは未使用の名前とします。
+   既存の上流設定を維持したい場合や複数リモートの運用をしている場合は、自動Pushを使わず、例えば次のようにリポジトリを作成してから明示的にPushします。githubは未使用の名前とします。
 
-```powershell
-gh repo create your-account/my-project --private --source=. --remote=github
-git push github main
-```
+   ```powershell
+   gh repo create your-account/my-project --private --source=. --remote=github
+   git push github main
+   ```
 
 3. [第8節](#verify)の確認操作を実行します。リモート名とブランチ名は実際の値を指定します。
 
-ブラウザ方式では作成画面で設定を確認しながらリポジトリを作成でき、GitHub CLI方式ではリポジトリ作成とリモート登録をコマンドで実行できます。既にGitHub CLIを使用している場合や、作成操作をコマンドラインに統一したい場合に後者を選択します。
+   ブラウザ方式では作成画面で設定を確認しながらリポジトリを作成でき、GitHub CLI方式ではリポジトリ作成とリモート登録をコマンドで実行できます。既にGitHub CLIを使用している場合や、作成操作をコマンドラインに統一したい場合に後者を選択します。
 
-認証方式については、GCMとGitHub CLIはいずれもHTTPSの資格情報を管理します。アクセストークンを手動入力するHTTPS認証やSSH鍵を使用する方式もありますが、その初期設定手順は本記事の対象外です。
+   認証方式については、GCMとGitHub CLIはいずれもHTTPSの資格情報を管理します。アクセストークンを手動入力するHTTPS認証やSSH鍵を使用する方式もありますが、その初期設定手順は本記事の対象外です。
 
-参照：[gh auth login](https://cli.github.com/manual/gh_auth_login)、[gh auth setup-git](https://cli.github.com/manual/gh_auth_setup-git)、[gh repo create](https://cli.github.com/manual/gh_repo_create)
+   参照：[gh auth login](https://cli.github.com/manual/gh_auth_login)、[gh auth setup-git](https://cli.github.com/manual/gh_auth_setup-git)、[gh repo create](https://cli.github.com/manual/gh_repo_create)
 
 ## 第4部　登録後の操作
 

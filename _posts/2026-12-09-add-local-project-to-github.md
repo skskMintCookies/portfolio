@@ -36,12 +36,21 @@ GitHubへのソースコードの登録と、Webアプリケーションなど�
    git --version
    ```
 
+   `--version` はGitのバージョンを表示します。バージョン番号によって操作を選ぶためではなく、Gitが起動し、PowerShellから実行できることを確認するために使用します。
+
 3. 既存のプロジェクトのルートディレクトリへ移動します。ここでは `C:\MyWork\Software\my-project` を例とします。実際の保存場所に置き換えてください。
 
    ```powershell
    cd "C:\MyWork\Software\my-project"
+   ```
+
+   `cd` はPowerShellの現在の作業ディレクトリを変更します。移動に成功してから、Gitで管理されているかを確認します。
+
+   ```powershell
    git rev-parse --show-toplevel
    ```
+
+   `--show-toplevel` は現在の作業ディレクトリを含むGit作業ツリーのルートの絶対パスを表示します。既存のGit管理領域を誤って初期化しないため、次の結果に応じて進む手順を選びます。
 
    | 実行結果 | 次に進む手順 |
    | --- | --- |
@@ -54,11 +63,12 @@ GitHubへのソースコードの登録と、Webアプリケーションなど�
 
 ### 2. ローカルリポジトリの初期化 {#initialize}
 
+#### ローカルリポジトリを初期化する
+
 手順1でGitの管理下にないことを確認したプロジェクトのルートで実行します。
 
 ```powershell
 git init -b main --object-format=sha1
-git status -sb
 ```
 
 既存ファイルはそのままで、Gitの管理情報が作成されます。
@@ -68,7 +78,7 @@ git status -sb
 | `-b main` | 初期ブランチ名をmainに指定します。PCごとの初期ブランチ名の設定に左右されず、以降の手順で使用するブランチ名を統一するためです。 |
 | `--object-format=sha1` | コミットやファイル内容などのGitオブジェクトを識別するためのハッシュアルゴリズムをSHA-1に指定します。SHA-1を選択する理由は次のとおりです。 |
 
-#### なぜSHA-1を選択するのか
+##### なぜSHA-1を選択するのか
 
 GitではSHA-1とSHA-256を選択できます。SHA-256はSHA-1よりも衝突耐性の高いハッシュアルゴリズムです。ただし、GitHubへの登録ではアルゴリズムの特性だけでなく、登録先や利用するツールが同じ形式に対応している必要があります。
 
@@ -86,6 +96,12 @@ GitではSHA-1とSHA-256を選択できます。SHA-256はSHA-1よりも衝突�
 SHA-256を選ぶ要件があり、使用するGitクライアントや外部ツールが対応している場合は、`git init -b main --object-format=sha256` を代わりに実行し、[手順5](#create-repository)でもSHA-256を選択します。GitHub CLIによる新規作成はこの選択の対象外です。
 
 #### 初期化結果を確認する
+
+初期化が正常に終了したら、次のコマンドを実行します。
+
+```powershell
+git status -sb
+```
 
 `git status` は、現在のブランチや作業ツリー、ステージング領域の状態を確認するコマンドです。`git status -sb` の `-sb` は、2つの短縮オプション `-s` と `-b` をまとめて指定したものです。`git status -s -b` や `git status --short --branch` と同じ意味になります。
 
@@ -127,6 +143,8 @@ my-project/
 
 この例では `src/` とREADMEを管理し、環境固有の設定を含む `.env`、再生成できる成果物の `dist/`、実行時のログの `logs/` を除外します。実際のプロジェクトでは、ソースコード、テスト、構築に必要な依存関係定義、共有設定などを管理対象とし、秘密情報を含むファイルや再生成可能な成果物などを除外します。ディレクトリ名だけではなくファイルの役割によって判断します。選定に迷う場合は、補足の[管理対象ファイルの選定基準](#file-selection)を参照してください。
 
+#### 現在のファイルの状態を確認する
+
 まず、現在のファイルの状態を表示します。
 
 ```powershell
@@ -141,6 +159,8 @@ git status --short --untracked-files=all --ignored
 
 例えば、除外規則を設定した後に `git status --short` だけを実行すると、標準設定では未追跡の `src/` はディレクトリ単位で表示され、除外した `.env` は表示されません。今回のように登録対象を決める段階では、個々のファイルと除外対象を同時に確認したいため、3つのオプションを組み合わせます。どのオプションも表示方法を指定するものであり、ファイルをステージングしたり、GitHubへ送ったりするものではありません。
 
+#### 除外規則を設定する
+
 次にテキストエディタでプロジェクト直下に `.gitignore` を作成します。既にファイルが存在する場合は既存の規則を確認し、必要な規則を追加します。ファイル名を `.gitignore.txt` にはしません。
 
 ```gitignore
@@ -149,11 +169,12 @@ git status --short --untracked-files=all --ignored
 /logs/
 ```
 
+#### 除外結果を確認する
+
 保存後、同じ状態確認コマンドを実行します。
 
 ```powershell
 git status --short --untracked-files=all --ignored
-git check-ignore -v .env
 ```
 
 他の除外規則がない場合、上記のファイル構成に対して期待される状態表示は次のとおりです。
@@ -167,7 +188,15 @@ git check-ignore -v .env
 !! logs/app.log
 ```
 
-`??` は未追跡のファイル、`!!` は除外されたファイルです。`git check-ignore -v .env` は.envに適用される除外規則について、その記述元ファイル、行番号、規則、対象パスを表示します。`-v`（`--verbose`）を指定するのは、除外されることだけでなく、どの規則によって除外されたのかを確認するためです。
+`??` は未追跡のファイル、`!!` は除外されたファイルです。管理する予定のファイルと除外する予定のファイルが、それぞれ意図した状態になっていることを確認します。
+
+.envに適用された除外規則の記述元も確認します。
+
+```powershell
+git check-ignore -v .env
+```
+
+`git check-ignore -v .env` は.envに適用される除外規則について、その記述元ファイル、行番号、規則、対象パスを表示します。`-v`（`--verbose`）を指定するのは、除外されることだけでなく、どの規則によって除外されたのかを確認するためです。
 
 参照：[git status](https://git-scm.com/docs/git-status)、[git check-ignore](https://git-scm.com/docs/git-check-ignore)
 
@@ -184,12 +213,16 @@ git config --get user.name
 git config --get user.email
 ```
 
+`--get` は指定した設定項目の有効な値を読み取るオプションです。`user.name` は名前、`user.email` はメールアドレスを表します。表示された値を確認し、適切な情報が設定されていれば次の設定操作は省略します。
+
 未設定の場合、またはこのプロジェクト専用の情報を使用する場合は、名前とメールアドレスを自身のものに置き換えて設定します。
 
 ```powershell
 git config --local user.name "Your Name"
 git config --local user.email "your-email@example.com"
 ```
+
+`--local` は現在のリポジトリだけを設定対象にするオプションです。設定項目の後に値を指定して書き込みます。設定後は先ほどの `--get` を指定した2つのコマンドで値を確認します。保存先と設定範囲の詳細は次の小節で説明します。
 
 GitHub上で自身のアカウントとコミットを関連付けるには、GitHubで確認済みのメールアドレス、またはGitHubが発行した自身のnoreplyメールアドレスを指定します。個人アカウントのプロフィール画像から `Settings` → `Emails` を開いて確認します。
 
@@ -224,7 +257,7 @@ git config --show-origin --get user.email
 
 参照：[git config — FILES](https://git-scm.com/docs/git-config#FILES)
 
-#### ファイルをステージングしてコミットする
+#### ファイルをステージングする
 
 ステージングとは、次のコミットに含めるファイルの状態を準備する操作です。まず、手順3で管理対象を確認したファイルをステージングします。
 
@@ -233,6 +266,8 @@ git add --all
 ```
 
 `--all` は作業ツリー全体の追加・変更・削除をステージングします。未追跡の除外対象は通常追加されません。既存プロジェクトを初めて登録する場合は、管理対象を一括して登録するために使用します。一部だけを登録する場合は、例えば `git add -- README.md` のようにパスを指定します。
+
+#### ステージングした内容を確認する
 
 次に、コミットに含まれる差分を確認します。
 
@@ -272,18 +307,31 @@ A   src/app.txt
 git rm --cached -- local.txt
 ```
 
-この操作はインデックスから指定ファイルを外すもので、通常の作業ファイルは残ります。
+`--cached` はインデックスだけを操作する指定で、`--` はオプションとパスの区切りです。この操作はインデックスから指定ファイルを外すもので、通常の作業ファイルは残ります。変更後は `git diff --cached` でコミット対象を再確認します。
+
+#### コミットを作成する
 
 登録する内容が確定したら最初のコミットを作成します。
 
 ```powershell
 git commit -m "Initial commit"
+```
+
+`-m`（`--message`）はコミットメッセージをコマンドの引数として指定するオプションです。この例では初回コミットのため `Initial commit` とします。エディタを起動してメッセージを入力する代わりに、コマンドで指定しています。
+
+#### コミットの結果を確認する
+
+コミットが成功したら、次のコマンドを実行します。
+
+```powershell
 git status -sb
 ```
 
-コミットが成功し、`git status -sb` で登録予定の変更が残っていないことを確認します。
+手順2で説明した状態確認コマンドです。mainにコミットが作成され、登録予定の変更が残っていないことを確認します。
 
-初回コミット直後のコミットIDを記録しておきたい場合は、次のコマンドを実行します（任意）。
+#### コミットIDを記録する（任意）
+
+初回コミット直後のコミットIDを記録しておきたい場合は、次のコマンドを実行します。
 
 ```powershell
 git rev-parse HEAD
@@ -330,10 +378,15 @@ git rev-parse HEAD
 
    ```powershell
    git remote add origin https://github.com/your-account/my-project.git
-   git remote -v
    ```
 
-   リモートとは接続先の定義で、`origin` はその名前です。ここではGitHubの所有者を `your-account` としています。
+   リモートとは接続先の定義です。`add` は新しい接続先を登録する操作で、`origin` はその名前、続くURLは接続先です。ここではGitHubの所有者を `your-account` としています。既存のリモートがある場合は、同じ名前を重複登録せず、[既存のリモートがある場合](#existing-remote)の手順を使用します。
+
+3. 登録した接続先を確認します。
+
+   ```powershell
+   git remote -v
+   ```
 
    `git remote` は登録済みのリモート名を表示するコマンドです。`-v` は `--verbose`（詳細表示）の短縮形で、リモート名に加えて接続先URLも表示します。名前だけでは目的のGitHubリポジトリを指しているか判断できないため、ここでは `-v` を指定します。
 
@@ -347,8 +400,6 @@ git rev-parse HEAD
    `fetch` は取得用、`push` は送信用の接続先を表します。両方のURLが作成したリポジトリを指していることを確認します。`git remote -v` はローカルの設定を表示する操作であり、GitHubへの接続や書き込み権限を検証する操作ではありません。
 
    参照：[git remote](https://git-scm.com/docs/git-remote)
-
-   既存のリモートがある場合は、同じ名前を重複登録せず、[既存のリモートがある場合](#existing-remote)の手順を使用します。
 
 ### 7. GitHubへのPushと認証 {#push}
 
@@ -390,17 +441,29 @@ GitHub CLIによる認証やSSHを既に利用している場合は、その方�
 
 #### GCMの導入・設定状態を確認する
 
-PowerShellで次のコマンドを実行します。
+PowerShellでGCMが導入されていることを確認します。
 
 ```powershell
 git credential-manager --version
+```
+
+GCMのバージョン表示は、GCMのコマンドが起動するかどうかを確認するためのものです。コマンドが存在しない場合は、[GCMの公式導入手順](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md)に従って導入します。
+
+次にGitが使用する資格情報ヘルパーの設定を確認します。
+
+```powershell
 git config --show-origin --get-all credential.helper
 ```
 
-GCMのバージョン表示は、GCMのコマンドが起動するかどうかを確認するためのものです。`git config --show-origin --get-all credential.helper` は、設定されている資格情報ヘルパーの値をすべて読み込み元とともに表示します。`--get-all` を使用するのは、複数の資格情報ヘルパーを設定できるためです。資格情報ヘルパーとして `manager` またはGCMの実行ファイルを指す設定が存在することを確認します。コマンドが存在しない場合は、[GCMの公式導入手順](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md)に従って導入します。GCMが導入済みで、ほかのヘルパーを使用する設定がなく、まだ構成していない場合は次のコマンドで構成します。
+`--show-origin` は設定の読み込み元を表示し、`--get-all` は指定した設定項目の値をすべて取得します。`--get-all` を使用するのは、複数の資格情報ヘルパーを設定できるためです。資格情報ヘルパーとして `manager` またはGCMの実行ファイルを指す設定が存在することを確認します。GCMが導入済みで、ほかのヘルパーを使用する設定がなく、まだ構成していない場合は次のコマンドで構成します。
 
 ```powershell
 git credential-manager configure
+```
+
+`configure` はGitからGCMを資格情報ヘルパーとして利用するための設定を行う操作です。設定後、先ほどと同じコマンドで反映を確認します。
+
+```powershell
 git config --show-origin --get-all credential.helper
 ```
 
@@ -412,30 +475,33 @@ git config --show-origin --get-all credential.helper
 git push -u origin main
 ```
 
+`-u`（`--set-upstream`）は上流ブランチ（ローカルブランチが追跡するリモートブランチ）を設定するオプションです。この例では `origin/main` が設定されます。`origin` は送信先のリモート名、`main` は送信するローカルブランチ名です。既存の上流設定を維持したい場合は[既存のリモートがある場合](#existing-remote)に従います。
+
 1. 認証済みでない場合、GCMから求められるブラウザ認証を選択します。
 2. ブラウザに表示されるGitHubのログイン画面で、作成したリポジトリへの書き込み権限を持つアカウントでログインします。OAuthアプリの認可や二要素認証が求められた場合は、その画面の指示に従います。
 3. 認証後はPowerShellに戻り、Pushが成功して `main` がリモートに作成されたことを確認します。既に有効な資格情報がある場合は、認証画面が表示されないことがあります。
-
-   `-u` は上流ブランチ（ローカルブランチが追跡するリモートブランチ）を設定するオプションです。この例では `origin/main` が設定されます。既存の上流設定を維持したい場合は[既存のリモートがある場合](#existing-remote)に従います。
 
    参照：[GitHubの資格情報管理（Windows）](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git?platform=windows)、[git push](https://git-scm.com/docs/git-push)
 
 ### 8. 登録結果の確認 {#verify}
 
-PowerShellで次の4つのコマンドを順に実行し、接続先、上流ブランチ、ローカルとGitHubのコミットIDを確認します。
-
-```powershell
-git remote -v
-git branch -vv
-git rev-parse main
-git ls-remote --exit-code origin refs/heads/main
-```
+PowerShellで、接続先、上流ブランチ、ローカルとGitHubのコミットIDを順に確認します。
 
 この例では、手順6で登録したリモート名 `origin` と手順2で作成したブランチ名 `main` を直接指定しています。別の名前を使用した場合は、該当する引数を実際のリモート名・ブランチ名に置き換えてください。
 
 #### 接続先と上流ブランチを確認する
 
-`git remote -v` は、手順6で説明したとおり、接続先URLを含めてリモートの設定を表示します。
+```powershell
+git remote -v
+```
+
+`git remote -v` は、手順6で説明したとおり、接続先URLを含めてリモートの設定を表示します。取得用・送信用URLが意図したリポジトリを指していることを確認します。
+
+続いて上流ブランチを確認します。
+
+```powershell
+git branch -vv
+```
 
 `git branch` はローカルブランチの一覧を表示するコマンドです。詳細表示のオプションによって、次のように表示内容が変わります。
 
@@ -457,7 +523,19 @@ git ls-remote --exit-code origin refs/heads/main
 
 #### ローカルとGitHubのコミットIDを比較する
 
+まず、ローカルのコミットIDを取得します。
+
+```powershell
+git rev-parse main
+```
+
 `git rev-parse main` は、ローカルのmainブランチが指すコミットの完全なIDを表示します。手順4で `git rev-parse HEAD` を実行して記録しており、その後mainのコミットが変わっていなければ、同じIDが表示されます。
+
+次に、GitHub上のコミットIDを取得します。
+
+```powershell
+git ls-remote --exit-code origin refs/heads/main
+```
 
 `git ls-remote --exit-code origin refs/heads/main` は、originの接続先へ問い合わせ、mainブランチのコミットIDを取得します。各引数の意味は次のとおりです。
 
@@ -516,13 +594,25 @@ git ls-remote --exit-code origin refs/heads/main
    git branch -vv
    ```
 
-   現在のブランチ、作業ツリーの状態、ハッシュ形式、リモート、上流設定を確認します。`git remote -v` と `git branch -vv` の表示内容とオプションの意味は、基本手順の[登録結果の確認](#verify)を参照してください。例では既存ブランチを `main` とします。別の名前なら以降のコマンドもその名前に置き換えます。
+   これらは既存のリポジトリの状態を調べるための一連の確認コマンドです。各コマンドで次の項目を確認します。
+
+   | コマンド | 確認する内容 |
+   | --- | --- |
+   | `git branch --show-current` | `--show-current` は現在のブランチ名だけを表示します。 |
+   | `git status -sb` | 現在のブランチと未コミットの変更（[手順2](#initialize)） |
+   | `git rev-parse --show-object-format` | `--show-object-format` はリポジトリのオブジェクト形式を表示します。sha1またはsha256を確認します。 |
+   | `git remote -v` | 接続先URL（[手順6](#remote)） |
+   | `git branch -vv` | 上流ブランチ（[手順8](#verify)） |
+
+   例では既存ブランチを `main` とします。別の名前なら以降のコマンドもその名前に置き換えます。
 
    `git branch --show-current` の出力が空の場合はDetached HEAD（ブランチ名ではなく特定のコミットを直接選択した状態）です。そのコミットを登録する目的なら、未使用のブランチ名を指定して作成します。
 
    ```powershell
    git switch -c import-project
    ```
+
+   `-c`（`--create`）は指定した名前のブランチを作成して切り替えるオプションです。切り替え後は `git branch --show-current` でブランチ名を確認します。
 
    既存ブランチを登録する目的なら `git switch main` など、対象ブランチへ切り替えます。切り替えで現在の未コミット変更と競合する場合は先にその変更の扱いを確定します。
 
@@ -533,7 +623,7 @@ git ls-remote --exit-code origin refs/heads/main
    git ls-tree -r --name-only HEAD
    ```
 
-   まだコミットがない場合はHEADを指定するコマンドを省略します。既存コミットを送る場合は、そのコミットから参照される過去の内容も登録対象になることに注意してください。秘密情報や登録対象外のデータが既存コミットに含まれている場合は、本記事の適用範囲外です。そのままPushしません。
+   `git ls-files` はインデックスに登録されたファイルを表示します。`git ls-tree -r --name-only HEAD` は現在のコミットに含まれるファイル名を表示します。`-r` はサブディレクトリも再帰的に調べる指定、`--name-only` は名前だけを表示する指定です。インデックスとコミットは異なる状態なので、両方を確認します。まだコミットがない場合はHEADを指定するコマンドを省略します。既存コミットを送る場合は、そのコミットから参照される過去の内容も登録対象になることに注意してください。秘密情報や登録対象外のデータが既存コミットに含まれている場合は、本記事の適用範囲外です。そのままPushしません。
 
 3. 未コミットの変更を登録する必要がある場合は[手順4](#commit)の作成者情報とステージング手順を使用し、実際の変更に対応するメッセージでコミットします。登録対象が既にコミットされていれば追加コミットは不要です。
 4. `git remote -v` の結果から、目的のGitHubリポジトリへ接続済みかを確認します。接続済みなら新規作成・追加登録は不要です。空の接続先なら第5手順へ進み、既に運用中なら[登録後の更新方法](#update)を使用します。未接続で新規登録する場合は[手順5](#create-repository)で空のリポジトリを作成し、確認したハッシュ形式と同じ形式を選択します。
@@ -555,7 +645,7 @@ git push origin refs/tags/v1.0.0
 
 既存の上流設定を変更しないよう、ここでは `-u` を付けていません。
 
-GitHub側で既定ブランチを変更する必要があり、複数のブランチが存在する場合は、管理権限を持つアカウントで対象リポジトリの `Settings` を開きます。`Default branch` の現在のブランチ名の横にある変更アイコンを選び、ブランチのドロップダウンから目的の名前を選択します。`Update` → `I understand, update the default branch` の順に確定し、設定値とCodeタブの初期表示を確認します。既定ブランチが一つしかない場合は切り替え操作は不要です。
+GitHub側で既定ブランチを変更する必要があり、複数のブランチが存在する場合は、管理権限を持つアカウントで対象リポジトリの `Settings` を開きます。`Default branch` の現在のブランチ名の横にある変更アイコンを選び、ブランチのドロップダウンから目的の名前を選択します。`Update` → `I understand, update the default branch` の順に確定し、設定値とCodeタブの初期表示を確認します。ブランチが一つしかない場合は切り替え操作は不要です。
 
 参照：[GitHubの既定ブランチの変更](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/changing-the-default-branch)
 
@@ -570,8 +660,15 @@ GitHub側で既定ブランチを変更する必要があり、複数のブラ�
 
    ```powershell
    git remote add github https://github.com/your-account/my-project.git
+   ```
+
+   ここでは既存のoriginを維持するため、未使用の名前githubを指定しています。登録したURLを確認します。
+
+   ```powershell
    git remote -v
    ```
+
+   既存のリモートと、新しく追加したgithubの両方が意図したURLを示していることを確認します。
 
 3. 既存の上流を維持する場合は `-u` を付けずにPushします。GitHubを新しい上流として扱う場合は `-u` を付けます。次の二つは選択肢であり、両方を順番に実行するものではありません。
 
@@ -585,7 +682,7 @@ GitHub側で既定ブランチを変更する必要があり、複数のブラ�
    git push -u github main
    ```
 
-4. `git branch -vv` で上流の状態を確認し、[手順8](#verify)で リモート名に `github`、ブランチ名に `main`（実際のブランチ名）を使用して登録結果を確認します。例えば `git rev-parse main` と `git ls-remote --exit-code github refs/heads/main` の出力を比較します。
+4. `git branch -vv` で上流の状態を確認し、[手順8](#verify)でリモート名に `github`、ブランチ名に `main`（実際のブランチ名）を使用して登録結果を確認します。例えば `git rev-parse main` と `git ls-remote --exit-code github refs/heads/main` の出力を比較します。
 
 #### 既存の接続先をGitHubへ変更する
 
@@ -593,6 +690,11 @@ GitHub側で既定ブランチを変更する必要があり、複数のブラ�
 
 ```powershell
 git remote set-url origin https://github.com/your-account/my-project.git
+```
+
+`set-url` は既存のリモートのURLを変更する操作です。変更後の接続先を確認します。
+
+```powershell
 git remote -v
 ```
 
@@ -600,6 +702,11 @@ git remote -v
 
 ```powershell
 git remote set-url --push origin https://github.com/your-account/my-project.git
+```
+
+`--push` は送信用URLを変更対象にするオプションです。変更後、再度接続先を確認します。
+
+```powershell
 git remote -v
 ```
 
@@ -617,10 +724,23 @@ GitHub CLI（`gh`）を使う場合は、GitHubのブラウザ画面でリポジ
 
    ```powershell
    gh auth login --hostname github.com --git-protocol https --web
+   ```
+
+   `--hostname` は認証先、`--git-protocol` はGit操作で使用するプロトコル、`--web` はブラウザによる認証を指定します。ブラウザで認証します。Gitの認証にもGitHub CLIを使用する場合はログイン時にその選択を行います。
+
+   認証後にログイン状態を確認します。
+
+   ```powershell
    gh auth status --hostname github.com
    ```
 
-   ブラウザで認証し、対象リポジトリを作成できるアカウントであることを確認します。Gitの認証にもGitHub CLIを使用する場合はログイン時にその選択を行います。既にログインしていてGitの認証にCLIを使用する設定が未構成の場合は、`gh auth setup-git --hostname github.com` で資格情報ヘルパーを構成します。
+   `auth status` は認証状態とアカウントを表示します。対象リポジトリを作成する権限を持つアカウントであることを確認します。既にログインしていてGitの認証にCLIを使用する設定が未構成の場合は、次のコマンドで資格情報ヘルパーを構成します。
+
+   ```powershell
+   gh auth setup-git --hostname github.com
+   ```
+
+   `auth setup-git` はGitHub CLIをGitの資格情報ヘルパーとして設定します。
 
 2. プロジェクトのルートで、GitHubにまだ同名のリポジトリがなく、originが未使用で、現在のローカルブランチの上流を新しいoriginのブランチに設定する場合に実行します。既存の上流設定を維持する場合は、後述する自動Pushを使わない手順を選びます。
 
@@ -641,8 +761,15 @@ GitHub CLI（`gh`）を使う場合は、GitHubのブラウザ画面でリポジ
 
    ```powershell
    gh repo create your-account/my-project --private --source=. --remote=github
+   ```
+
+   `--push` を指定せず、接続先名をgithubとすることで、作成とリモート登録だけを行います。`git remote -v` で登録先を確認してから、次のコマンドで送信します。
+
+   ```powershell
    git push github main
    ```
+
+   `-u` を指定していないため、既存の上流設定を維持する手順です。
 
 3. [手順8](#verify)の確認操作を実行します。リモート名とブランチ名は実際の値を指定します。
 
@@ -742,15 +869,43 @@ GitHubへ登録したプロジェクトを引き続き開発し、変更を反�
 
 初回Push以降はGitの再初期化もリモートの再登録も不要です。現在のブランチがmainで、originへの直接Pushが許可され、リモートの変更を取り込む必要がない場合は次のように更新します。
 
-```powershell
-git status -sb
-git add --all
-git diff --cached
-git commit -m "Update project files"
-git push origin main
-```
+1. 現在のブランチと変更内容を確認します。
 
-コミットメッセージは実際の変更内容に置き換えます。複数リモートを使う場合も送信先を明示します。変更対象が既にコミット済みならコミットは不要です。
+   ```powershell
+   git status -sb
+   ```
+
+   mainを選択していることと、登録予定の未コミット変更を確認します。変更対象が既にコミット済みなら、手順2・3は省略します。
+
+2. 変更をステージングします。
+
+   ```powershell
+   git add --all
+   ```
+
+   次のコマンドでコミット予定の内容を確認します。
+
+   ```powershell
+   git diff --cached
+   ```
+
+   意図した変更だけが含まれていることを確認してから進みます。オプションの意味と部分的にステージングする方法は、基本手順の[コミットの作成](#commit)を参照してください。
+
+3. コミットを作成します。
+
+   ```powershell
+   git commit -m "Update project files"
+   ```
+
+   コミットメッセージは実際の変更内容に置き換えます。コミットが成功したことを確認します。
+
+4. GitHubへ送信します。
+
+   ```powershell
+   git push origin main
+   ```
+
+   複数リモートを使う場合も送信先を明示します。既に上流設定があるため、ここでは `-u` を指定しません。Pushの成功後は基本手順の[登録結果の確認](#verify)と同じ方法で、対象ブランチのコミットIDを確認します。
 
 他のPCや開発者による変更がある場合は、その変更を取り込んでから更新します。Pull Requestを使用する運用や読み取り専用ブランチの設定については、[GitHubでmainブランチを読み取り専用にする方法]({% post_url 2026-12-07-github-main-read-only %})を参照してください。
 
@@ -797,7 +952,11 @@ GitHub側に既存のコミットがある場合、その内容を保持した�
 - [Git — gitignore](https://git-scm.com/docs/gitignore)
 - [Git — git-remote](https://git-scm.com/docs/git-remote)
 - [Git — git-branch](https://git-scm.com/docs/git-branch)
+- [Git — git-switch](https://git-scm.com/docs/git-switch)
+- [Git — git-ls-files](https://git-scm.com/docs/git-ls-files)
+- [Git — git-ls-tree](https://git-scm.com/docs/git-ls-tree)
 - [Git — git-push](https://git-scm.com/docs/git-push)
 - [Git — git-ls-remote](https://git-scm.com/docs/git-ls-remote)
+- [GitHub CLI — gh auth status](https://cli.github.com/manual/gh_auth_status)
 - [GitHub CLI — gh repo create](https://cli.github.com/manual/gh_repo_create)
 - [Git Credential Manager — Installation](https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md)

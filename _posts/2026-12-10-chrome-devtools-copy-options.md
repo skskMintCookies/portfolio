@@ -14,27 +14,51 @@ tags:
   - XPath
 ---
 
-Chromeの開発者ツール（DevTools）でHTML要素を右クリックすると、HTMLそのものをコピーする機能と、要素を探すための式をコピーする機能、CSSをコピーする機能を選べます。
+Chromeの開発者ツール（DevTools）のコピー機能は、HTML構造を取得する機能、要素を検索するための式を取得する機能、CSS宣言を取得する機能に分けられます。
 
-| コピー機能 | コピーされる内容 | 主な用途 |
+## 7種類のコピー結果と使い分け
+
+次のHTMLを共通の比較例とします。HTMLの構造はbody内の部分だけを示しています。
+
+```html
+<main>
+  <p>商品名</p>
+  <p id="product-name"><span>ノート</span></p>
+</main>
+```
+
+スタイルシートには次の規則があるものとします。
+
+```css
+#product-name {
+  color: #0645ad;
+  font-weight: 700;
+}
+```
+
+「ノート」を含む2番目のp要素を選択した場合のコピー結果と選択基準は以下のとおりです。
+
+| コピー機能 | コピーされる文字列の例 | 選択する場面 |
 | --- | --- | --- |
-| 要素をコピー（Copy element） | HTML（Shadow DOMも含めて取得する指定） | 要素の構造を再利用する |
-| outerHTML をコピー（Copy outerHTML） | 選択した要素自身と配下の通常のHTML | HTMLの構造を調査・共有する |
-| selector をコピー（Copy selector） | CSSセレクタ | CSSの対象指定や要素検索 |
-| JS パスをコピー（Copy JS path） | 要素を取得するJavaScript式 | Consoleで要素を取得して操作する |
-| スタイルをコピー（Copy styles） | 有効なCSS宣言 | 適用されているCSSを再利用する |
-| XPath をコピー（Copy XPath） | IDなどを利用して生成したXPath式 | XPathによる要素検索 |
-| 完全な XPath をコピー（Copy full XPath） | 文書のルートからたどるXPath式 | DOM上の階層と位置を調べる |
+| 要素をコピー（Copy element） | `<p id="product-name"><span>ノート</span></p>` | Shadow DOMも含めてHTMLを取得したい |
+| outerHTML をコピー（Copy outerHTML） | `<p id="product-name"><span>ノート</span></p>` | 通常のHTML構造を取得したい |
+| selector をコピー（Copy selector） | `#product-name` | CSSやCSSセレクタを受け取る検索機能を使いたい |
+| JS パスをコピー（Copy JS path） | `document.querySelector("#product-name")` | JavaScriptで要素を取得したい |
+| スタイルをコピー（Copy styles） | `color: #0645ad;` と `font-weight: 700;` | 適用されているCSS宣言を再利用したい |
+| XPath をコピー（Copy XPath） | `//*[@id="product-name"]` | XPathで要素を検索し、利用できるIDで経路を省略したい |
+| 完全な XPath をコピー（Copy full XPath） | `/html/body/main/p[2]` | 文書のルートから要素の位置を指定したい |
 
-HTMLを取得したい場合にセレクタをコピーしても、HTMLは得られません。反対に、HTMLをコピーしても、現在のページから同じ要素を検索するための式にはなりません。取得した内容を何に使うかによって選択します。
+CSSセレクタとXPathは、文書内の要素を指定するための異なる構文です。JSパスはCSSセレクタを使用して要素を取得するJavaScript式です。スタイルのコピー結果は宣言ごとに改行され、行頭のインデントはDevToolsの設定に依存します。
 
-この記事はデスクトップ版ChromeのElementsパネルを対象とします。メニュー名と生成規則は、2026年12月10日に参照したDevToolsの公式ソースコードに基づきます。掲載するクリップボードの文字列は、同じHTMLに対する実装から導いた例です。HTMLの取得と検索式の動作はChromium 144.0.7559.96で確認していますが、Chromeの現行安定版のGUIで7項目のコピー操作を実測した結果ではありません。
+要素をコピーとouterHTMLをコピーは、通常のHTMLでは同じ出力になります。違いが生じるのは、要素の内部に独立したDOMツリーを設けるShadow DOMが存在する場合です。
 
-## 同じHTMLを使ってコピー結果を比較する
+この記事は、デスクトップ版Chromeを対象とします。2026年12月8日に通常の安定版へ昇格したChrome 159のうち、159.0.8154.58のChromium DEPSで指定されたDevToolsの実装を参照しています。比較表の文字列はその実装から導いた例です。HTML取得、検索式、CSSの適用結果はChromium 144.0.7559.96で確認していますが、Chrome 159のGUIで7種類のクリップボード出力を直接測定したものではありません。
+
+## 開発者ツールでコピーする方法 {#copy-procedure}
 
 ### 1. 比較用のHTMLを開く
 
-以下は説明用のHTMLです。テキストエディタで `devtools-copy.html` としてUTF-8で保存し、Chromeで開きます。
+以下をテキストエディタに貼り付け、UTF-8のHTMLファイルとして `devtools-copy.html` という名前で保存します。Chromeでそのファイルを開きます。
 
 ```html
 <!doctype html>
@@ -58,68 +82,80 @@ HTMLを取得したい場合にセレクタをコピーしても、HTMLは得ら
 </html>
 ```
 
-画面には「商品名」と、青色の太字で「ノート」が表示されます。比較対象は後者を含む `<p id="product-name">` 要素です。その子要素である `<span>` ではありません。
+「商品名」と、青色の太字の「ノート」が表示されます。比較対象は `<p id="product-name">` の要素全体です。内側のspan要素だけを選択すると、コピー結果が変わります。
 
 ### 2. コピーする要素を選択する
 
-1. Chromeのページ上で「ノート」を右クリックし、`検証（Inspect）` を選択します。
-2. 開いた `Elements（要素）` パネルのDOMツリーで、`<span>ノート</span>` を囲む `<p id="product-name">` の行を選択します。DOM（Document Object Model）とは、ブラウザがHTMLを読み取って構築する文書の構造です。
-3. 選択した `<p>` の行を右クリックし、`Copy（コピー）` を開きます。
-4. 比較したいコピー機能を選択し、テキストエディタに貼り付けます。次の機能を比較するときも同じ `<p>` を選び、DOMやCSSは変更しません。
+1. ページ上の「ノート」を右クリックして `検証（Inspect）` を選択します。
+2. 開いた `Elements（要素）` パネルのDOMツリーで、span要素を囲む `<p id="product-name">` の行を選択します。DOM（Document Object Model）は、ブラウザがHTMLを読み取って構築する文書の構造です。
+3. p要素の行を右クリックし、`コピー（Copy）` を開いて目的のコピー機能を選択します。
+4. テキストエディタに貼り付け、冒頭の比較表と照合します。別の機能を比較するときは、HTMLやCSSを変更せず同じp要素を選択します。
 
-コピー機能を1つ選ぶごとにクリップボードの内容が更新されます。7種類を順番に実行する必要はありません。必要な文字列が貼り付けられたことを確認すれば、コピー操作は完了です。
+必要な文字列がクリップボードから取得できた時点で、コピー操作は完了です。7種類をすべて実行する必要はありません。
 
-## 要素をコピーとouterHTMLをコピーの違い
+以下はコピーした文字列の利用方法と、条件によってコピー結果が変わる場合の説明です。各利用例でファイルを編集する場合は保存してChromeで再読み込みし、次の独立した例を試す前に上記のHTMLへ戻してください。
 
-上のHTMLに対して `Copy element` と `Copy outerHTML` を実行した場合、どちらも次の内容になります。
+---
 
-```html
-<p id="product-name"><span>ノート</span></p>
-```
+## HTML構造をコピーする機能
 
-outerHTMLは選択した要素自身の開始タグ、属性、内部の要素やテキスト、終了タグを含むHTML表現です。親の `<main>` や隣の `<p>商品名</p>` は含まれません。
+### 要素をコピーとouterHTMLをコピーの違い
 
-いずれもコピー元のファイルを読み取るのではなく、現在のDOMからHTML文字列を取得します。JavaScriptやElementsパネルで要素が変更されていれば、変更後の構造がコピー対象になります。
-
-### Shadow DOMを含む場合の違い
-
-2つの機能が同じ出力になるのは、比較用のHTMLにShadow DOMが存在しないためです。Shadow DOMとは、要素の内部に独立したDOMツリーを設ける仕組みです。
-
-公式実装では、どちらも同じHTML取得処理を使用します。ただし、Copy elementはShadow DOMを含める引数を有効にし、Copy outerHTMLは無効のまま取得します。
-
-例えば、比較対象の `<p>` に次のShadow DOMが存在する場合を考えます。これは違いを示すための別の条件であり、7種類を比較する基本例には含めていません。
-
-- Copy outerHTML：通常の子要素だけを含む文字列です。
+共通例では、両方の機能が選択したp要素自身のタグ、属性、子要素、テキストを含む同じHTML文字列を取得します。
 
 ```html
 <p id="product-name"><span>ノート</span></p>
 ```
 
-- Copy element：Shadow DOMを表す `template` 要素も含む文字列です。
+親のmain要素や隣のp要素は含まれません。どちらもファイルに書かれた原文ではなく、現在のDOMのHTML表現を取得するため、JavaScriptやElementsパネルで変更した内容も反映されます。
+
+例えば、このHTMLを別のHTMLファイルのbody内へ貼り付ければ「ノート」を表示できます。ただし、元のスタイルシートにあった色や太字の宣言は含まれません。JavaScriptで登録されたイベントリスナーなどもHTML文字列には含まれないため、元ページの見た目や動作を完全に複製する機能ではありません。
+
+通常のHTMLでは、どちらを使ってもHTMLの共有、調査、再利用ができます。DevTools内部のPaste用のノード情報も両方の操作で保持されます。外部のテキストエディタに貼り付ける際の選択基準は、Shadow DOMを含める必要があるかどうかです。
+
+### Shadow DOMが存在する場合
+
+Shadow DOMは、通常の子要素とは区別された独立のDOMツリーです。共通例とは別に、以下のHTMLをbody内に配置したファイルを用意すると違いを確認できます。
 
 ```html
-<p id="product-name"><template shadowrootmode="open"><span>Shadow</span></template><span>ノート</span></p>
+<div id="product">
+  <template shadowrootmode="open">
+    <span>ノート</span>
+  </template>
+</div>
 ```
 
-この例の2つのHTML文字列は、ChromiumのDevTools Protocol（ブラウザと開発者ツールが通信するためのAPI）の `DOM.getOuterHTML` にShadow DOMの取得指定を切り替えて確認した結果です。
+ブラウザはHTMLを解析するときにtemplateの内容からShadow DOMを構築します。Elementsパネルでdivを展開すると `#shadow-root (open)` と、その内部のspanを確認できます。
 
-通常のHTML要素を調査用に共有する場合はCopy outerHTMLで目的を達成できます。Shadow DOMの構造も含めて取得したい場合はCopy elementを選びます。どちらもElements内のPaste用にコピー元ノードを保持する実装ですが、テキストエディタへの貼り付けではHTML文字列として扱われます。
+spanではなくdivの行を右クリックし、2種類のコピー機能をそれぞれ使用します。次の文字列はインデントと改行を除いた比較例です。
 
-また、外部のスタイルシートの宣言やJavaScriptで登録したイベントリスナーは、HTML文字列には含まれません。HTMLを別ページに貼り付けただけでは、元ページと同じ見た目や動作になるとは限りません。
+Copy outerHTML：
 
-根拠：[DOMTreeContextMenu.tsのコピー項目の実装](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMTreeContextMenu.ts#L153-L180)、[DOMModel.tsのHTML取得処理](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/core/sdk/DOMModel.ts#L788-L791)。
-
-## selectorをコピー
-
-`Copy selector` のコピー結果は次のCSSセレクタです。CSSセレクタとは、要素を条件で指定する文字列です。
-
-```css
-#product-name
+```html
+<div id="product"></div>
 ```
 
-`#` はIDセレクタを表します。ここでは `id="product-name"` を持つ要素を指定しています。DevToolsの生成処理はIDを利用できる場合にIDセレクタで経路を打ち切ります。対象要素や祖先にIDがない場合には、タグ名、クラス名、`:nth-child()` などを使用して階層をたどるセレクタを生成することがあります。
+Copy element：
 
-例えば、取得したセレクタを自分のCSSに使用すると、指定した要素に下線を追加する規則を書けます。
+```html
+<div id="product"><template shadowrootmode="open"><span>ノート</span></template></div>
+```
+
+Copy outerHTMLの文字列では、通常の子要素ではないShadow DOMの内容が省略されています。Copy elementでは、Shadow DOMを表すtemplateがHTML文字列に含まれます。
+
+DevToolsは両方の操作で同じHTML取得処理を使用しますが、Copy elementの場合のみShadow DOMを含める指定を有効にします。この指定はブラウザとの通信APIであるChrome DevTools Protocolの `DOM.getOuterHTML` に渡されます。
+
+この違いは、上記のHTMLから空白を除いた形を使用し、Chromium 144の `DOM.getOuterHTML` の指定を切り替えて確認しています。
+
+根拠：[コピー項目の実装](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/panels/elements/DOMTreeContextMenu.ts#L363-L390)、[HTML取得処理](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/core/sdk/DOMModel.ts#L788-L791)、[DOM.getOuterHTML](https://chromedevtools.github.io/devtools-protocol/tot/DOM/#method-getOuterHTML)。
+
+## 要素を検索するためのコピー機能
+
+### selectorとJSパスの違い
+
+共通例のCopy selectorはCSSセレクタ `#product-name` を返します。#はIDを指定する記号です。この文字列はCSSの規則にも要素検索にも使用できます。
+
+例えば、コピーしたセレクタを使って対象のp要素に下線を付けるには、共通例のstyle要素内に次の規則を追加します。
 
 ```css
 #product-name {
@@ -127,54 +163,194 @@ outerHTMLは選択した要素自身の開始タグ、属性、内部の要素�
 }
 ```
 
-この規則を比較用HTMLの `<style>` 内に追加してページを開き直すと、「ノート」に下線が付くことを確認できます。この追加はCSSの利用例であり、7種類の比較では元のHTMLを使用します。
+ページを再読み込みして「ノート」に下線が付けば、意図した要素を指定できています。
 
-JavaScriptで要素を検索する場合も、Consoleに次の式を入力してEnterを押すことで同じセレクタを使用できます。
-
-```javascript
-document.querySelector("#product-name")
-```
-
-`document.querySelector()` は文書からCSSセレクタに最初に一致する要素を取得するAPIです。対象の `<p id="product-name">` が表示されれば検索は成功です。一致する要素がなければ `null` を返します。
-
-CSSの規則を書く場合やCSSセレクタを受け取る検索APIを使う場合は、JavaScript式全体ではなくCopy selectorを選びます。
-
-## JSパスをコピー
-
-`Copy JS path` のコピー結果は次のJavaScript式です。
+Copy JS pathは、同じセレクタをJavaScriptの要素取得APIに渡す式を返します。
 
 ```javascript
 document.querySelector("#product-name")
 ```
 
-Copy selectorで取得したCSSセレクタが、要素を取得するJavaScript式に組み込まれています。通常のDOMでは、前節のようにセレクタを手動で `document.querySelector()` に渡した場合と同じ要素を取得します。
+`document.querySelector()` は文書からCSSセレクタに最初に一致する要素を返します。DevToolsの `Console（コンソール）` タブでコピー結果を実行すると、対象のp要素が表示されます。一致する要素がない場合はnullを返します。
 
-DevToolsの `Console（コンソール）` タブにコピー結果を貼り付け、Enterを押すと、検索結果の `<p>` が表示されます。要素のテキストを読み取る場合は、例えば次のように `textContent` を参照します。
+対象のテキストを取得したい場合は、検索に成功したことを確認してから次の式を実行します。
 
 ```javascript
 document.querySelector("#product-name").textContent
 ```
 
-結果は文字列 `"ノート"` です。`textContent` は選択した要素とその子孫のテキストを取得するプロパティです。JavaScriptで要素を取得して調査・操作する場合は、Copy JS pathなら検索式を組み立てる手間がありません。
+結果は `"ノート"` です。`textContent` は要素とその子孫のテキストを取得するプロパティです。
 
-また、開いた（open）Shadow DOM内の要素では、DevToolsは必要に応じて `.shadowRoot.querySelector(...)` をつないだ式を生成します。文書に対する単一のCSSセレクタではShadow DOMの境界を越えて検索できないためです。閉じた（closed）Shadow DOMについては、公式実装でJSパスのコピーが無効化されます。
+通常のDOMでは、Copy selectorの文字列を手動でquerySelectorに渡しても同じ結果になります。CSSの規則を書く場合はセレクタだけが必要ですが、Consoleで要素を取得する場合はCopy JS pathならそのまま実行できます。JavaScript式全体はCSSセレクタとして使用できません。
 
-Copy JS pathで取得した文字列をCSSのセレクタ欄に貼っても、JavaScript式であるためCSSセレクタとしては使用できません。
+Shadow DOMではさらに違いがあります。前節のShadow DOM例で、内部のspanを選択した場合、JSパスは次の式になります。
 
-根拠：[Chrome公式のCopy JS Pathの説明](https://developer.chrome.com/docs/devtools/dom#copy-js-path)、[DOMPath.tsの生成処理](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMPath.ts)。
+```javascript
+document.querySelector("#product").shadowRoot.querySelector("span")
+```
 
-## スタイルをコピー
+文書に対する単一のquerySelectorではShadow DOMの境界を越えられません。JSパスはホストであるdivからshadowRootを取得し、その内部を検索します。openのShadow DOMで生成される式です。closedのShadow DOM内の要素については、公式実装でCopy JS pathが無効になります。
 
-`Copy styles` は、選択した要素に適用されている有効なCSS宣言をコピーする機能です。CSS宣言とは、プロパティ名と値を組み合わせた記述です。比較用HTMLでは次の内容に対応します（行頭のインデントはDevToolsの設定に依存します）。
+### XPathと完全なXPathの違い
+
+共通例のCopy XPathは次の式を生成します。
+
+```text
+//*[@id="product-name"]
+```
+
+`//` は子孫方向の検索、`*` は任意の要素名、`[@id="product-name"]` は指定のID属性を持つ要素に絞り込む条件です。DevToolsは対象自身または祖先のIDが利用できる場合に、それより上の経路を省略します。
+
+Copy full XPathはIDで経路を省略せず、文書のルートから要素までを指定します。
+
+```text
+/html/body/main/p[2]
+```
+
+先頭のスラッシュは文書のルートを表します。後続の名前は順にたどる子要素です。`p[2]` はmainの直接の子のうち、2番目のp要素を意味します。
+
+どちらの式もElementsパネルでCtrl+F（macOSではCommand+F）を押し、検索欄に貼り付けると同じp要素を検索できます。JavaScriptからXPathを使用する場合は、querySelectorではなく `document.evaluate()` を使います。
+
+```javascript
+document.evaluate('//*[@id="product-name"]', document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue
+```
+
+第1引数はXPath、第2引数は検索の基点となる文書です。第3引数は名前空間を解決する関数で、ここでは不要なためnullを指定します。第4引数は文書順で最初に一致するノードを取得する指定、第5引数は再利用する結果オブジェクトで、ここではnullです。`singleNodeValue` は結果から実際のノードを取り出します。
+
+Consoleで実行し、対象のp要素が表示されることを確認します。完全なXPathを試す場合は第1引数を `'/html/body/main/p[2]'` に置き換えます。一致しない場合はsingleNodeValueがnullになります。
+
+### IDが存在しない場合の4種類のコピー結果
+
+共通例を基に、mainの先頭にh2要素を追加し、対象p要素のIDだけを削除した別の条件を考えます。
+
+```html
+<main>
+  <h2>商品情報</h2>
+  <p>商品名</p>
+  <p><span>ノート</span></p>
+</main>
+```
+
+main以下のHTMLを上記に置き換えて再読み込みし、最後のp要素を選択します。対象と祖先にIDがなく、同じ名前のp要素が複数存在する場合の比較です。CSSの変更はこの検索式の比較には必要ありません。
+
+| コピー機能 | コピー結果 |
+| --- | --- |
+| selector をコピー | `body > main > p:nth-child(3)` |
+| JS パスをコピー | `document.querySelector("body > main > p:nth-child(3)")` |
+| XPath をコピー | `/html/body/main/p[2]` |
+| 完全な XPath をコピー | `/html/body/main/p[2]` |
+
+CSSセレクタの `>` は直接の子要素を指定します。`:nth-child(3)` はすべての兄弟要素のうち3番目であることを要求します。一方、XPathの `p[2]` はp要素に絞った後で2番目を指定します。
+
+| mainの子要素 | CSSの子要素番号 | XPathのp要素番号 |
+| --- | --- | --- |
+| h2（商品情報） | 1 | 対象外 |
+| p（商品名） | 2 | 1 |
+| p（ノート） | 3 | 2 |
+
+どちらの番号も1から始まりますが、数える対象が異なるため結果が3と2に分かれます。また、IDを使用できない場合はCopy XPathとCopy full XPathが同じ文字列になることがあります。
+
+DevToolsのセレクタ生成では、IDがなくてもクラス名によって兄弟要素を区別できる場合があります。常に位置番号を使用するわけではありません。
+
+### DOMの変更が検索結果に与える影響
+
+コピーされた検索式は、将来も同じ要素を指すことを保証するものではありません。元の共通例に戻し、コピーした式を変更せずに、次の2つの変更をそれぞれ独立して加えた場合を比較します。
+
+| 元の検索式 | mainの先頭に別のp要素を追加 | 対象のIDだけを変更 |
+| --- | --- | --- |
+| `#product-name` | ノート | 一致なし |
+| `document.querySelector("#product-name")` | ノート | null |
+| `//*[@id="product-name"]` | ノート | 一致なし |
+| `/html/body/main/p[2]` | 商品名 | ノート |
+
+1つ目の変更では `<p>在庫情報</p>` をmainの先頭に追加します。元の「ノート」は3番目のp要素になるため、完全なXPathは2番目の「商品名」に一致します。2つ目の変更では、元のHTMLのIDだけを `item-name` に変更します。位置は変わらないため、完全なXPathは引き続き「ノート」に一致します。
+
+IDが文書内で一意かつ変わらない場合、IDを使う検索式は兄弟要素の追加に影響されません。逆に、IDが変更されても位置が変わらない場合は、位置による検索が成立します。継続的に利用する検索式は、対象を識別する条件が維持されるかを考慮して選択します。
+
+### CSSセレクタとXPathの使い分け
+
+| 利用目的・検索条件 | CSSセレクタ | XPath |
+| --- | --- | --- |
+| ID・クラス・属性による検索 | 対応 | 対応 |
+| 階層・位置による検索 | 対応 | 対応 |
+| 要素のテキスト内容による検索 | 標準構文では非対応 | 対応 |
+| CSSによるスタイルの適用 | 対応 | 非対応 |
+| JavaScriptでの要素取得 | querySelector | evaluate |
+
+例えば、IDもクラスもない先ほどのHTMLで、「ノート」というテキスト内容を条件にp要素を探したい場合は、次のXPathを使えます。
+
+```text
+//p[normalize-space(.)="ノート"]
+```
+
+`normalize-space(.)` は対象pの文字列値から前後の空白を除き、連続する空白を1つにまとめます。内側にspanがある場合も、そのテキストを含めて比較します。Elementsの検索欄にこの式を入力すると、テキストが一致するp要素を検索できます。
+
+この式はDevToolsがコピー機能で自動生成するものではなく、検索条件に応じて手動で作成した例です。標準のCSSセレクタには要素のテキスト内容を直接比較する条件がないため、CSSセレクタだけでは同じ条件を指定できません。
+
+CSSやCSSセレクタを要求するAPIではCopy selectorを使用し、JavaScriptで直接要素を取得したい場合はCopy JS pathを使用します。XPathを受け取る検索機能でIDや階層を利用する場合はCopy XPath、文書のルートからの位置を指定する必要がある場合はCopy full XPathを使用します。テキスト内容で検索したい場合には、コピーした式をそのまま使うのではなく検索条件に合わせてXPathを記述します。
+
+根拠：[DevToolsのパス生成処理](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/panels/elements/DOMPath.ts)、[Chrome公式のDOM検索・JSパスの説明](https://developer.chrome.com/docs/devtools/dom)、[Selectors Level 4](https://www.w3.org/TR/selectors-4/)、[XPath 1.0](https://www.w3.org/TR/xpath-10/)。
+
+## CSS宣言をコピーする機能
+
+### コピーされる宣言とされない宣言
+
+Copy stylesは、選択した要素の有効なCSS宣言を抽出します。CSS宣言とは、プロパティ名と値の組み合わせです。共通例では、色と文字の太さの宣言がコピー対象になります。
+
+継承や上書きがある場合を確認するため、共通例のstyle要素の内容だけを次のCSSに置き換えます。
 
 ```css
-color: #0645ad;
+main {
+  font-size: 20px;
+  padding: 16px;
+}
+
+p {
+  color: red;
+}
+
+#product-name {
+  color: blue;
+  font-weight: 700;
+}
+```
+
+ページを再読み込みすると、「商品名」は赤色、「ノート」は青色の太字になり、両方の文字サイズは20pxになります。対象は引き続き `<p id="product-name">` です。
+
+| 宣言 | コピー対象 | 理由 |
+| --- | --- | --- |
+| `font-size: 20px;` | 含む | 親のmainから継承される |
+| `padding: 16px;` | 含まない | main自体に適用され、pには継承されない |
+| `color: red;` | 含まない | IDセレクタの色指定に上書きされる |
+| `color: blue;` | 含む | 対象pで有効な色指定 |
+| `font-weight: 700;` | 含む | 対象pで有効な太さの指定 |
+
+DevToolsはCSSのカスケード（複数の宣言から適用される宣言を決める仕組み）を参照します。上書きされて無効になった宣言、ブラウザ標準のスタイルシートの宣言などを除外し、継承元からは継承対象のプロパティを抽出します。この例でコピー対象になる宣言は次の3つです（順序やインデントではなく宣言内容の比較です）。
+
+```css
+font-size: 20px;
+color: blue;
 font-weight: 700;
 ```
 
-HTMLのタグやCSSセレクタ、規則を囲む波括弧はコピーされません。そのため、別の要素に同じ宣言を適用したい場合は、コピーした内容を目的のCSS規則の内部へ貼り付けます。
+これらの抽出結果は公式実装から導いたものです。Chromiumで実際にCSSを適用し、p要素の文字サイズ、色、太さ、paddingがそれぞれ20px、青色、700、0pxになることを確認しています。
 
-例えば「商品名」にも同じ色と太さを適用するには、比較用HTMLの `<style>` 内に次の規則を追加します。
+### Computedとの違い
+
+Copy stylesはHTMLのstyle属性だけをコピーする機能ではありません。また、Elements内のComputed（計算済み）パネルに表示される解決済みのCSS値をすべてコピーする機能でもありません。
+
+上記の例で対象pを選択し、Computedパネルのcolorを確認します。CSSの色指定と、ブラウザが解決した色の表現は異なります。
+
+| 確認対象 | 色の値 |
+| --- | --- |
+| Copy stylesの宣言 | `color: blue;` |
+| 解決済みのCSS値 | `rgb(0, 0, 255)` |
+
+例えば、CSS変数や相対単位を含む宣言を別のページに貼り付けると、変数の定義や親要素が異なるため、元の見た目と一致しない場合があります。Copy stylesは子要素固有の宣言や元のCSS規則全体もコピーしません。
+
+### コピーしたCSSの利用方法
+
+共通例のCSSに戻してからCopy stylesを選択し、コピーした色と太さを「商品名」にも適用するとします。CSSセレクタと波括弧はコピーされないため、コピーした宣言を適用先の規則の中に配置します。
 
 ```css
 main > p:first-child {
@@ -183,82 +359,23 @@ main > p:first-child {
 }
 ```
 
-`main > p:first-child` はmainの直接の子であり、最初の子要素でもあるpを指定します。ページを開き直して「商品名」も青色の太字になれば、コピーしたCSS宣言を別の要素に適用できています。
+`:first-child` は親要素の最初の子要素を表します。この規則を共通例のstyle要素内に追加して再読み込みし、「商品名」も青色の太字になれば適用できています。
 
-Copy stylesは `style` 属性だけをコピーする機能ではありません。DevToolsは選択したノードに対応するCSSのカスケード（複数の宣言から適用される宣言を決める仕組み）を参照し、有効な宣言を抽出します。上書きされて無効になった宣言、ブラウザ標準のスタイルシートの宣言などは除外し、継承元のスタイルからは継承対象のプロパティを取り出します。
+HTML構造とスタイルの両方を再利用したい場合は、Copy elementまたはCopy outerHTMLでHTMLを取得し、Copy stylesでCSS宣言を別途取得して、それぞれHTMLとスタイルシートの適切な位置に配置します。
 
-また、Computedパネルに表示されるすべての解決済みCSS値をコピーする機能でもありません。例えば、宣言の値が相対単位やCSS変数で書かれている場合、その宣言を別の要素に貼り付けても、親要素や変数の定義が異なれば見た目が変わることがあります。子要素個別の宣言や元のCSS規則全体もコピーの対象ではありません。
-
-CSSの定義を再利用する目的ならCopy stylesを、HTML構造を再利用する目的ならCopy elementまたはCopy outerHTMLを使用します。両方が必要な場合には個別にコピーし、HTMLとCSSをそれぞれ適切な場所に配置します。
-
-根拠：[DOMTreeWidget.tsのCopy styles処理](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMTreeWidget.ts#L2661-L2689)。
-
-## XPathをコピーと完全なXPathをコピーの違い
-
-XPathは、文書のツリー構造からノードを検索するための式です。CSSセレクタと同様に要素を検索できますが、記述する構文と受け渡すAPIが異なります。
-
-### XPathをコピー
-
-`Copy XPath` のコピー結果は次の式です。
-
-```text
-//*[@id="product-name"]
-```
-
-`//` は文書内を子孫方向に検索する経路、`*` は任意の要素名、`[@id="product-name"]` は指定したID属性を持つ要素に絞り込む条件です。
-
-この機能はIDを利用できる場合に、それより上の階層を省略します。対象自身または祖先のIDを利用できない場合は、ルートからのXPathになることもあります。つまり、Copy XPathが必ず短い式になるわけではありません。
-
-### 完全なXPathをコピー
-
-同じ要素に対して `Copy full XPath` を実行すると、次の式になります。
-
-```text
-/html/body/main/p[2]
-```
-
-`/` は文書のルートから始まる経路を表し、後続の名前は階層ごとにたどる子要素を指定します。`p[2]` はmain直下の2番目のp要素を意味します。すべての子要素の中で2番目という意味ではありません。
-
-完全なXPathはIDによって経路を省略せず、文書のルートから対象までの階層を指定します。同じ名前の兄弟要素が存在するときは、位置を区別する番号が付きます。
-
-### コピーしたXPathで要素を検索する
-
-どちらのXPathもElementsパネル内で検索できます。元のHTMLを表示した状態でElementsパネルにフォーカスし、Ctrl+F（macOSはCommand+F）を押して検索欄にいずれかのXPathを貼り付けます。選択した `<p id="product-name">` が検索結果として表示されれば、目的の要素に一致しています。
-
-JavaScriptでXPathを使用する場合は、CSSセレクタを受け取る `document.querySelector()` ではなく、XPathを評価する `document.evaluate()` を使用します。Consoleで次の式を実行します。
-
-```javascript
-document.evaluate('//*[@id="product-name"]', document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue
-```
-
-第1引数はコピーしたXPath、第2引数は検索の基点となる文書です。第3引数は名前空間を解決する関数で、ここでは不要なためnullを指定します。第4引数は文書順で最初に一致したノードを取得する指定、第5引数は再利用する結果オブジェクトで、ここではnullです。`singleNodeValue` で実際の要素を取り出します。
-
-完全なXPathを試す場合は、第1引数だけを `'/html/body/main/p[2]'` に置き換えます。元のHTMLではどちらも同じp要素を返します。一致する要素が存在しなければ、結果の `singleNodeValue` はnullになります。
-
-### HTMLの構造が変わった場合
-
-例えば、mainの先頭に `<p>在庫情報</p>` を追加すると、p要素の順番が変わります。元の「ノート」は3番目のpになります。
-
-| 元のコピー結果 | 追加後の検索結果 |
-| --- | --- |
-| `#product-name` | ノート |
-| `//*[@id="product-name"]` | ノート |
-| `/html/body/main/p[2]` | 商品名 |
-
-IDが変わらず文書内で一意である限り、IDを使ったCSSセレクタやXPathは、兄弟要素の追加に影響されません。完全なXPathは位置を指定しているため、式がエラーにならなくても別の要素に一致する場合があります。反対に、IDだけが変更され、階層と位置が維持されている場合は、元の完全なXPathで検索できることがあります。
-
-XPathを必要とするツールで要素を探す場合、安定したIDが利用できればCopy XPathを選ぶと階層への依存を減らせます。要素のIDではなく、現在のDOM上の位置や祖先の構造を確認したい場合にはCopy full XPathを選びます。コピー結果が将来も同じ要素を指す保証はないため、継続利用する検索式は目的の要素に一致することを確認して使用します。
-
-根拠：[DOMPath.tsのXPath生成処理](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMPath.ts)、[Chrome公式のDOM検索の説明](https://developer.chrome.com/docs/devtools/dom#search-for-nodes)。
+根拠：[Copy stylesの公式実装](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/panels/elements/DOMTreeWidget.ts#L2660-L2688)。
 
 ## まとめ
 
-要素の構造を取得するならCopy elementまたはCopy outerHTML、適用されているCSS宣言を再利用するならCopy stylesを選びます。CSSセレクタを使う作業にはCopy selector、JavaScriptから要素を直接取得する作業にはCopy JS pathが対応します。
+HTMLそのものが必要なら、Shadow DOMを含めるかどうかでCopy elementとCopy outerHTMLを選択します。HTMLの構造とCSSの宣言は別の情報であるため、見た目も再利用する場合はCopy stylesを組み合わせます。
 
-XPathが必要な場合は、IDを利用する経路とルートからたどる経路のうち、対象の識別に必要な方を選びます。検索式のコピーはHTML自体のコピーではないため、実際に検索して目的の要素に一致することを確認します。
+要素を検索する場合は、利用するAPIや検索機能が要求する構文に合わせて選択します。CSSセレクタならCopy selector、直接実行できるJavaScript式ならCopy JS path、XPathならCopy XPathまたはCopy full XPathです。IDが変わらない場合はIDを利用する検索式、位置が維持される場合は位置による検索式が成立します。コピーした式を実際に検索して、意図した要素に一致することを確認します。
 
 ## 参考資料
 
+- [Chrome 159の安定版リリース（2026年12月8日）](https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html)
+- [Chromium 159.0.8154.58のDEPS（DevToolsの参照コミット）](https://github.com/chromium/chromium/blob/159.0.8154.58/DEPS#L405)
 - [Chrome DevTools：DOMの表示と変更](https://developer.chrome.com/docs/devtools/dom)
-- [Chrome DevTools：コピー機能の公式実装（DOMTreeWidget.ts）](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMTreeWidget.ts#L2638-L2700)
-- [Chrome DevTools：セレクタ・JSパス・XPathの生成実装（DOMPath.ts）](https://github.com/ChromeDevTools/devtools-frontend/blob/355a1a846712422d1b3e2ef3a8e1e7af15c00b48/front_end/panels/elements/DOMPath.ts)
+- [DevToolsの日本語メニュー定義](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/core/i18n/locales/ja.json)
+- [DOMTreeWidget.ts：コピー処理](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/panels/elements/DOMTreeWidget.ts#L2637-L2699)
+- [DOMPath.ts：セレクタ・JSパス・XPathの生成処理](https://github.com/ChromeDevTools/devtools-frontend/blob/40da9a2f224cd64c35cc55d804891e70885339ba/front_end/panels/elements/DOMPath.ts)

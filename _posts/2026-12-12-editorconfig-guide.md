@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "EditorConfigとは何か？ .editorconfigの役割・対応ツール・使い方"
+title: "EditorConfig（.editorconfig）とは？ 仕組み・対応ツール・対応言語・設定方法を解説"
 date: 2026-12-12
 description: "EditorConfigの仕組み、対応するエディターやファイル形式、設定項目、適用範囲、フォーマッターとの違いを具体例で解説します。"
 categories:
@@ -11,11 +11,40 @@ tags:
   - コーディング規約
 ---
 
-EditorConfigは、インデント（行頭の字下げ）、改行コード、文字コードなどの編集規則を、異なるエディターやIDE（統合開発環境）間で共有するための仕様と関連ソフトウェアです。`.editorconfig` は、その規則を記述する設定ファイルの名前です。
+EditorConfigは、エディターやIDE（統合開発環境）が異なっていても、インデント（行頭の字下げ）や改行コード、文字コードなどの編集規則をプロジェクト単位で共有するための仕組みです。特定のプログラミング言語やフレームワークではありません。
 
-特定のプログラミング言語やフレームワーク専用ではありません。Python、JavaScript、C#、Javaなどのソースコードだけでなく、JSON、YAML、Markdownなどのテキストファイルにも適用できます。ただし、設定を読み込んで実際に反映するのは対応エディターやツールです。
+使い方は、プロジェクトに `.editorconfig` という名前のテキストファイルを置き、利用するツールのEditorConfig対応機能を有効にするというものです。設定ファイルそのものは実行されず、対応ツールが読み込んで編集・保存・整形などに利用します。
 
-例えば、共通のインデントをスペース4個、JavaScriptとJSONだけをスペース2個とするプロジェクトでは、プロジェクトのルートディレクトリに次の `.editorconfig` を配置します。
+## EditorConfigは何のために使うのか
+
+例えば、同じプロジェクトのJavaScriptファイルをVisual Studio CodeとIntelliJ IDEAで編集するとします。次の表では、新しい行のインデントを入力して保存する操作を比較します。両ツールが対象の設定に対応し、ほかの整形処理が介入しない場合の説明例です。
+
+| 使用する設定 | Visual Studio Codeでの編集結果 | IntelliJ IDEAでの編集結果 |
+| --- | --- | --- |
+| 個人設定のみ（VS Codeは2個・LF、IDEAは4個・CRLF） | スペース2個・LF | スペース4個・CRLF |
+| 共通の `.editorconfig`（4個・LF） | スペース4個・LF | スペース4個・LF |
+
+編集するたびに異なる空白文字や改行コードを保存すると、処理内容を変更していなくても、Gitの差分に書式の変更が現れることがあります。プロジェクト側で規則を共有すれば、開発者全員が同じエディターを使ったり、個人設定を手作業で合わせたりする必要がなくなります。
+
+一人で開発する場合にも同じ仕組みを利用できます。プロジェクトAの `.editorconfig` にインデント幅2、プロジェクトBに幅4を指定すると、エディターの個人設定を書き換えず、開いたファイルの所属先に応じて設定を切り替えられます。
+
+### EditorConfig、.editorconfig、対応機能の関係
+
+| 名称 | 実体と役割 |
+| --- | --- |
+| EditorConfig | 設定ファイルの形式と解釈方法を定義する仕様、および関連ソフトウェアのプロジェクト |
+| `.editorconfig` | 編集規則をキーと値の組み合わせで記述する設定ファイル |
+| EditorConfig Core | 対象ファイルのパスから設定を探索・解析し、有効な設定項目を取得する処理 |
+| EditorConfig Plugin | Coreの解析結果をエディターの機能や設定に反映する処理 |
+| エディター・IDE | 実際にファイルを編集・保存するアプリケーション |
+
+CoreやPluginは別のソフトウェアとして提供される場合と、エディターに組み込まれている場合があります。全利用者がCoreを個別にインストールする必要はありません。フォーマッターやコードアナライザーも、独自の処理に設定を利用することがあります。
+
+根拠：[EditorConfig Specification — Terminology](https://spec.editorconfig.org/#terminology)
+
+## .editorconfigの設定例と適用結果
+
+説明用のプロジェクトでは、UTF-8、LF、スペース4個を共通規則とします。JavaScriptとJSONはスペース2個、Markdownは行末空白を保持し、Makefileはタブを使用する規則にします。プロジェクトのルートディレクトリ（最上位のフォルダー）に次のファイルを配置します。
 
 ```ini
 root = true
@@ -33,213 +62,366 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+indent_size = tab
 ```
 
-これは説明用のプロジェクトで採用する設定例であり、EditorConfigがすべてのプロジェクトに指定している既定値ではありません。既に言語やプロジェクトの規約が定められている場合は、その規約に合う値を指定します。
+`[*]` はすべてのファイル名に一致する条件です。その後に書いたセクション（角括弧で始まる設定のまとまり）で特定のファイルだけ規則を変更します。例えば `[*.{js,json}]` は拡張子が `.js` または `.json` のファイルに一致します。
 
-## どのツールで利用できるのか
-
-EditorConfigを内蔵しているエディターでは追加インストールが不要です。拡張機能で対応するエディターでは、その拡張機能を有効にしてから同じ設定ファイルを利用します。
-
-| ツール | 利用条件・対応方法 |
-| --- | --- |
-| Visual Studio Code | [EditorConfig拡張機能](https://marketplace.visualstudio.com/items?itemName=editorconfig.editorconfig)をインストールして有効にする |
-| Visual Studio | 内蔵のEditorConfig対応を有効にする |
-| IntelliJ IDEA | 内蔵のEditorConfigプラグインを有効にする |
-| Neovim | 0.9以降の内蔵機能を利用する（既定で有効） |
-| Prettier | フォーマッターが対応する設定を読み込む |
-
-ほかの対応ツールについては、[EditorConfig公式サイトの対応エディター一覧](https://editorconfig.org/#download)を参照してください。
-
-対応しているツールでも、利用できるプロパティや適用時点は一致するとは限りません。例えば、Visual Studio CodeのEditorConfig拡張機能はインデント関連の設定を編集時に、改行コードや末尾空白などの設定を保存時に反映します。一方、Prettierはフォーマット処理の設定として一部のプロパティを読み込みます。
-
-## どの言語・ファイルに使えるのか
-
-標準のインデントや改行コードの設定は、プログラミング言語の文法ではなく、ファイルのパスや名前を条件にして適用します。そのため、同じエディターで複数の言語を扱う場合でも、一つの設定ファイルに共通規則とファイル別の規則を記述できます。
-
-冒頭の設定例をそのまま利用した場合、次のようになります。
-
-| ファイル | インデント | 改行コード | 保存時の行末空白削除 |
+| 対象ファイル | インデント | 文字コード・改行 | 行末空白削除 |
 | --- | --- | --- | --- |
-| `src/main.py` | スペース4個 | LF | 有効 |
-| `src/Main.java` | スペース4個 | LF | 有効 |
-| `src/Program.cs` | スペース4個 | LF | 有効 |
-| `src/app.js` | スペース2個 | LF | 有効 |
-| `config.json` | スペース2個 | LF | 有効 |
-| `README.md` | スペース4個 | LF | 無効 |
-| `sample.txt` | スペース4個 | LF | 有効 |
+| `src/main.py` | スペース4個 | UTF-8・LF | 有効 |
+| `src/Main.java` | スペース4個 | UTF-8・LF | 有効 |
+| `src/Program.cs` | スペース4個 | UTF-8・LF | 有効 |
+| `src/app.js` | スペース2個 | UTF-8・LF | 有効 |
+| `config.json` | スペース2個 | UTF-8・LF | 有効 |
+| `README.md` | スペース4個 | UTF-8・LF | 無効 |
+| `Makefile` | タブ（1段をタブ幅に合わせる） | UTF-8・LF | 有効 |
+| `sample.txt` | スペース4個 | UTF-8・LF | 有効 |
 
-ここで示すのは設定の解決結果です。すべてのエディターで実測した保存結果ではありません。
+表は設定の解決結果を示しています。実際の反映には各プロパティに対応したツールが必要です。上の値は説明用に選んだプロジェクト規約であり、EditorConfigの既定値でも、すべての言語で推奨される値でもありません。
 
-ファイル名に拡張子がない場合でも、パスがセクションの条件に一致すれば設定の対象です。画像や実行ファイルなどのバイナリファイルをテキストに変換する機能ではありません。また、PythonやMakefileなど、空白自体に文法上の意味があるファイルでは、その言語の規則に適合した設定が必要です。
+## どのツール・言語・ファイルで利用できるのか
 
-C#の命名規則を指定するVisual Studioの [`dotnet_naming_*`](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) や、IntelliJ IDEAの [`ij_*`](https://www.jetbrains.com/help/idea/editorconfig.html) など、ツール独自の拡張プロパティも存在します。これらは標準の編集規則とは異なり、対応していないツールでは適用されません。
+### 対応ツール
 
-## .editorconfigの導入手順
+エディターやIDEで編集・保存の規則を揃える場合はEditorConfig対応機能を利用します。コード全体の整形や検査を行うツールでも、対応する設定を利用できます。ツールごとに設定を利用する処理と対応プロパティが異なります。
 
-ここではVisual Studio Codeを使用し、新規の説明用フォルダー `editorconfig-demo` で冒頭の設定を試します。Visual Studio Codeがインストール済みで、フォルダー内のファイルを作成・保存できることが前提です。既にEditorConfigに対応したエディターを利用している場合は、拡張機能の導入を省略し、設定ファイルの作成から進めます。
+| ツール | 種類 | 利用方法と処理 |
+| --- | --- | --- |
+| [Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=editorconfig.editorconfig) | エディター | EditorConfig拡張機能を有効にし、編集・保存時に利用 |
+| [Vim](https://github.com/editorconfig/editorconfig-vim) | エディター | EditorConfigプラグインを利用（同梱されている環境では有効化） |
+| [Neovim](https://neovim.io/doc/user/plugins/#editorconfig) | エディター | 0.9以降の内蔵機能を利用 |
+| [Visual Studio](https://learn.microsoft.com/en-us/visualstudio/ide/create-portable-custom-editor-options) | IDE | 内蔵機能で編集・コードスタイルを設定 |
+| [IntelliJ IDEA](https://www.jetbrains.com/help/idea/editorconfig.html) | IDE | 内蔵のEditorConfigプラグインを有効にし、コードスタイルを設定 |
+| [Prettier](https://prettier.io/docs/configuration#editorconfig) | フォーマッター | 対応項目をコード整形の設定として読み込む |
+| [.NETコードアナライザー](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options) | コード解析・検査 | .NET固有の設定に基づく診断 |
+| [dotnet format](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format) | コマンドラインの整形ツール | .NETプロジェクトやソリューションの整形・適合性確認 |
 
-### 1. 対応する拡張機能を有効にする
+ほかの対応ツールは[公式サイトの対応エディター一覧](https://editorconfig.org/#download)を参照してください。標準機能で対応している場合は追加プラグインを導入する必要はありません。
 
-Visual Studio CodeのActivity Barにある Extensions を開き、検索欄に `@id:editorconfig.editorconfig` と入力します。
+### 対応言語・ファイル形式
 
-EditorConfig拡張機能を選択し、Install をクリックします。既にインストール済みの場合は再インストールせず、有効であることを確認します。
+EditorConfigの標準設定は、プログラミング言語の構文を解析するものではなく、対象ファイルのパスに対して解決されます。Python、JavaScript、TypeScript、C、C++、C#、Javaなどのソースコードのほか、HTML、CSS、JSON、YAML、XML、Markdown、拡張子のないテキストファイルにも指定できます。
 
-参考：[Visual Studio Code公式の拡張機能導入手順](https://code.visualstudio.com/docs/configure/extensions/extensions)、[EditorConfig拡張機能の対応プロパティ](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/README.md#supported-properties)
+したがって、ある言語の専用プラグインがなくても、エディターがテキストを扱い、対象のEditorConfigプロパティに対応していれば、共通の編集規則を利用できます。画像や実行ファイルなどをテキストに変換する機能ではありません。
 
-### 2. 設定ファイルを作成する
+ただし、PythonのインデントやMakefileのレシピ行など、空白が文法上の意味を持つ場合は言語の規則を優先します。設定値を変更しても言語の文法は変わりません。ツール固有の言語別プロパティについては「標準仕様とツール独自の拡張設定」で説明します。
 
-任意の作業場所に新規フォルダー `editorconfig-demo` を作成し、Visual Studio Codeの File → Open Folder で開きます。
+## .editorconfigの導入方法と動作確認
 
-Explorerでフォルダー直下に `.editorconfig` を作成し、冒頭のINI形式の設定例を貼り付けて保存します。ファイル名の先頭のドットを含め、拡張子を追加せず、UTF-8で保存します。
+Visual Studio Codeで、設定の追加前後に同じ操作を行い、EditorConfigによる変化を確認します。既存プロジェクトの設定は変更せず、新しい説明用フォルダーを使用します。
 
-続けて、同じフォルダー内に空の `sample.txt` と `src/app.js` を作成します。後者は先に `src` ディレクトリを作成してから、その中に保存します。
+開始条件はVisual Studio Codeがインストール済みで、拡張機能を取得できること、作業フォルダーを作成・保存できることです。設定の比較では、対象フォルダーより上のディレクトリに `.editorconfig` が存在しない場所を選んでください。
+
+### 1. 検証環境を作成する
+
+任意の作業場所に `editorconfig-demo` フォルダーを作成します。Visual Studio Codeの File → Open Folder でそのフォルダーを開きます。
+
+既存の拡張機能や個人設定の影響を分離するため、左下の Manage（歯車）から Profiles を開き、New Profile を選択します。名前を `EditorConfig Demo` とし、Copy from で Empty Profile を選択して作成し、そのプロファイルを使用します。空のプロファイルには個人の設定や追加拡張機能が引き継がれません。既存プロファイルには変更を加えません。
+
+Command Palette（View → Command Palette）で Preferences: Open Workspace Settings (JSON) を実行し、新規フォルダーのワークスペース設定に次の内容を保存します。
+
+```json
+{
+  "editor.insertSpaces": true,
+  "editor.tabSize": 4,
+  "editor.indentSize": "tabSize",
+  "editor.detectIndentation": false,
+  "editor.renderWhitespace": "all",
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {},
+  "files.autoSave": "off",
+  "files.eol": "\\r\\n",
+  "files.encoding": "utf8",
+  "files.trimTrailingWhitespace": false,
+  "files.insertFinalNewline": false,
+  "files.trimFinalNewlines": false
+}
+```
+
+保存先は `editorconfig-demo/.vscode/settings.json` です。これは比較用のVS Code固有設定であり、通常のEditorConfig導入に必須ではありません。
+
+| 設定の目的 | 比較の開始条件 |
+| --- | --- |
+| インデント | スペース4個、既存コードからの自動検出を無効化 |
+| 空白の確認 | スペースやタブを可視化 |
+| 保存処理 | 自動保存・自動整形・保存時コード修正を実行しない |
+| ファイルの形式 | UTF-8、CRLF |
+| 保存時の空白・最終改行 | 自動削除・自動追加・最終空行の削除を無効化 |
+
+参考：[VS Code — Profiles](https://code.visualstudio.com/docs/configure/profiles)、[User and workspace settings](https://code.visualstudio.com/docs/configure/settings)
+
+### 2. EditorConfig対応機能を有効にする
+
+Activity Barの Extensions を開き、検索欄に `@id:editorconfig.editorconfig` と入力します。EditorConfig拡張機能を選択し、Install をクリックします。インストール済みの場合は有効であることを確認します。
+
+この時点ではまだ `.editorconfig` を作成しません。拡張機能が存在するだけでは、プロジェクトの編集規則は設定されないことも確認するためです。
+
+参考：[VS Code公式の拡張機能導入手順](https://code.visualstudio.com/docs/configure/extensions/extensions)、[EditorConfig拡張機能](https://github.com/editorconfig/editorconfig-vscode/tree/v0.18.1)
+
+### 3. 設定ファイルを作成する前の結果を確認する
+
+Explorerから `sample.txt` と `src/app.js` を作成します。後者は `src` フォルダーを作成してから、その中に保存します。
+
+- `src/app.js` の空の行頭でTabキーを1回押し、`let value = 1;` と入力して保存します。先頭にスペース4個が入り、ステータスバーのインデント幅が4であることを確認します。
+- `sample.txt` には `hello` に続けてスペース2個を入力します。Enterキーを押さずに File → Save で保存します。行末のスペースが残り、最終改行がないことを確認します。ステータスバーの改行コードはCRLFです。
+
+ここでワークスペース設定の値が実際に反映されていることを確認します。期待と異なる場合は、設定ファイルを追加する前に、検証用プロファイルとワークスペース設定が適用されていることを確認してください。
+
+### 4. .editorconfigを作成する
+
+Explorerで `editorconfig-demo` の直下に `.editorconfig` を作成します。「.editorconfigの設定例と適用結果」に掲載したINI形式の設定全文を貼り付け、UTF-8で保存します。ファイル名の先頭のドットを含め、拡張子は追加しません。
+
+作成後の構成は次のとおりです。
 
 ```text
 editorconfig-demo/
 ├── .editorconfig
+├── .vscode/
+│   └── settings.json
 ├── sample.txt
 └── src/
     └── app.js
 ```
 
-`.editorconfig` はプロジェクトの設定です。個人のエディター設定ファイルや拡張機能のインストール先に置くのではなく、設定を適用したいファイルの親ディレクトリに置きます。
+`.editorconfig` はプロジェクトの編集規則を記述するファイルです。個人の設定ファイルや拡張機能のインストール先に置く必要はありません。
 
-### 3. 適用結果を確認する
+### 5. 設定追加後の結果を確認する
 
-この例では、保存時に別のフォーマッターやコード修正機能が実行されない状態を前提とします。既存の開発環境でそれらの処理を利用している場合は、別のプロファイルなど、設定が競合しない環境で試してください。
+比較用のワークスペース設定はそのままにし、`src/app.js` と `sample.txt` を開き直します。それぞれのテスト用ファイルの内容を選択して空にし、手順3と同じ入力と保存操作を行います。
 
-- 空の `sample.txt` を開き、行頭でTabキーを押して `hello` と入力します。先頭にスペース4個が入り、インデント設定は Spaces: 4 となることを確認します。
-- `src/app.js` にも同じ入力操作を行います。JavaScript用の設定が優先され、スペース2個になることを確認します。
-- `sample.txt` の `hello` の直後にスペースを追加し、Enterキーを押さずに File → Save で保存します。行末のスペースが除去され、ファイル末尾に改行が追加されることを確認します。改行コードの表示はLF、文字コードはUTF-8です。
-
-行末の空白やタブは、必要に応じて Command Palette の Toggle Render Whitespace で可視化します。表示を一時的に変更した場合は、確認後に同じコマンドで元の表示状態に戻します。最終改行は末尾に空の行が表示されることでも確認できます。
-
-以上の結果が得られれば、ファイルごとの編集規則が適用され、保存時に指定した処理が実行されていることを確認できたため、導入手順は完了です。
-
-複数人で開発する場合は、この `.editorconfig` をソースコードとともにGitで管理します。別の開発者も対応するエディターで同じファイルを開けば、同じ規則を参照できます。拡張機能そのものがGitによって自動インストールされるわけではありません。
-
-## 設定項目の意味
-
-冒頭の設定は、テキストファイルの編集に共通する規則を定義し、JavaScriptとJSONでインデント幅を変更する例です。
-
-| プロパティ | 指定できる値 | 設定の意味 |
+| 確認対象 | 追加前 | 追加後 |
 | --- | --- | --- |
-| `root` | `true` | これより上のディレクトリの設定を検索しない |
-| `indent_style` | `space`、`tab` | インデントにスペースまたはタブを使用する |
-| `indent_size` | 整数、`tab` | インデント1段の幅 |
-| `tab_width` | 整数 | タブ文字を表示する列幅 |
+| `src/app.js` の新規インデント | スペース4個 | スペース2個 |
+| `sample.txt` の行末スペース | 2個残る | 削除される |
+| `sample.txt` の最終改行 | なし | あり |
+| 保存後の改行コード表示 | CRLF | LF |
+| ワークスペースの元の設定 | 上記JSON | 変更なし |
+
+最終改行が追加された場合は、末尾に空の行が表示されます。空白文字はワークスペース設定で可視化済みです。UTF-8もステータスバーで確認できますが、この項目は追加前もUTF-8なので、表示の一致だけでEditorConfigによる文字コード変更を実証したことにはなりません。
+
+上記の追加前後の差が確認できれば、編集設定と保存処理にEditorConfigが反映されたと判定でき、導入の確認は終了です。
+
+検証用フォルダーとプロファイルは個人の開発環境から分離しています。作業を終える場合、または中断する場合は元のプロファイルを選び直してください。元のプロファイルの設定を復元する操作は不要です。通常のプロジェクトでは、利用するエディターの対応機能と `.editorconfig` だけを用意し、検証用の `.vscode/settings.json` をコピーする必要はありません。
+
+複数人で開発する場合は、プロジェクトの `.editorconfig` をソースコードとともにGitで管理します。設定は共有されますが、各開発者のエディターに対応拡張機能が自動でインストールされるわけではありません。
+
+## 標準プロパティの意味と選択基準
+
+EditorConfig仕様0.17.2で定義されている項目は次のとおりです。`root` はセクションより前に記述する探索制御用のキーであり、ほかの項目は対象ファイルを指定するセクション内に記述します。
+
+| プロパティ | 値 | 意味 |
+| --- | --- | --- |
+| `root` | `true`（停止）、`false` または省略（継続） | 上位の設定ファイルを探索するか |
+| `indent_style` | `space`、`tab` | インデントに使用する空白文字 |
+| `indent_size` | 正の整数、`tab` | インデント1段の列幅 |
+| `tab_width` | 正の整数 | タブ文字の表示幅 |
 | `end_of_line` | `lf`、`crlf`、`cr` | 改行コード |
-| `charset` | `utf-8`、`utf-8-bom`、`utf-16be`、`utf-16le`、`latin1` | ファイルの文字コード |
-| `trim_trailing_whitespace` | `true`、`false` | 改行直前の空白を除去するか |
-| `insert_final_newline` | `true`、`false` | ファイル末尾の改行の有無 |
+| `charset` | `utf-8`、`utf-8-bom`、`utf-16be`、`utf-16le`、`latin1` | 文字コード |
+| `trim_trailing_whitespace` | `true`、`false` | 改行直前の空白を削除するか |
+| `insert_final_newline` | `true`、`false` | 保存時に最終改行を置くか |
+| `spelling_language` | 例：`en`、`en-US` | スペルチェックに使用する自然言語 |
 
-これらのほか、仕様0.17.2ではスペルチェックに使用する自然言語を指定する `spelling_language` も定義されています。プログラミング言語や文字コードを選択するプロパティではありません。
+すべての項目を指定する必要はありません。上位の設定から継承した値もなく、他のプロパティから導かれる値もない項目は、対応ツールの設定に委ねられます。たとえば `spelling_language` には仕様上の既定値がなく、プログラミング言語や文字コードを指定する項目でもありません。
 
-すべての項目を記述する必要はありません。指定しない項目はエディターなどの設定に委ねられます。`tab_width` は通常 `indent_size` から決まるため、異なる幅が必要なときに指定します。
+根拠：[EditorConfig Specification — Supported Pairs](https://spec.editorconfig.org/#supported-pairs)
 
-### インデント幅とタブ文字の違い
+### root：プロジェクト外の設定を読み込むか
 
-`indent_style` は実際に挿入する空白文字の種類を指定し、`indent_size` は1段のインデントに必要な列幅を指定します。スペース4個と幅4のタブ1個は画面上で同じように見える場合がありますが、保存される文字は異なります。
+プロジェクト内で規則を完結させるなら、ルートの設定に `root = true` を指定します。これより上位のディレクトリに別の設定があっても読み込みません。上位の共通規則を引き継ぐ必要がある場合は、`root = true` を指定せず探索を継続させます。下位ディレクトリへの適用を禁止する指定ではありません。
 
-例えば、空の行頭から1段だけ字下げする場合は次のようになります。
+### インデント：スペースとタブの違い
 
-| 設定 | 保存するインデント文字 |
+スペースは空白文字の個数で幅が決まります。タブはタブ文字を保存し、エディターの表示設定に従って次のタブ位置まで表示します。プロジェクトの規約に合わせて選択します。Makefileの標準的なレシピ行のようにタブが文法上必要な場合、スペースで代用できないため、ファイル別にタブを指定します。
+
+| 行頭から1段字下げする設定 | 保存される文字（仕様上の例） |
 | --- | --- |
 | `indent_style = space`、`indent_size = 4` | スペース4個 |
 | `indent_style = tab`、`indent_size = 4`、`tab_width = 4` | タブ1個 |
-| `indent_style = tab`、`indent_size = 4`、`tab_width = 8` | スペース4個（仕様上の1段分） |
+| `indent_style = tab`、`indent_size = 4`、`tab_width = 8` | スペース4個 |
 
-最後の例では、タブ1個を入れると必要な4列を超えるため、タブを使用できずスペースで埋めます。実際の編集操作がこの規則に従うかはツールの対応に依存します。プロジェクトがタブを要求する場合は、インデント幅とタブ幅の関係も確認します。
+最後の例では、タブ1個では必要な4列を超えるためスペースで埋めます。タブ指定はインデントに可能な限りタブを使う規則であり、必ずタブだけを挿入するという意味ではありません。
 
-### 改行と文字コード
+`tab_width` は通常、数値で指定した `indent_size` から決まります。`indent_size = tab` の場合は、明示したタブ幅、またはエディター側のタブ幅に1段分を合わせます。個々のキー操作がこの規則どおりに動くかはツールの対応に依存します。
 
-UTF-8ではLFは1バイトの改行文字（16進数で0A）、CRLFはCRとLFの組み合わせ（0D 0A）です。例えばUTF-8の `hello` を1行保存する場合、最終改行ありのLFは末尾が `6F 0A`、CRLFは `6F 0D 0A` になります。CRLFはWindowsで使用されてきた改行形式ですが、OSだけで選択せず、プロジェクトの規約を統一します。
+設定例の4個と2個は、言語別に異なる規約を説明するための値です。既存のコーディング規約、例えばPythonプロジェクトで採用したPEP 8のような規約があるなら、その値を指定します。
 
-文字コードは、文字をファイル内のバイト列として保存する規則です。冒頭の例ではUTF-8を採用しています。特定の入出力仕様で別の文字コードを要求されるファイルは、ファイル別の設定を定義します。
+### 改行コードと文字コード
 
-Markdownでは行末のスペース2個以上が強制改行を表す場合があります（[CommonMark仕様](https://spec.commonmark.org/0.31.2/#hard-line-breaks)）。このため設定例では `[*.md]` で空白削除を無効にしています。ただし、Visual Studio Codeの `files.trimTrailingWhitespace` が有効な場合など、別の機能が空白を削除することがあります。[拡張機能の既知の制約](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/README.md#known-issues)も参照してください。
+改行コードは行の区切り方、文字コードは文字をバイト列として保存する方法です。この二つは独立して選択します。
 
-## どの設定ファイルが読み込まれるのか
+| 改行コード | UTF-8での改行のバイト列 | 選択条件 |
+| --- | --- | --- |
+| LF | `0A` | LFを共通規約とするプロジェクト |
+| CRLF | `0D 0A` | CRLFを要求する仕様・既存規約 |
+| CR | `0D` | CRを要求する入出力仕様 |
 
-EditorConfigの標準的な処理は、開いているファイルのディレクトリから親ディレクトリに向かって設定ファイルを探し、対象のファイルパスに一致する規則を合成するものです。プロジェクトのルートに一つ置く場合も、下位のディレクトリに追加する場合も、同じ仕組みで解決されます。
+例えばUTF-8で `hello` の末尾に改行を置く場合、LFなら最後の2バイトは `6F 0A`、CRLFなら最後の3バイトは `6F 0D 0A` です。OSだけではなく、利用ツールやファイルを受け取るシステムの要求に合わせます。
 
-- 検索は対象ファイルの親ディレクトリから開始します。
-- ファイルシステムのルートに到達するか、セクションより前に `root = true` がある設定ファイルを見つけるまで検索します。その設定ファイルも読み込み対象です。
-- 遠いディレクトリの規則から近いディレクトリの規則へと、プロパティ単位で上書きします。
-- 同じ設定ファイル内では、対象に一致するセクションのうち後に書かれた規則が同じプロパティを上書きします。
+文字コードの設定例では、日本語を含むUnicodeのテキストを扱い、BOM（ファイル先頭の識別用バイト列）を付けないUTF-8を採用します。`utf-8-bom` はBOMを要求する外部仕様がある場合、UTF-16やLatin-1はその形式を必要とする入出力仕様がある場合に選択します。EditorConfig仕様はUTF-8 BOM付きの使用を推奨していません。既存ファイルを異なる文字コードで開くことと、内容を正しくデコードして別の文字コードで保存することは別の操作です。
 
-### ファイル名・パスによる適用範囲
+### 行末空白と最終改行
 
-セクション名の角括弧内にはglob（ワイルドカードによるファイルパスの照合パターン）を指定します。
+`trim_trailing_whitespace = true` は不要な行末空白を取り除く指定です。ただし、Markdownでは行末のスペース2個以上が強制改行を表すことがあります。そのため設定例ではMarkdownだけ `false` とし、意味を持つ空白を残します。[CommonMark仕様](https://spec.commonmark.org/0.31.2/#hard-line-breaks)を参照してください。
 
-| セクション | 一致するファイルの例 |
+`insert_final_newline = true` は非空のファイルの最後の行も改行で終わらせる指定です。最終行に内容がある状態で別のファイルを連結する場合、改行がなければ次のファイルの先頭が同じ行に続くため、行を区切る規約を共有する意味があります。
+
+| 設定 | 内容があるファイルの保存時に要求する結果（標準仕様） |
+| --- | --- |
+| `insert_final_newline = true` | 末尾を改行で終える |
+| `insert_final_newline = false` | 末尾を改行で終えない |
+
+空ファイルには `true` でも改行を追加しません。なお、標準仕様と個々の製品の実装は区別する必要があります。VS Code拡張機能v0.18.1の [InsertFinalNewline.ts](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/transformations/InsertFinalNewline.ts) は `false` の場合に処理を行わない実装であり、既存の末尾改行を削除する動作は保証されません。
+
+## ファイル別・ディレクトリ別の設定方法
+
+同じ設定ファイルの中でファイル別に規則を変えるならセクションを追加します。特定ディレクトリの担当範囲だけで異なる規則を管理するなら、そのディレクトリ内に別の `.editorconfig` を置く方法もあります。両者で同じファイルに同じ設定値を指定した場合、解決結果は一致します。
+
+### ファイルパスを指定するセクション
+
+角括弧内にはglob（ファイルパスを照合するパターン）を記述します。
+
+| セクション | 一致する例 |
 | --- | --- |
 | `[*]` | `sample.txt`、`src/app.js` |
 | `[*.js]` | `app.js`、`src/app.js` |
 | `[*.{js,json}]` | `src/app.js`、`config.json` |
-| `[src/*.js]` | `src/app.js`（`src/sub/app.js`には一致しない） |
+| `[src/*.js]` | `src/app.js`（`src/sub/app.js` は対象外） |
 | `[src/**.js]` | `src/app.js`、`src/sub/app.js` |
 | `[/config.json]` | 設定ファイルと同じディレクトリの `config.json` |
 
-パターン内にスラッシュがない場合は、下位ディレクトリのファイル名にも一致します。パターンにスラッシュがある場合は、その `.editorconfig` の位置を基準にパスを照合します。Windowsでもパターンの区切りには `/` を使用します。
+スラッシュを含まないパターンは下位ディレクトリのファイル名にも一致します。スラッシュを含む場合は `.editorconfig` がある位置を基準にパスを照合します。Windowsでも区切り文字には `/` を使います。ファイルパスのパターンは大文字・小文字を区別します。
 
-設定ファイルはINIに似た形式です。`root` を除く設定項目はセクションの下に記述します。コメントは `#` または `;` で始まる独立した行に記述します。設定値の後ろにコメントを書いても、現行仕様ではコメントとして扱われません。
+設定ファイルはINIに似た形式です。`root` を除く設定はセクションの下に記述します。コメントは `#` または `;` で始まる独立した行に記述し、設定値の後ろには書きません。
 
-### 下位ディレクトリで設定を変更する例
+### 下位ディレクトリで上書きする
 
-冒頭の設定に加えて、`src` ディレクトリに別の `.editorconfig` を作成し、JavaScriptだけインデント幅を8に変更するとします。
+冒頭の設定例を維持し、`src` 内のJavaScriptだけインデント幅を8に変えるとします。ルートの設定ファイルに次のセクションを末尾へ追加する方法が一つです。
+
+```ini
+[src/**.js]
+indent_size = 8
+```
+
+別の方法は、ルートのファイルをそのままにして `editorconfig-demo/src/.editorconfig` に次の内容を記述することです。
 
 ```ini
 [*.js]
 indent_size = 8
 ```
 
-保存先は `editorconfig-demo/src/.editorconfig` です。ここでは `root = true` を指定しません。上位の設定から文字コードや改行コードなどの共通規則を引き継ぐためです。
+どちらか一方を選択します。両方の例で `src/app.js` の幅は2から8になります。`src/config.json` は2、ルートの `sample.txt` は4のままです。変更していない文字コードや改行コードも引き継ぎます。設定を一か所で管理したいなら前者、ディレクトリ側でその規則を管理したいなら後者を使います。
 
-| ファイル | 追加前のインデント幅 | 追加後のインデント幅 |
+### 省略とunsetの違い
+
+下位の設定で項目を省略すると、上位の設定値が維持されます。`unset` を指定すると、上位で指定された同じ項目の効果を取り除きます。
+
+例えばルートの設定で `indent_size = 2` が適用される `src/app.js` に対して、下位の `src/.editorconfig` の `[*.js]` で次のいずれかを設定するとします。
+
+| 下位の指定 | 解決結果 |
+| --- | --- |
+| `indent_size` の記述なし | 上位の幅2を引き継ぐ |
+| `indent_size = 8` | 幅8に上書きする |
+| `indent_size = unset` | 上位のインデント幅の指定を解除する |
+
+解除した項目に対応するエディターの設定や、残っている関連プロパティによる動作はツールに依存します。`unset` は必ず幅4に戻す指定ではありません。
+
+## 設定の探索・解析・適用の仕組み
+
+EditorConfigの処理は、設定の探索と合成、そして各ツールによる反映の二段階に分かれます。設定ファイル同士の優先順位と、エディター・フォーマッター独自設定との優先順位を同じものとして扱わないことが必要です。
+
+### .editorconfig同士の優先順位
+
+例えば `editorconfig-demo/src/app.js` を開き、ルートと `src` に設定ファイルがある場合です。
+
+| 処理順 | 読み取り対象・結果 |
+| --- | --- |
+| 探索開始 | `src/app.js` の親ディレクトリ `src` を調べる |
+| 上位の探索 | `editorconfig-demo` の設定を調べる。ここで `root = true` を発見し、それより上は調べない |
+| 上位設定の合成 | ルートの `[*]` の幅4を取得し、後続の `[*.{js,json}]` によって幅2へ上書き |
+| 下位設定の合成 | `src/.editorconfig` の `[*.js]` によって幅8へ上書き |
+| 解析結果 | インデント幅8、スペース、UTF-8、LFなどを対応機能へ渡す |
+
+探索は近いディレクトリから上へ進みますが、設定の合成では遠いディレクトリから近いディレクトリへとプロパティごとに上書きします。同じファイルの中では対象に一致する後のセクションが優先されます。特定の拡張子を指定したセクションが常に優先されるわけではありません。
+
+根拠：[EditorConfig Specification — File Processing](https://spec.editorconfig.org/#file-processing)
+
+### 各ツールに設定が反映される仕組み
+
+解析された設定をどのように反映するかは、利用するツールが決めます。
+
+| 処理主体 | 参照する設定 | 実行する処理 |
 | --- | --- | --- |
-| `src/app.js` | 2 | 8 |
-| `src/config.json` | 2 | 2 |
-| `sample.txt` | 4 | 4 |
+| エディター | 解析されたEditorConfig設定と製品固有設定 | 編集オプションの変更、保存時の処理 |
+| フォーマッター | 対応するEditorConfig設定と独自の整形設定 | コードを解析して整形 |
+| コードアナライザー | 対応する診断規則 | 規則違反を検出 |
 
-`src/app.js` のインデント幅だけが変更され、スペースによる字下げやLFなど、下位で上書きしなかった設定は維持されます。上位から継承した個別の項目を適用対象から外したい場合は、対応するプロパティに `unset` を指定します。これは別の数値を指定するのではなく、以前に設定されたそのプロパティの効果を取り除く値です。
+実際の保存時にこれらがどの順序で実行されるかは、エディターやフォーマッターの統合方法、設定によって異なります。
 
-参考：[EditorConfig仕様 — Glob Expressions / File Processing / Supported Pairs](https://spec.editorconfig.org/)
+例えばVS CodeのEditorConfig拡張機能v0.18.1では、次の処理が実装されています。
 
-## 実際に誰がファイルを読み込んで処理するのか
+- 編集対象の切り替えを `DocumentWatcher` が検知します。`resolveCoreConfig` が対象パスを npmパッケージの `editorconfig.parse(fileName)` に渡します。
+- `fromEditorConfig` が解析結果をVS Codeのインデント関連オプションに変換し、`applyTextEditorOptions` が反映します。
+- `handleDocumentEncoding` が `charset` をVS Codeの文字コード指定に変換し、対応する値で、現在の文字コードと異なり、未保存の変更がない場合に対象文書を開き直します。
+- 保存前イベントでは改行コード、行末空白、最終改行に対応する処理を実行します。
 
-`.editorconfig` は設定データであり、スクリプトや実行プログラムではありません。EditorConfig仕様では、設定を解析するCoreと、解析結果をエディターへ反映するPluginの役割が区別されています。これらの機能がエディターに内蔵されている場合もあります。
+根拠：[api.ts](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/api.ts)、[DocumentWatcher.ts](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/DocumentWatcher.ts)
 
-例えばVisual Studio CodeのEditorConfig拡張機能では、公開リリースv0.18.1の実装で以下の処理が行われます。
+VS Codeの `files.trimTrailingWhitespace = true` が有効な場合、EditorConfig側の `trim_trailing_whitespace = false` ではその削除を阻止できないという制約もあります。Markdownの空白を残したい場合は、VS Code側の該当設定も無効にする必要があります。
 
-- `DocumentWatcher` が編集対象の切り替えを検知します。
-- `resolveCoreConfig` が対象ファイルのパスを取得し、npmパッケージの `editorconfig.parse(fileName)` に渡します。
-- `fromEditorConfig` が解析されたインデント設定をVisual Studio Codeの編集オプションに変換し、`applyTextEditorOptions` がエディターに設定します。
-- 保存前イベントでは、改行コード、末尾空白、最終改行に対応する処理が実行されます。
+根拠：[README — Known Issues](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/README.md#known-issues)、[TrimTrailingWhitespace.ts](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/transformations/TrimTrailingWhitespace.ts)
 
-根拠：[api.ts（設定解析と変換）](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/api.ts)、[DocumentWatcher.ts（イベントと保存処理）](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/src/DocumentWatcher.ts)。
+## 標準仕様とツール独自の拡張設定
 
-この構造のため、設定ファイルを作成しただけでは、既存のソースコード全体が書き換えられることはありません。対応する機能が編集・保存・フォーマットなどの処理を行うときに、その機能の対応範囲で規則が適用されます。コンパイラーやGitが一般的にこのファイルを解釈する仕組みでもありません。
+標準プロパティは対応する複数のツールで共有するための規則です。製品独自のプロパティは、その製品が備える編集・整形・診断機能を設定するための規則です。同じファイルに記述できますが、すべての製品で同じ意味を持つわけではありません。
 
-## エディター固有の設定・フォーマッター・リンターとの違い
-
-異なるエディター間で共通の編集規則を共有する場合はEditorConfigを使用します。エディター固有の機能を設定する場合はそのエディターの設定を使用します。既存コードを構文に従って整形する場合はフォーマッター、コードの問題を検出する場合はリンターを使用します。役割が異なるため、必要に応じて併用します。
-
-| 比較対象 | 主な目的 | 設定や処理の例 |
+| プロパティの例 | 定義元・利用先 | 設定対象 |
 | --- | --- | --- |
-| EditorConfig | ファイルごとの編集規則を共有する | `indent_size = 2` |
-| エディター固有設定 | 特定製品の編集やUIの動作を設定する | VS Codeの `editor.tabSize` |
-| フォーマッター（Prettierなど） | コードの構文を解析して整形する | 空白、改行、引用符などの整形 |
-| リンター（ESLintなど） | 規則に反するコードを検出する | 未使用変数の検出 |
+| `indent_size`、`charset`、`spelling_language` | EditorConfig標準仕様 | インデント、文字コード、スペルチェック言語 |
+| `max_line_length` | 対応ツールによる拡張（Prettierなど） | 行の幅など |
+| `dotnet_naming_*` | .NET | 命名規則 |
+| `csharp_style_var_for_built_in_types` | .NET | C#の型宣言のスタイル |
+| `ij_visual_guides`、`ij_java_blank_lines_after_imports` | JetBrains | IDEのガイド表示やJavaの空行の規則 |
 
-エディター固有の設定でも、同じインデント幅を指定すれば新規入力時の結果は一致します。ただし、別のエディターで同じ設定ファイルを利用できるとは限りません。EditorConfigを共有すると、対応ツールは共通の設定をそれぞれの編集機能へ反映できます。
+`max_line_length` はPrettierなどが利用する設定ですが、EditorConfig仕様0.17.2の標準項目一覧には含まれていません。
 
-### EditorConfigとPrettierを組み合わせる場合
+例えば、次のセクションは標準のインデント設定と.NET固有のスタイル設定を組み合わせた例です。
 
-新規入力時のインデントや保存時の空白を統一するだけならEditorConfig対応機能で目的を満たせます。既に書かれたJavaScriptの構文上の配置まで統一するなら、Prettierのようなフォーマッターを追加します。
+```ini
+[*.cs]
+indent_size = 4
+csharp_style_var_for_built_in_types = true
+```
 
-例えば、冒頭の設定を適用した `src/app.js` に、次のコードが既に保存されているとします。
+前者は対応エディターでインデント幅として利用されます。後者はC#の組み込み型の変数宣言で、例えば `int count = 1;` より `var count = 1;` を優先する.NETのコードスタイル設定です。設定だけでは既存コードが書き換えられたり、ビルドが失敗したりするわけではなく、対応するアナライザー、診断の重大度、整形・検査の実行条件によって結果が決まります。
+
+Coreは構文上有効な未知のキーも解析結果に含めます。一方、Pluginは認識できないキーや未対応の値を無視します。したがって拡張設定を同じファイルに書いても、他のツールがその設定を理解するとは限りません。
+
+根拠：[EditorConfig標準項目](https://spec.editorconfig.org/#supported-pairs)、[.NETのvar規則（IDE0007・IDE0008）](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0007-ide0008)、[JetBrainsのEditorConfig設定](https://www.jetbrains.com/help/idea/editorconfig.html)
+
+## エディター固有設定・フォーマッター・リンターとの違い
+
+異なるツール間で編集規則を共有する場合はEditorConfigを使い、特定製品だけの設定には製品固有の設定を使います。コードの構文に基づく整形にはフォーマッター、コードの問題や規則違反の検出にはリンターを利用します。共通する設定があっても、処理の目的は異なります。
+
+| 比較対象 | 役割 | 設定・処理の例 |
+| --- | --- | --- |
+| EditorConfig | ファイル別の規則の共有 | `indent_size = 2` |
+| エディター固有設定 | 特定製品の編集やUIの設定 | VS Codeの `editor.tabSize` |
+| フォーマッター | コードの構文を解析して整形 | Prettierによる空白・引用符の整形 |
+| リンター | 規則違反や問題を検出（規則によって修正も可能） | ESLintによる未使用変数の検出 |
+
+同じエディターで個人設定とEditorConfigが同じインデント幅・空白文字を指定し、ほかの条件も同じなら、新規入力時の結果は一致します。相違点は設定の保存先と適用範囲です。VS Codeのワークスペース設定もプロジェクトで共有できますが、IntelliJ IDEAがそのファイルを同じように読み込むわけではありません。EditorConfigを使う理由は、対応する別製品間でも共通の規則を利用できることです。
+
+### EditorConfigとPrettierを組み合わせる
+
+新規入力や保存時の基本的な空白を揃える目的なら、EditorConfig対応機能で扱えます。既存コードの内部の空白や構文上の配置まで揃える場合は、Prettierなどのフォーマッターが必要です。Prettierは一部のEditorConfig設定を取り込みますが、独自設定が同じ項目を指定していれば独自設定が優先されます。
+
+以下は冒頭の設定例だけが存在する状態で、`src/app.js` に既に保存されたコードを処理する説明例です。下位のインデント幅8の設定は適用していません。
+
+入力コード：
 
 ```javascript
 function createItem(){
@@ -247,9 +429,7 @@ return {name:"pen",price:100};
 }
 ```
 
-EditorConfigだけを有効にして、構文に基づくフォーマットを行わずに保存しても、等号やコロンの周囲に空白を追加する規則はありません。行の内部は変わらず、最終改行などの対応する設定だけが適用されます。
-
-Prettierでフォーマットすると、既定のセミコロン・引用符・スペース関連の設定を使用する条件では次のように整形されます。
+EditorConfig対応機能だけで保存し、構文に基づく整形を行わない場合、関数内部の字下げやコロンの周囲は変わりません。Prettierでフォーマットすると、セミコロン・引用符などは既定のPrettier設定を使用する条件で次の出力になります。
 
 ```javascript
 function createItem() {
@@ -257,7 +437,7 @@ function createItem() {
 }
 ```
 
-これは仕様に基づく説明用の出力例です。Prettierで同じファイルを処理する際、`indent_size` や `end_of_line` などの対応項目は `.editorconfig` から読み込まれます。ただし、Prettier固有の設定が同じ項目を指定している場合はそちらが優先されます。例えば `.prettierrc` に次の設定がある場合、フォーマット結果のインデント幅は4です。
+さらに、同じプロジェクトのルートに次の `.prettierrc` を追加したとします。
 
 ```json
 {
@@ -265,7 +445,7 @@ function createItem() {
 }
 ```
 
-同じ入力コードに対して、上記の `.prettierrc` を追加した場合のPrettierの出力例は次のとおりです。
+同じ入力をPrettierでフォーマットした結果は次のようになります。
 
 ```javascript
 function createItem() {
@@ -273,33 +453,66 @@ function createItem() {
 }
 ```
 
-EditorConfig対応エディターの新規入力では2、Prettierによる整形では4となり得ます。両者で同じ幅を使うなら、Prettier側で重複して指定せずEditorConfigの値を利用するか、両方の値を一致させます。Prettierの設定探索はプロジェクトルートで止まるなど、標準仕様と異なる点もあります。
+新規入力では幅2、フォーマット時には幅4となるのは、異なる処理主体が異なる設定を採用するためです。共通の幅で整形したい場合は、Prettier側で重複して指定せずEditorConfigの値を利用するか、両方の値を一致させます。
 
-参考：[Prettierの設定とEditorConfig](https://prettier.io/docs/configuration#editorconfig)
+| EditorConfigの項目 | Prettierへの反映 |
+| --- | --- |
+| `indent_style` | `useTabs` |
+| `indent_size`、`tab_width` | `tabWidth`（数値の `indent_size` が指定されていればその値を利用） |
+| `end_of_line` | `endOfLine` |
+| `max_line_length` | `printWidth`（折り返しの目安であり、厳密な最大行長ではない） |
+| `charset`、`insert_final_newline` | 対応する変更可能なPrettierオプションはない |
+| `trim_trailing_whitespace` | 同等のオプションはない。文字列内の空白などは構文に応じて扱う |
+| `spelling_language` | 対応するオプションはない |
 
-### EditorConfigとリンターを組み合わせる場合
+通常のPrettier CLIはEditorConfig設定を読み込みますが、プロジェクトのルートより上には探索しません。JavaScript APIを直接利用する場合は、`prettier.resolveConfig(filePath, { editorconfig: true })` でEditorConfigも含めて設定を解決し、その結果を `prettier.format` のオプションに渡します。整形APIを呼び出すだけでCLIと同じ設定解決が自動的に行われるわけではありません。
 
-未使用の変数や言語固有の規則違反を検出することは、EditorConfigの標準プロパティの責務ではありません。例えばJavaScriptの `const unused = 1;` がモジュール内で一度も参照されず、ESLintの `no-unused-vars` が有効なら、未使用変数として検出されます。EditorConfig対応機能でこの行を保存しても、標準プロパティだけでは未使用変数の診断は行われません。
+根拠：[Prettier — EditorConfig](https://prettier.io/docs/configuration#editorconfig)、[Options](https://prettier.io/docs/options)、[API](https://prettier.io/docs/api#prettierresolveconfigfileurlorpath--options)
 
-EditorConfig対応機能でインデントや最終改行を揃えても、リンターが検出する問題が解消されたとは限りません。反対に、リンターだけを導入しても、エディター間で編集規則が共有されるとは限りません。コードの検査が必要なプロジェクトでは、編集規則の共有と検査を別の処理として利用します。
+### EditorConfigとリンターを組み合わせる
 
-参考：[Prettier vs. Linters](https://prettier.io/docs/comparison.html)、[ESLint — no-unused-vars](https://eslint.org/docs/latest/rules/no-unused-vars)
+EditorConfigは共通設定を記述する仕組みであり、リンターはコードを解析して問題を検出する処理です。例えば、JavaScriptモジュールに `const unused = 1;` という宣言があり、参照もエクスポートもされていないとします。
+
+対象のJavaScriptファイルがESLintの検査範囲内にあり、`no-unused-vars` が有効で、この変数を除外する指定がなければ未使用変数として診断されます。標準のEditorConfigプロパティだけではこの診断は行われません。インデントや改行コードの規則を共有することと、コードの問題を検出することは別です。
+
+根拠：[ESLint — no-unused-vars](https://eslint.org/docs/latest/rules/no-unused-vars)、[Prettier vs. Linters](https://prettier.io/docs/comparison.html)
+
+## EditorConfigで実現できること・できないこと
+
+`.editorconfig` を置くだけで、既存のソースコード全体を書き換えたり、規則に反する変更を拒否したりするわけではありません。どの段階で何を保証したいのかに応じて必要な処理が異なります。
+
+| 目的 | 必要な構成・処理 |
+| --- | --- |
+| 規則を定義・共有する | `.editorconfig` を配置・共有 |
+| 編集・保存に規則を反映する | 対応エディター・Plugin |
+| 既存コードを整形する | 対応する整形機能の実行 |
+| 規則違反を検出する | 対応する検査・診断機能の実行 |
+| 規則に違反したコミットを拒否する | 検査結果に応じて失敗するコミット用のGitフックなど |
+| 規則に違反したPRの統合を禁止する | CIの検査と、失敗時にマージを拒否する条件 |
+
+例えば.NET SDKに含まれる `dotnet format` は.NETプロジェクトのEditorConfig設定に対応する整形処理を実行できます。`--verify-no-changes` を指定すればコードを整形せず、整形が必要な場合に非ゼロの終了コードを返すため、検査として利用できます。これは.NETの対応機能であり、他の言語のファイルに対して汎用的に同じ検査を行う機能ではありません。Gitやコンパイラーが一般にEditorConfig設定を解釈するわけでもありません。
+
+根拠：[dotnet format](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format)
 
 ## まとめ
 
-`.editorconfig` は、テキストファイルの基本的な編集規則をプロジェクト単位で共有する設定ファイルです。言語ではなくファイルのパスで適用範囲を指定するため、複数の言語やファイル形式を一つのプロジェクトで扱う場合にも使用できます。
+EditorConfigは、特定のエディターやプログラミング言語に依存せず、基本的な編集規則をプロジェクト単位で共有する仕組みです。
 
-プロジェクトの規約に合わせてルートに設定ファイルを作成し、利用するツールのEditorConfig対応機能を有効にします。ファイルごとに異なる規則が必要ならセクションや下位の設定ファイルを利用します。構文に基づく整形やコードの検査も必要な場合は、フォーマッターやリンターを併用し、重複する設定の値と優先順位を確認します。
+プロジェクトの規約に従って `.editorconfig` を作成し、利用するツールが対象プロパティに対応していることを確認します。ファイル別の規則はセクション、ディレクトリ別に管理する規則は下位の設定ファイルで指定できます。
+
+規則の定義と実際の処理は別なので、既存コードの整形や規則違反の検査が必要なら、対応する機能を併用します。標準設定と製品固有の拡張設定、各ツールの優先順位を区別することで、複数の開発環境で同じ規約を利用できます。
 
 ## 参考資料
 
-2026年12月12日に確認した公式資料に基づきます。Visual Studio Codeなどの操作例は公式仕様・実装から導いたものであり、各製品でのGUI操作の実測結果ではありません。
+2026年12月12日に確認した公式資料と、VS Code拡張機能v0.18.1の実装に基づく説明です。操作手順・比較出力は記載した条件における期待結果であり、すべての製品のGUI操作やフォーマット処理を実測したものではありません。
 
 - [EditorConfig公式サイト](https://editorconfig.org/)
 - [EditorConfig Specification 0.17.2](https://spec.editorconfig.org/)
 - [EditorConfig for Visual Studio Code — v0.18.1](https://github.com/editorconfig/editorconfig-vscode/tree/v0.18.1)
 - [Visual Studio — Define consistent coding styles with EditorConfig](https://learn.microsoft.com/en-us/visualstudio/ide/create-portable-custom-editor-options)
 - [IntelliJ IDEA — EditorConfig](https://www.jetbrains.com/help/idea/editorconfig.html)
+- [EditorConfig Vim plugin](https://github.com/editorconfig/editorconfig-vim)
 - [Neovim — Builtin plugin: editorconfig](https://neovim.io/doc/user/plugins/#editorconfig)
+- [.NET code-style rule options](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options)
 - [Prettier — Configuration File](https://prettier.io/docs/configuration)
-- [Prettier — Options](https://prettier.io/docs/options)
+- [Prettier — API](https://prettier.io/docs/api)

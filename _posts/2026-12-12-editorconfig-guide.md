@@ -120,8 +120,8 @@ EditorConfigの標準設定は、プログラミング言語の構文を解析�
 
 1. VS CodeのActivity Barにある Extensions を開き、検索欄に `@id:editorconfig.editorconfig` と入力します。EditorConfig拡張機能を選択し、Install をクリックします。既に導入済みなら有効であることを確認します。
 2. 新規の `editorconfig-demo` フォルダーを作成して File → Open Folder で開きます。Explorerでフォルダー直下に `.editorconfig` を作成し、[設定例](#editorconfig-example)の全文を貼り付け、UTF-8で保存します。既存プロジェクトへ導入する場合は、そのルートにプロジェクトの規約に合う設定を記述します。
-3. 説明用フォルダーに空の `sample.txt` と `src/app.js` を作成します。`src` は先にフォルダーを作成してください。各ファイルを開き、行頭でTabキーを押して文字を入力します。`sample.txt` はスペース4個、`src/app.js` はスペース2個になり、ステータスバーのインデント設定もそれぞれ4と2になることを確認します。
-4. `sample.txt` に内容を入力してから File → Save で保存し、ステータスバーでLFとUTF-8を確認します。保存時の行末空白の削除と最終改行の追加も確認します。
+3. 説明用フォルダーに空の `sample.txt` と `src/app.js` を作成します。`src` は先にフォルダーを作成してください。各ファイルを開き、行頭でTabキーを1回押して `hello`（`sample.txt`）または `let value = 1;`（`src/app.js`）と入力します。`sample.txt` はスペース4個、`src/app.js` はスペース2個になり、ステータスバーのインデント設定もそれぞれ4と2になることを確認します。
+4. `sample.txt` の `hello` の直後にスペース2個を入力し、Enterキーを押さずに File → Save で保存します。ステータスバーでLFとUTF-8を確認します。行末のスペース2個が削除され、末尾に空の行が表示される（最終改行が追加される）ことも確認します。
 
 意図したファイルごとの設定と保存結果が得られれば、基本の導入は終了です。共同開発では `.editorconfig` をGitで管理し、各開発者が利用するツールの対応機能を有効にします。設定だけが共有され、拡張機能が自動で導入されるわけではありません。
 
@@ -138,7 +138,7 @@ VS Codeで設定の追加前後に同じ操作を行い、EditorConfigによる�
 
 任意の作業場所に `editorconfig-check` フォルダーを作成します。Visual Studio Codeの File → Open Folder でそのフォルダーを開きます。
 
-既存の拡張機能や個人設定の影響を分離するため、左下の Manage（歯車）から Profiles を開き、New Profile を選択します。名前を `EditorConfig Check` とし、Copy from で Empty Profile を選択して作成し、そのプロファイルを使用します。Empty Profileは個人設定や追加拡張機能をコピーしない方式です。Createで作成し、現在のプロファイル名が `EditorConfig Check` であることを確認します。既存プロファイルには変更を加えません。
+既存の拡張機能や個人設定の影響を分離するため、左下の Manage（歯車）から Profiles を開き、New Profile を選択します。名前を `EditorConfig Check` とし、Copy from で Empty Profile を選択します。Empty Profileは個人設定や追加拡張機能をコピーしない方式です。Createで作成して使用し、現在のプロファイル名が `EditorConfig Check` であることを確認します。既存プロファイルには変更を加えません。
 
 Command Palette（View → Command Palette）で Preferences: Open Workspace Settings (JSON) を実行し、新規フォルダーのワークスペース設定に次の内容を保存します。
 
@@ -191,7 +191,7 @@ Explorerから `sample.txt` と `src/app.js` を作成します。後者は `src
 
 #### 4. .editorconfigを作成する
 
-Explorerで `editorconfig-check` の直下に `.editorconfig` を作成します。「.editorconfigの設定例と適用結果」に掲載したINI形式の設定全文を貼り付け、UTF-8で保存します。ファイル名の先頭のドットを含め、拡張子は追加しません。
+Explorerで `editorconfig-check` の直下に `.editorconfig` を作成します。[設定例](#editorconfig-example)のINI形式の設定全文を貼り付け、UTF-8で保存します。ファイル名の先頭のドットを含め、拡張子は追加しません。
 
 作成後の構成は次のとおりです。
 

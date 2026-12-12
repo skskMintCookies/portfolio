@@ -73,7 +73,7 @@ EditorConfigを内蔵しているエディターでは追加インストール�
 
 ファイル名に拡張子がない場合でも、パスがセクションの条件に一致すれば設定の対象です。画像や実行ファイルなどのバイナリファイルをテキストに変換する機能ではありません。また、PythonやMakefileなど、空白自体に文法上の意味があるファイルでは、その言語の規則に適合した設定が必要です。
 
-C#の命名規則を指定するVisual Studioの `dotnet_naming_*` や、IntelliJ IDEAの `ij_*` など、ツール独自の拡張プロパティも存在します。これらは標準の編集規則とは異なり、対応していないツールでは適用されません。
+C#の命名規則を指定するVisual Studioの [`dotnet_naming_*`](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules) や、IntelliJ IDEAの [`ij_*`](https://www.jetbrains.com/help/idea/editorconfig.html) など、ツール独自の拡張プロパティも存在します。これらは標準の編集規則とは異なり、対応していないツールでは適用されません。
 
 ## .editorconfigの導入手順
 
@@ -107,13 +107,13 @@ editorconfig-demo/
 
 ### 3. 適用結果を確認する
 
-この例では、別のフォーマッターによる保存時の変更がない状態で確認します。フォーマット機能を併用している場合は、EditorConfig単独の動作とフォーマッターの動作を区別してください。
+この例では、保存時に別のフォーマッターやコード修正機能が実行されない状態を前提とします。既存の開発環境でそれらの処理を利用している場合は、別のプロファイルなど、設定が競合しない環境で試してください。
 
 - 空の `sample.txt` を開き、行頭でTabキーを押して `hello` と入力します。先頭にスペース4個が入り、インデント設定は Spaces: 4 となることを確認します。
 - `src/app.js` にも同じ入力操作を行います。JavaScript用の設定が優先され、スペース2個になることを確認します。
 - `sample.txt` の `hello` の直後にスペースを追加し、Enterキーを押さずに File → Save で保存します。行末のスペースが除去され、ファイル末尾に改行が追加されることを確認します。改行コードの表示はLF、文字コードはUTF-8です。
 
-行末の空白やタブを画面上で確認したい場合は、Command Paletteで Toggle Render Whitespace を実行します。最終改行は末尾に空の行が表示されることでも確認できます。
+行末の空白やタブは、必要に応じて Command Palette の Toggle Render Whitespace で可視化します。表示を一時的に変更した場合は、確認後に同じコマンドで元の表示状態に戻します。最終改行は末尾に空の行が表示されることでも確認できます。
 
 以上の結果が得られれば、ファイルごとの編集規則が適用され、保存時に指定した処理が実行されていることを確認できたため、導入手順は完了です。
 
@@ -154,11 +154,11 @@ editorconfig-demo/
 
 ### 改行と文字コード
 
-LFは1バイトの改行文字（16進数で0A）、CRLFはCRとLFの組み合わせ（0D 0A）です。例えばUTF-8の `hello` を1行保存する場合、最終改行ありのLFは末尾が `6F 0A`、CRLFは `6F 0D 0A` になります。CRLFはWindowsで使用されてきた改行形式ですが、OSだけで選択せず、プロジェクトの規約を統一します。
+UTF-8ではLFは1バイトの改行文字（16進数で0A）、CRLFはCRとLFの組み合わせ（0D 0A）です。例えばUTF-8の `hello` を1行保存する場合、最終改行ありのLFは末尾が `6F 0A`、CRLFは `6F 0D 0A` になります。CRLFはWindowsで使用されてきた改行形式ですが、OSだけで選択せず、プロジェクトの規約を統一します。
 
 文字コードは、文字をファイル内のバイト列として保存する規則です。冒頭の例ではUTF-8を採用しています。特定の入出力仕様で別の文字コードを要求されるファイルは、ファイル別の設定を定義します。
 
-Markdownでは行末のスペース2個以上が強制改行を表す場合があります。このため設定例では `[*.md]` で空白削除を無効にしています。ただし、Visual Studio Codeの `files.trimTrailingWhitespace` が有効な場合など、別の機能が空白を削除することがあります。[拡張機能の既知の制約](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/README.md#known-issues)も参照してください。
+Markdownでは行末のスペース2個以上が強制改行を表す場合があります（[CommonMark仕様](https://spec.commonmark.org/0.31.2/#hard-line-breaks)）。このため設定例では `[*.md]` で空白削除を無効にしています。ただし、Visual Studio Codeの `files.trimTrailingWhitespace` が有効な場合など、別の機能が空白を削除することがあります。[拡張機能の既知の制約](https://github.com/editorconfig/editorconfig-vscode/blob/v0.18.1/README.md#known-issues)も参照してください。
 
 ## どの設定ファイルが読み込まれるのか
 
@@ -242,7 +242,9 @@ indent_size = 8
 例えば、冒頭の設定を適用した `src/app.js` に、次のコードが既に保存されているとします。
 
 ```javascript
-const item={name:"pen",price:100};
+function createItem(){
+return {name:"pen",price:100};
+}
 ```
 
 EditorConfigだけを有効にして、構文に基づくフォーマットを行わずに保存しても、等号やコロンの周囲に空白を追加する規則はありません。行の内部は変わらず、最終改行などの対応する設定だけが適用されます。
@@ -250,7 +252,9 @@ EditorConfigだけを有効にして、構文に基づくフォーマットを�
 Prettierでフォーマットすると、既定のセミコロン・引用符・スペース関連の設定を使用する条件では次のように整形されます。
 
 ```javascript
-const item = { name: "pen", price: 100 };
+function createItem() {
+  return { name: "pen", price: 100 };
+}
 ```
 
 これは仕様に基づく説明用の出力例です。Prettierで同じファイルを処理する際、`indent_size` や `end_of_line` などの対応項目は `.editorconfig` から読み込まれます。ただし、Prettier固有の設定が同じ項目を指定している場合はそちらが優先されます。例えば `.prettierrc` に次の設定がある場合、フォーマット結果のインデント幅は4です。
@@ -261,13 +265,21 @@ const item = { name: "pen", price: 100 };
 }
 ```
 
+同じ入力コードに対して、上記の `.prettierrc` を追加した場合のPrettierの出力例は次のとおりです。
+
+```javascript
+function createItem() {
+    return { name: "pen", price: 100 };
+}
+```
+
 EditorConfig対応エディターの新規入力では2、Prettierによる整形では4となり得ます。両者で同じ幅を使うなら、Prettier側で重複して指定せずEditorConfigの値を利用するか、両方の値を一致させます。Prettierの設定探索はプロジェクトルートで止まるなど、標準仕様と異なる点もあります。
 
 参考：[Prettierの設定とEditorConfig](https://prettier.io/docs/configuration#editorconfig)
 
 ### EditorConfigとリンターを組み合わせる場合
 
-未使用の変数や言語固有の規則違反を検出することは、EditorConfigの標準プロパティの責務ではありません。例えばJavaScriptの未使用変数を検出したい場合は、ESLintで該当する規則を有効にします。
+未使用の変数や言語固有の規則違反を検出することは、EditorConfigの標準プロパティの責務ではありません。例えばJavaScriptの `const unused = 1;` がモジュール内で一度も参照されず、ESLintの `no-unused-vars` が有効なら、未使用変数として検出されます。EditorConfig対応機能でこの行を保存しても、標準プロパティだけでは未使用変数の診断は行われません。
 
 EditorConfig対応機能でインデントや最終改行を揃えても、リンターが検出する問題が解消されたとは限りません。反対に、リンターだけを導入しても、エディター間で編集規則が共有されるとは限りません。コードの検査が必要なプロジェクトでは、編集規則の共有と検査を別の処理として利用します。
 

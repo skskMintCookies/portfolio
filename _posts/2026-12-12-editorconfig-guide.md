@@ -13,7 +13,7 @@ tags:
 
 EditorConfigは、エディターやIDE（統合開発環境）が異なっていても、インデント（行頭の字下げ）や改行コード、文字コードなどの編集規則をプロジェクト単位で共有するための仕組みです。特定のプログラミング言語やフレームワークではありません。
 
-使い方は、プロジェクトに `.editorconfig` という名前のテキストファイルを置き、利用するツールのEditorConfig対応機能を有効にするというものです。設定ファイルそのものは実行されず、対応ツールが読み込んで編集・保存・整形などに利用します。
+使い方は、プロジェクトに `.editorconfig` という名前のテキストファイルを置き、利用するツールのEditorConfig対応機能を有効にするというものです。設定ファイルそのものは実行されず、対応ツールが読み込んで編集・保存・整形などに利用します。まず利用したい場合は、[設定例](#editorconfig-example)と[基本の導入手順](#editorconfig-setup)を参照してください。導入前後の差まで検証する場合は、[比較検証の手順](#editorconfig-verification)を利用します。
 
 ## EditorConfigは何のために使うのか
 
@@ -43,6 +43,7 @@ CoreやPluginは別のソフトウェアとして提供される場合と、エ�
 根拠：[EditorConfig Specification — Terminology](https://spec.editorconfig.org/#terminology)
 
 ## .editorconfigの設定例と適用結果
+{: #editorconfig-example }
 
 説明用のプロジェクトでは、UTF-8、LF、スペース4個を共通規則とします。JavaScriptとJSONはスペース2個、Markdownは行末空白を保持し、Makefileはタブを使用する規則にします。プロジェクトのルートディレクトリ（最上位のフォルダー）に次のファイルを配置します。
 
@@ -111,16 +112,33 @@ EditorConfigの標準設定は、プログラミング言語の構文を解析�
 ただし、PythonのインデントやMakefileのレシピ行など、空白が文法上の意味を持つ場合は言語の規則を優先します。設定値を変更しても言語の文法は変わりません。ツール固有の言語別プロパティについては「標準仕様とツール独自の拡張設定」で説明します。
 
 ## .editorconfigの導入方法と動作確認
+{: #editorconfig-setup }
 
-Visual Studio Codeで、設定の追加前後に同じ操作を行い、EditorConfigによる変化を確認します。既存プロジェクトの設定は変更せず、新しい説明用フォルダーを使用します。
+基本の導入に必要なのは、対応機能と設定ファイルです。Visual Studio Code（以下、VS Code）を例に説明しますが、内蔵機能で対応するエディターでは拡張機能のインストールは不要です。VS Codeがインストール済みで、フォルダーとファイルを作成・保存できることを前提とします。
+
+### 基本の導入手順
+
+1. VS CodeのActivity Barにある Extensions を開き、検索欄に `@id:editorconfig.editorconfig` と入力します。EditorConfig拡張機能を選択し、Install をクリックします。既に導入済みなら有効であることを確認します。
+2. 新規の `editorconfig-demo` フォルダーを作成して File → Open Folder で開きます。Explorerでフォルダー直下に `.editorconfig` を作成し、[設定例](#editorconfig-example)の全文を貼り付け、UTF-8で保存します。既存プロジェクトへ導入する場合は、そのルートにプロジェクトの規約に合う設定を記述します。
+3. 説明用フォルダーに空の `sample.txt` と `src/app.js` を作成します。`src` は先にフォルダーを作成してください。各ファイルを開き、行頭でTabキーを押して文字を入力します。`sample.txt` はスペース4個、`src/app.js` はスペース2個になり、ステータスバーのインデント設定もそれぞれ4と2になることを確認します。
+4. `sample.txt` に内容を入力してから File → Save で保存し、ステータスバーでLFとUTF-8を確認します。保存時の行末空白の削除と最終改行の追加も確認します。
+
+意図したファイルごとの設定と保存結果が得られれば、基本の導入は終了です。共同開発では `.editorconfig` をGitで管理し、各開発者が利用するツールの対応機能を有効にします。設定だけが共有され、拡張機能が自動で導入されるわけではありません。
+
+別のフォーマッターが同じ操作結果を生んでいる場合など、基本手順だけではEditorConfigによる変化か判定できないことがあります。その場合や導入前後の差を調べたい場合に限り、次の検証を行います。通常の利用には検証用プロファイルやVS Code専用のワークスペース設定は不要です。
+
+### 任意：設定追加前後を比較する検証手順
+{: #editorconfig-verification }
+
+VS Codeで設定の追加前後に同じ操作を行い、EditorConfigによる変化を確認します。基本手順とは独立した、新しい説明用フォルダー `editorconfig-check` を使用します。既存プロジェクトの設定は変更しません。
 
 開始条件はVisual Studio Codeがインストール済みで、拡張機能を取得できること、作業フォルダーを作成・保存できることです。設定の比較では、対象フォルダーより上のディレクトリに `.editorconfig` が存在しない場所を選んでください。
 
-### 1. 検証環境を作成する
+#### 1. 検証環境を作成する
 
-任意の作業場所に `editorconfig-demo` フォルダーを作成します。Visual Studio Codeの File → Open Folder でそのフォルダーを開きます。
+任意の作業場所に `editorconfig-check` フォルダーを作成します。Visual Studio Codeの File → Open Folder でそのフォルダーを開きます。
 
-既存の拡張機能や個人設定の影響を分離するため、左下の Manage（歯車）から Profiles を開き、New Profile を選択します。名前を `EditorConfig Demo` とし、Copy from で Empty Profile を選択して作成し、そのプロファイルを使用します。空のプロファイルには個人の設定や追加拡張機能が引き継がれません。既存プロファイルには変更を加えません。
+既存の拡張機能や個人設定の影響を分離するため、左下の Manage（歯車）から Profiles を開き、New Profile を選択します。名前を `EditorConfig Check` とし、Copy from で Empty Profile を選択して作成し、そのプロファイルを使用します。Empty Profileは個人設定や追加拡張機能をコピーしない方式です。Createで作成し、現在のプロファイル名が `EditorConfig Check` であることを確認します。既存プロファイルには変更を加えません。
 
 Command Palette（View → Command Palette）で Preferences: Open Workspace Settings (JSON) を実行し、新規フォルダーのワークスペース設定に次の内容を保存します。
 
@@ -142,7 +160,7 @@ Command Palette（View → Command Palette）で Preferences: Open Workspace Set
 }
 ```
 
-保存先は `editorconfig-demo/.vscode/settings.json` です。これは比較用のVS Code固有設定であり、通常のEditorConfig導入に必須ではありません。
+保存先は `editorconfig-check/.vscode/settings.json` です。これは比較用のVS Code固有設定であり、通常のEditorConfig導入に必須ではありません。
 
 | 設定の目的 | 比較の開始条件 |
 | --- | --- |
@@ -154,7 +172,7 @@ Command Palette（View → Command Palette）で Preferences: Open Workspace Set
 
 参考：[VS Code — Profiles](https://code.visualstudio.com/docs/configure/profiles)、[User and workspace settings](https://code.visualstudio.com/docs/configure/settings)
 
-### 2. EditorConfig対応機能を有効にする
+#### 2. EditorConfig対応機能を有効にする
 
 Activity Barの Extensions を開き、検索欄に `@id:editorconfig.editorconfig` と入力します。EditorConfig拡張機能を選択し、Install をクリックします。インストール済みの場合は有効であることを確認します。
 
@@ -162,23 +180,23 @@ Activity Barの Extensions を開き、検索欄に `@id:editorconfig.editorconf
 
 参考：[VS Code公式の拡張機能導入手順](https://code.visualstudio.com/docs/configure/extensions/extensions)、[EditorConfig拡張機能](https://github.com/editorconfig/editorconfig-vscode/tree/v0.18.1)
 
-### 3. 設定ファイルを作成する前の結果を確認する
+#### 3. 設定ファイルを作成する前の結果を確認する
 
 Explorerから `sample.txt` と `src/app.js` を作成します。後者は `src` フォルダーを作成してから、その中に保存します。
 
 - `src/app.js` の空の行頭でTabキーを1回押し、`let value = 1;` と入力して保存します。先頭にスペース4個が入り、ステータスバーのインデント幅が4であることを確認します。
-- `sample.txt` には `hello` に続けてスペース2個を入力します。Enterキーを押さずに File → Save で保存します。行末のスペースが残り、最終改行がないことを確認します。ステータスバーの改行コードはCRLFです。
+- `sample.txt` に `hello` と入力してEnterキーを1回押し、2行目に `world` とスペース2個を入力します。2行目の末尾ではEnterキーを押さずに File → Save で保存します。2行目の末尾にスペース2個が残り、最終改行がないことを確認します。1行目の改行コードはCRLFです（ステータスバーもCRLF）。
 
 ここでワークスペース設定の値が実際に反映されていることを確認します。期待と異なる場合は、設定ファイルを追加する前に、検証用プロファイルとワークスペース設定が適用されていることを確認してください。
 
-### 4. .editorconfigを作成する
+#### 4. .editorconfigを作成する
 
-Explorerで `editorconfig-demo` の直下に `.editorconfig` を作成します。「.editorconfigの設定例と適用結果」に掲載したINI形式の設定全文を貼り付け、UTF-8で保存します。ファイル名の先頭のドットを含め、拡張子は追加しません。
+Explorerで `editorconfig-check` の直下に `.editorconfig` を作成します。「.editorconfigの設定例と適用結果」に掲載したINI形式の設定全文を貼り付け、UTF-8で保存します。ファイル名の先頭のドットを含め、拡張子は追加しません。
 
 作成後の構成は次のとおりです。
 
 ```text
-editorconfig-demo/
+editorconfig-check/
 ├── .editorconfig
 ├── .vscode/
 │   └── settings.json
@@ -189,7 +207,7 @@ editorconfig-demo/
 
 `.editorconfig` はプロジェクトの編集規則を記述するファイルです。個人の設定ファイルや拡張機能のインストール先に置く必要はありません。
 
-### 5. 設定追加後の結果を確認する
+#### 5. 設定追加後の結果を確認する
 
 比較用のワークスペース設定はそのままにし、`src/app.js` と `sample.txt` を開き直します。それぞれのテスト用ファイルの内容を選択して空にし、手順3と同じ入力と保存操作を行います。
 
@@ -205,9 +223,7 @@ editorconfig-demo/
 
 上記の追加前後の差が確認できれば、編集設定と保存処理にEditorConfigが反映されたと判定でき、導入の確認は終了です。
 
-検証用フォルダーとプロファイルは個人の開発環境から分離しています。作業を終える場合、または中断する場合は元のプロファイルを選び直してください。元のプロファイルの設定を復元する操作は不要です。通常のプロジェクトでは、利用するエディターの対応機能と `.editorconfig` だけを用意し、検証用の `.vscode/settings.json` をコピーする必要はありません。
-
-複数人で開発する場合は、プロジェクトの `.editorconfig` をソースコードとともにGitで管理します。設定は共有されますが、各開発者のエディターに対応拡張機能が自動でインストールされるわけではありません。
+検証用フォルダーとプロファイルは個人の開発環境から分離しています。作業を終える場合、または中断する場合は元のプロファイルを選び直してください。プロファイル名が元に戻ったことを確認してください。元のプロファイルの設定を復元する操作は不要です。通常のプロジェクトでは、利用するエディターの対応機能と `.editorconfig` だけを用意し、検証用の `.vscode/settings.json` をコピーする必要はありません。
 
 ## 標準プロパティの意味と選択基準
 
@@ -223,7 +239,7 @@ EditorConfig仕様0.17.2で定義されている項目は次のとおりです�
 | `charset` | `utf-8`、`utf-8-bom`、`utf-16be`、`utf-16le`、`latin1` | 文字コード |
 | `trim_trailing_whitespace` | `true`、`false` | 改行直前の空白を削除するか |
 | `insert_final_newline` | `true`、`false` | 保存時に最終改行を置くか |
-| `spelling_language` | 例：`en`、`en-US` | スペルチェックに使用する自然言語 |
+| `spelling_language` | 2文字の言語コード、または言語-地域コード（例：`en`、`en-US`） | スペルチェックに使用する自然言語 |
 
 すべての項目を指定する必要はありません。上位の設定から継承した値もなく、他のプロパティから導かれる値もない項目は、対応ツールの設定に委ねられます。たとえば `spelling_language` には仕様上の既定値がなく、プログラミング言語や文字コードを指定する項目でもありません。
 
@@ -235,7 +251,7 @@ EditorConfig仕様0.17.2で定義されている項目は次のとおりです�
 
 ### インデント：スペースとタブの違い
 
-スペースは空白文字の個数で幅が決まります。タブはタブ文字を保存し、エディターの表示設定に従って次のタブ位置まで表示します。プロジェクトの規約に合わせて選択します。Makefileの標準的なレシピ行のようにタブが文法上必要な場合、スペースで代用できないため、ファイル別にタブを指定します。
+スペースは空白文字の個数で幅が決まります。タブはタブ文字を保存し、エディターの表示設定に従って次のタブ位置まで表示します。プロジェクトの規約に合わせて選択します。Makefileの標準的なレシピ行（ビルド時に実行するコマンドの行）のようにタブが文法上必要な場合、スペースで代用できないため、ファイル別にタブを指定します。ただし、GNU Makeで `.RECIPEPREFIX` を指定した場合は別の文字をレシピ行の先頭に利用できます。
 
 | 行頭から1段字下げする設定 | 保存される文字（仕様上の例） |
 | --- | --- |
@@ -247,7 +263,7 @@ EditorConfig仕様0.17.2で定義されている項目は次のとおりです�
 
 `tab_width` は通常、数値で指定した `indent_size` から決まります。`indent_size = tab` の場合は、明示したタブ幅、またはエディター側のタブ幅に1段分を合わせます。個々のキー操作がこの規則どおりに動くかはツールの対応に依存します。
 
-設定例の4個と2個は、言語別に異なる規約を説明するための値です。既存のコーディング規約、例えばPythonプロジェクトで採用したPEP 8のような規約があるなら、その値を指定します。
+設定例の4個と2個は、言語別に異なる規約を説明するための値です。既存のコーディング規約、例えばPythonプロジェクトで [PEP 8](https://peps.python.org/pep-0008/#indentation) を採用するなら、インデント1段にスペース4個を指定します。
 
 ### 改行コードと文字コード
 
@@ -295,7 +311,7 @@ EditorConfig仕様0.17.2で定義されている項目は次のとおりです�
 
 スラッシュを含まないパターンは下位ディレクトリのファイル名にも一致します。スラッシュを含む場合は `.editorconfig` がある位置を基準にパスを照合します。Windowsでも区切り文字には `/` を使います。ファイルパスのパターンは大文字・小文字を区別します。
 
-設定ファイルはINIに似た形式です。`root` を除く設定はセクションの下に記述します。コメントは `#` または `;` で始まる独立した行に記述し、設定値の後ろには書きません。
+設定ファイルはINIに似た形式です。`.editorconfig` 自体はUTF-8で、LFまたはCRLFを使って保存します。これは設定対象のファイルに指定する `charset` や `end_of_line` の値とは別の条件です。`root` を除く設定はセクションの下に記述します。コメントは `#` または `;` で始まる独立した行に記述し、設定値の後ろには書きません。
 
 ### 下位ディレクトリで上書きする
 
@@ -453,17 +469,27 @@ function createItem() {
 }
 ```
 
+Prettierが既にローカルに導入されている場合は、上記の入力コードを `src/app.js` に保存し、プロジェクトのルートで次を実行すると整形結果を確認できます。
+
+```bash
+npx prettier src/app.js
+```
+
+`src/app.js` は整形対象のパスです。`--write` を付けていないので、ファイルを変更せず、整形したコードを標準出力に表示します。`.prettierrc` を追加する前と追加した後で同じコマンドを実行すれば、同じ入力に対する2個と4個のインデントの差を比較できます。
+
 新規入力では幅2、フォーマット時には幅4となるのは、異なる処理主体が異なる設定を採用するためです。共通の幅で整形したい場合は、Prettier側で重複して指定せずEditorConfigの値を利用するか、両方の値を一致させます。
 
 | EditorConfigの項目 | Prettierへの反映 |
 | --- | --- |
 | `indent_style` | `useTabs` |
-| `indent_size`、`tab_width` | `tabWidth`（数値の `indent_size` が指定されていればその値を利用） |
+| `indent_size`、`tab_width` | `tabWidth`（スペース使用時は数値の `indent_size` を優先。タブ使用時は `tab_width` を使用） |
 | `end_of_line` | `endOfLine` |
 | `max_line_length` | `printWidth`（折り返しの目安であり、厳密な最大行長ではない） |
 | `charset`、`insert_final_newline` | 対応する変更可能なPrettierオプションはない |
 | `trim_trailing_whitespace` | 同等のオプションはない。文字列内の空白などは構文に応じて扱う |
 | `spelling_language` | 対応するオプションはない |
+
+表はPrettierの公開オプションと、3.10.2の[設定変換の公式実装](https://github.com/prettier/prettier/blob/3.10.2/src/config/editorconfig/editorconfig-to-prettier.js)に基づきます。標準仕様ではインデント1段の幅とタブの表示幅を別々に指定できますが、Prettierでは一つの `tabWidth` に変換されるため、両者が異なる設定の全てをそのまま再現することはできません。
 
 通常のPrettier CLIはEditorConfig設定を読み込みますが、プロジェクトのルートより上には探索しません。JavaScript APIを直接利用する場合は、`prettier.resolveConfig(filePath, { editorconfig: true })` でEditorConfigも含めて設定を解決し、その結果を `prettier.format` のオプションに渡します。整形APIを呼び出すだけでCLIと同じ設定解決が自動的に行われるわけではありません。
 
@@ -504,7 +530,7 @@ EditorConfigは、特定のエディターやプログラミング言語に依�
 
 ## 参考資料
 
-2026年12月12日に確認した公式資料と、VS Code拡張機能v0.18.1の実装に基づく説明です。操作手順・比較出力は記載した条件における期待結果であり、すべての製品のGUI操作やフォーマット処理を実測したものではありません。
+2026年12月12日・13日に確認した公式資料と、VS Code拡張機能v0.18.1およびPrettier 3.10.2の実装に基づく説明です。操作手順・比較出力は記載した条件における期待結果であり、すべての製品のGUI操作やフォーマット処理を実測したものではありません。
 
 - [EditorConfig公式サイト](https://editorconfig.org/)
 - [EditorConfig Specification 0.17.2](https://spec.editorconfig.org/)

@@ -88,20 +88,36 @@ indent_size = tab
 
 ### 対応ツール
 
-エディターやIDEで編集・保存の規則を揃える場合はEditorConfig対応機能を利用します。コード全体の整形や検査を行うツールでも、対応する設定を利用できます。ツールごとに設定を利用する処理と対応プロパティが異なります。
+エディターやIDEで編集・保存の規則を揃える場合はEditorConfig対応機能を利用します。フォーマッターでも、対応する設定をコード整形に利用できます。ツールごとに設定を利用する処理、対応プロパティ、ファイルパスの照合方法が異なります。
 
 | ツール | 種類 | 利用方法と処理 |
 | --- | --- | --- |
 | [Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=editorconfig.editorconfig) | エディター | EditorConfig拡張機能を有効にし、編集・保存時に利用 |
 | [Vim](https://github.com/editorconfig/editorconfig-vim) | エディター | EditorConfigプラグインを利用（同梱されている環境では有効化） |
 | [Neovim](https://neovim.io/doc/user/plugins/#editorconfig) | エディター | 0.9以降の内蔵機能を利用 |
+| [サクラエディタ](https://github.com/sakura-editor/sakura/releases/tag/v2.4.3) | エディター | Ver.2.4.3で内蔵の簡易対応を導入。ファイル読み込み時のインデントスタイル検出を有効にして利用 |
+| [Notepad++](https://github.com/editorconfig/editorconfig-notepad-plus-plus) | エディター | EditorConfigプラグインをインストールして利用 |
 | [Visual Studio](https://learn.microsoft.com/en-us/visualstudio/ide/create-portable-custom-editor-options) | IDE | 内蔵機能で編集・コードスタイルを設定 |
 | [IntelliJ IDEA](https://www.jetbrains.com/help/idea/editorconfig.html) | IDE | 内蔵のEditorConfigプラグインを有効にし、コードスタイルを設定 |
 | [Prettier](https://prettier.io/docs/configuration#editorconfig) | フォーマッター | 対応項目をコード整形の設定として読み込む |
-| [.NETコードアナライザー](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options) | コード解析・検査 | .NET固有の設定に基づく診断 |
-| [dotnet format](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format) | コマンドラインの整形ツール | .NETプロジェクトやソリューションの整形・適合性確認 |
 
-ほかの対応ツールは[公式サイトの対応エディター一覧](https://editorconfig.org/#download)を参照してください。標準機能で対応している場合は追加プラグインを導入する必要はありません。
+ほかの対応ツールは[公式サイトの対応エディター一覧](https://editorconfig.org/#download)を参照してください。内蔵機能で対応するツールでは追加プラグインは不要ですが、内蔵されていることと標準仕様のすべてに対応することは別です。
+
+サクラエディタVer.2.4.3では、タイプ別設定の「支援」にある「ファイル読み込み時にインデントスタイルを検出して一時設定する」が有効な場合に `.editorconfig` を読み込みます。対応する編集項目は `indent_style`、`indent_size`、`tab_width` です。文字コードや改行コード、行末空白、最終改行の設定には対応していません。また、対象ファイルの拡張子を使って照合し、最初に一致したセクションでインデント設定を判断する実装のため、`[*]` による全ファイル指定や複数セクションに分けた規則の合成は標準仕様と同じようには動作しません。
+
+例えば、JavaScriptとJSONにスペース2個のインデントを適用する場合、サクラエディタでも利用するには、必要な項目を同じセクションに記述します。次はこの2種類のファイルにインデント設定を適用するための独立した設定例です。
+
+```ini
+root = true
+
+[*.{js,json}]
+indent_style = space
+indent_size = 2
+```
+
+この例は冒頭の共通設定例のすべての規則を再現するものではありません。サクラエディタの対応範囲を確認するための例です。根拠：[サクラエディタの対応仕様（PR #2279）](https://github.com/sakura-editor/sakura/pull/2279)、[Ver.2.4.3の設定解析・インデント検出の実装](https://github.com/sakura-editor/sakura/blob/v2.4.3/sakura_core/parse/DetectIndentationStyle.cpp#L76-L235)。
+
+Notepad++のEditorConfigプラグインは、公式READMEで `indent_style`、`indent_size`、`tab_width`、`end_of_line`、`trim_trailing_whitespace`、`insert_final_newline`、`charset` を対応項目として挙げています。`root` はCoreが処理します。対応する値や実際の動作についてはプラグインの実装に依存します。根拠：[EditorConfig Notepad++ Plugin — Supported properties](https://github.com/editorconfig/editorconfig-notepad-plus-plus#supported-properties)。
 
 ### 対応言語・ファイル形式
 
@@ -516,9 +532,15 @@ EditorConfigは共通設定を記述する仕組みであり、リンターは�
 | 規則に違反したコミットを拒否する | 検査結果に応じて失敗するコミット用のGitフックなど |
 | 規則に違反したPRの統合を禁止する | CIの検査と、失敗時にマージを拒否する条件 |
 
-例えば.NET SDKに含まれる `dotnet format` は.NETプロジェクトのEditorConfig設定に対応する整形処理を実行できます。`--verify-no-changes` を指定すればコードを整形せず、整形が必要な場合に非ゼロの終了コードを返すため、検査として利用できます。これは.NETの対応機能であり、他の言語のファイルに対して汎用的に同じ検査を行う機能ではありません。Gitやコンパイラーが一般にEditorConfig設定を解釈するわけでもありません。
+例えば、Prettierをローカルに導入済みのプロジェクトでは、ルートディレクトリから次のコマンドを実行して、対応するEditorConfig設定とPrettier固有設定を反映した整形結果に `src/app.js` が一致するか検査できます。
 
-根拠：[dotnet format](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-format)
+```bash
+npx prettier src/app.js --check
+```
+
+`--check` はファイルを書き換えずに整形済みかを検査するオプションです。終了コード0は整形済み、1は整形が必要、2はPrettierのエラーを表します。これはPrettierが対応するファイル形式・整形規則に対する検査であり、EditorConfigの全プロパティへの適合を検査するものではありません。Gitやコンパイラーが一般にEditorConfig設定を解釈するわけでもありません。
+
+根拠：[Prettier — CLI（--check・Exit codes）](https://prettier.io/docs/cli#--check)
 
 ## まとめ
 
@@ -539,6 +561,10 @@ EditorConfigは、特定のエディターやプログラミング言語に依�
 - [IntelliJ IDEA — EditorConfig](https://www.jetbrains.com/help/idea/editorconfig.html)
 - [EditorConfig Vim plugin](https://github.com/editorconfig/editorconfig-vim)
 - [Neovim — Builtin plugin: editorconfig](https://neovim.io/doc/user/plugins/#editorconfig)
+- [サクラエディタ Ver.2.4.3 — リリース情報](https://github.com/sakura-editor/sakura/releases/tag/v2.4.3)
+- [サクラエディタ Ver.2.4.3 — EditorConfigの実装](https://github.com/sakura-editor/sakura/blob/v2.4.3/sakura_core/parse/DetectIndentationStyle.cpp)
+- [EditorConfig Notepad++ Plugin](https://github.com/editorconfig/editorconfig-notepad-plus-plus)
 - [.NET code-style rule options](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/code-style-rule-options)
 - [Prettier — Configuration File](https://prettier.io/docs/configuration)
 - [Prettier — API](https://prettier.io/docs/api)
+- [Prettier — CLI](https://prettier.io/docs/cli)

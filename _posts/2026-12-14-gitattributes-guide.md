@@ -25,7 +25,7 @@ tags:
 | バッチファイルを作業ツリーでCRLFにする | `*.bat text eol=crlf` |
 | 特定のファイルの改行変換を禁止する | `*.png -text` |
 | 差分やマージもバイナリとして扱う | `*.png binary` |
-| 配布用アーカイブから特定のファイルを除外する | `docs export-ignore` |
+| 配布用アーカイブからルートのdocsディレクトリを除外する | `/docs export-ignore` |
 
 改行の設定例は新規登録するファイルを対象とし、ほかの属性やフィルターによる上書きがない場合です。LFは16進数の `0A`、CRLFは `0D 0A` で表されます。
 
@@ -134,7 +134,7 @@ git add -- .gitattributes app.txt run.sh run.bat logo.png
 git ls-files --eol -- app.txt run.sh run.bat logo.png
 ```
 
-`ls-files` はインデックスなどのファイル情報を取得し、`--eol` は改行判定と関連属性を表示します。テキスト3ファイルがCRLFで保存され、`logo.png` が非テキストと判定される場合の出力例です。
+`ls-files` はインデックスなどのファイル情報を取得し、`--eol` は改行判定と関連属性を表示します。テキスト3ファイルがCRLFで保存され、`core.safecrlf` によって登録が拒否されず、`logo.png` が非テキストと判定される場合の出力例です。
 
 ```text
 i/lf    w/crlf  attr/text=auto eol=lf  app.txt
@@ -188,6 +188,8 @@ git commit -m "Configure Git file attributes"
 `text=auto` は既にCRLFで登録されているファイルを通常の追加操作では変換しないことがあります。登録済みデータを正規化する必要がある場合に限り、以下の手順を使用します。過去のコミットを変更する操作ではありません。
 
 ### 手順1：既存の状態を確認する
+
+リポジトリのルートディレクトリで実行します。ルートが不明な場合は、[新規ファイルの導入手順](#setup)と同様に `git rev-parse --show-toplevel` で確認して移動します。
 
 ```sh
 git status --short
@@ -474,11 +476,10 @@ git ls-files -u -- sample.dat
 配布用のアーカイブには不要でもリポジトリでは管理したいファイルに使用します。例えば `docs` ディレクトリを配布物から除外する場合です。
 
 ```text
-docs export-ignore
-docs/** export-ignore
+/docs export-ignore
 ```
 
-属性ファイルをコミットした後、次のコマンドで現在のコミットからZIPを生成します。
+先頭の `/` は、ルートにある属性ファイルから見た `docs` パスに一致させる指定です。`git archive` は除外属性が設定されたディレクトリ自体を収録しないため、配下のファイルに同じ属性を別途指定する必要はありません。属性ファイルをコミットした後、次のコマンドで現在のコミットからZIPを生成します。
 
 ```sh
 git archive --format=zip --output=release.zip HEAD
@@ -541,7 +542,7 @@ Gitへの登録形式とチェックアウト形式を共有するには `.gitat
 
 ## 参考資料
 
-Git公式ドキュメントとGit 2.47.3のソースコードを参照しています。動作比較はLinux上のGit 2.47.3の隔離された検証用リポジトリで実施しました。改行の比較ではインデックスの内容と新規展開したバイト列を確認し、非テキストのテストにはNULとCRLFを含むデータを使用しました。差分・マージ・アーカイブ除外・フィルター・UTF-16LE変換も個別に検証しています。EditorConfigの保存動作は仕様に基づく条件付き説明で、特定エディターやWindows上での実測ではありません。
+2026年12月14日にGit公式ドキュメントを確認しました。Git 2.47.3の実装では、`convert.c` の `convert_to_git`、`convert_to_working_tree_ca_internal` が登録・展開時の変換処理を、`attr.c` の `prepare_attr_stack` と `fill` が属性の優先順位と解決を処理しています。動作比較はLinux上のGit 2.47.3の隔離された検証用リポジトリで実施しました。改行の比較ではインデックスの内容と新規展開したバイト列を確認し、非テキストのテストにはNULとCRLFを含むデータを使用しました。差分・マージ・アーカイブ除外・フィルター・UTF-16LE変換も個別に検証しています。EditorConfigの保存動作は仕様に基づく条件付き説明で、特定エディターやWindows上での実測ではありません。
 
 - [Git — gitattributes](https://git-scm.com/docs/gitattributes)
 - [Git — git-check-attr](https://git-scm.com/docs/git-check-attr)

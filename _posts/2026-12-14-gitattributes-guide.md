@@ -12,10 +12,11 @@ tags:
 ---
 
 ## 設定例と選択基準
+{: #line-ending-scope}
 
 Git でファイルを登録するときの改行コードと、登録されたファイルを取り出すときの改行コードをプロジェクト単位で指定するには、リポジトリの最上位ディレクトリに `.gitattributes` を作成します。
 
-改行には LF（Line Feed、1バイトの `0A`）と CRLF（Carriage Return と Line Feed、2バイトの `0D 0A`）などの表現があります。画面上では同じ改行でも、ファイルに記録されているデータは異なります。
+改行には LF（Line Feed）と CRLF（Carriage Return と Line Feed の組み合わせ）などの表現があります。例えば UTF-8 では LF は `0A` の1バイト、CRLF は `0D 0A` の2バイトで記録されます。画面上では同じ改行でも、ファイルに記録されているデータは異なります。
 
 新規に登録する、改行を含む通常のテキストファイルに対する設定を、目的別に比較します。ほかの属性や変換処理による上書きがなく、登録時の変換が拒否されない場合の結果です。
 
@@ -158,7 +159,7 @@ third
 
 画像や ZIP など、行単位の自動結合に適さない形式を明示的に扱う場合には、例えば `*.png binary` や `*.zip binary` を設定します。改行変換だけを禁止し、テキスト差分や結合の扱いは維持したい場合には `-text` を選びます。
 
-`binary` はファイルを Git の管理対象から除外したり、別途指定されたフィルターによる変換まで禁止したりする設定ではありません。
+`binary` はファイルを Git の管理対象から除外したり、別途指定されたフィルターによる変換まで禁止したりする設定ではありません。差分と結合の仕様は [gitattributes の diff・merge の説明](https://git-scm.com/docs/gitattributes#_generating_diff_text) に記載されています。
 
 ### 複数の設定が一致する場合の優先順位
 
@@ -230,7 +231,7 @@ file:.git/config    true
 | warn | 元の改行に戻せない変換を警告するが許可する |
 | true | 元の改行に戻せない変換を拒否する |
 
-未設定の場合は何も表示されず、コマンドの終了コードは1です。現在の設定が `true` の場合でも、この段階で永続設定を変更する必要はありません。意図した変換を実行する方法は手順4で説明します。
+未設定の場合は何も表示されず、コマンドの終了コードは1です。現在の設定が `true` の場合でも、この段階で永続設定を変更する必要はありません。意図した変換を実行する方法は [ファイルの登録](#stage-files) に掲載しています。
 
 設定値の意味は [git-config の core.safecrlf](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresafecrlf) に定義されています。
 
@@ -281,6 +282,7 @@ data.bin: merge: unset
 結果が意図と異なる場合は、設定の優先順位を確認して規則を修正します。各属性の出力形式は [git-check-attr の公式マニュアル](https://git-scm.com/docs/git-check-attr) に記載されています。
 
 ### 4. ファイルをコミット対象に登録する
+{: #stage-files}
 
 `core.safecrlf` が未設定・`false`・`warn` の場合は、次のコマンドを実行します。
 
@@ -304,7 +306,13 @@ git -c core.safecrlf=false add -- .gitattributes build.sh build.bat notes.txt da
 
 `-c` は Git 全体のオプションであり、後続の一回のコマンドに限って設定値を上書きします。この場合は、明示的に選んだ改行の変換を登録時にだけ許可します。`.git/config` やユーザーの設定ファイルは変更されないため、成功・失敗にかかわらず設定を復元する操作は不要です。
 
-元が `true` だった場合は、手順1の `git config get --show-origin core.safecrlf` を再実行し、値と設定元が変化していないことを確認します。
+元が `true` だった場合は、次のコマンドを再実行し、値と設定元が変化していないことを確認します。
+
+```bash
+git config get --show-origin core.safecrlf
+```
+
+コマンド単位で指定する設定の有効範囲は [git の -c オプション](https://git-scm.com/docs/git#Documentation/git.txt--cltnamegtltvaluegt) に記載されています。
 
 ### 5. 登録された改行コードと内容を確認する
 
@@ -379,14 +387,13 @@ git status --short
 ```bash
 git status --short
 git ls-files --eol -- build.sh notes.txt
-git config get --show-origin core.safecrlf
 ```
 
-作業中の変更がなく、再正規化の対象が `i/crlf` または `i/mixed` であることを確認します。既に LF の対象は除外して構いません。`core.safecrlf` の値は、設定ファイルの登録や再正規化を拒否する可能性があるかの判断に使用します。
+作業中の変更がなく、再正規化の対象が `i/crlf` または `i/mixed` であることを確認します。既に LF の対象は除外して構いません。
 
 ### 2. 設定を保存して対象を確認する
 
-[基本手順](#initial-setup) の設定例と同じ規則を `.gitattributes` に保存します。既存の規則がある場合は、必要な変更を行い、関係のない属性は維持します。
+[冒頭の設定例](#line-ending-scope) と同じ規則を `.gitattributes` に LF で保存します。既存の規則がある場合は、必要な変更を行い、関係のない属性は維持します。
 
 ```text
 * text=auto eol=lf
@@ -414,7 +421,7 @@ git add --renormalize -- build.sh notes.txt
 
 `--renormalize` は登録済みのファイルに対する登録時の変換処理を再実行し、インデックスに結果を登録します。`--` 以降のパスで対象を限定しています。未登録のファイルを新しく登録するオプションではありません。
 
-Git 2.47.3 で、先の設定を使って CRLF のまま記録されていたテキストを再正規化すると、`i/crlf` が `i/lf` になりました。作業ディレクトリの元の CRLF は変更されませんでした。
+Git 2.47.3 で、先の設定を使って CRLF のまま記録されていたテキストを再正規化すると、`i/crlf` が `i/lf` になりました。作業ディレクトリの元の CRLF は変更されませんでした。この再正規化の操作は `core.safecrlf=true`、`false`、`warn` の各設定で成功しました。
 
 再正規化の対象がプロジェクト全体の登録済みファイルである場合には、対象パスの代わりにルートを表す `.` を指定する方法もあります。対象の範囲が限定される場合には、例のようにパスを指定します。[git-add の --renormalize](https://git-scm.com/docs/git-add) に処理対象と変換の仕様が記載されています。
 
@@ -458,7 +465,7 @@ git status --short
 
 | 条件 | 使用する形式 |
 | --- | --- |
-| `eol` 属性が有効 | 属性の値 |
+| `eol` 属性が有効 | 属性の値（LF または CRLF） |
 | 属性なし、`core.autocrlf=true` | CRLF |
 | 属性なし、`core.autocrlf=input` | LF（取り出し時の変換なし） |
 | 上記以外でテキストとして正規化 | `core.eol`。既定は native |

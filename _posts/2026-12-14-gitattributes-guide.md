@@ -17,7 +17,7 @@ tags:
 
 リポジトリ内のテキストファイルをLFで管理し、作業ディレクトリでも原則としてLFを使用する場合は、リポジトリのルート（最上位のディレクトリ）に `.gitattributes` を作成します。次は、シェルスクリプト、CRLFを必要とするバッチファイル、PNG画像を含むプロジェクトの設定例です。
 
-```gitattributes
+```text
 * text=auto eol=lf
 *.sh text eol=lf
 *.bat text eol=crlf
@@ -52,14 +52,6 @@ git rev-parse --show-toplevel
 `rev-parse` はGitの参照やリポジトリに関する情報を取得するコマンドです。`--show-toplevel` は作業ツリーのルートの絶対パスを表示します。表示されたディレクトリをエディターで開き、ターミナルもそのディレクトリに移動します。設定やファイルは変更されません。
 
 そのルートに `.gitattributes` という名前で、冒頭の設定例をUTF-8のテキストファイルとして保存します。`.gitattributes.txt` など別の名前ではGitはこのファイルを属性設定として読み込みません。
-
-すべてのテキストをLFにする必要がなく、シェルスクリプトだけをLFにしたい場合は、冒頭の設定全体ではなく次の1行を使用します。
-
-```gitattributes
-*.sh text eol=lf
-```
-
-この場合、ほかのファイルの扱いは別の属性設定や個々のGit設定に従います。
 
 ### 手順2：属性の適用結果を確認する
 
@@ -141,6 +133,16 @@ git commit -m "Configure Git file attributes"
 
 ---
 
+## シェルスクリプトだけをLFにする場合
+
+すべてのテキストをLFに統一する要件がなく、シェルスクリプトだけをLFで使用したい場合は、冒頭の4行の代わりに次の設定を採用します。
+
+```text
+*.sh text eol=lf
+```
+
+基本手順と同じ場所に保存し、手順2では `run.sh` の `text: set` と `eol: lf` を確認します。ほかのファイルの属性は未指定となり、別の属性設定や個々のGit設定に従います。手順3・4では対象ファイルを `.gitattributes` と `run.sh` に限定します。インデックス上で `run.sh` が `i/lf` になっていることを確認し、コミットを作成すれば導入は完了です。
+
 ## Gitが改行コードを変換する仕組み
 
 `.gitattributes` はエディターの保存処理ではなく、Gitが作業ツリーとリポジトリの間でファイルの内容を扱う際に参照します。
@@ -183,7 +185,7 @@ git commit -m "Configure Git file attributes"
 | `*.png -text` | 無効 | `diff` の設定や内容の判定に従う | `merge` の設定に従う |
 | `*.png binary` | 無効 | バイナリとして扱う | 自動的に内容を統合せず、競合を報告する |
 
-`binary` は `-text -diff -merge` に相当します。両方を指定する必要はありません。また、`binary` はGit LFSを有効にする指定でも、ファイルを管理対象から外す指定でもありません。
+`binary` は `-text -diff -merge` に相当します。マージ競合が起きた場合には現在のブランチの内容が暫定的に作業ファイルへ残り、競合の解決は利用者が行います。片方のブランチだけに変更がある場合など、ファイル単位のマージが不要な場合は競合になるとは限りません。両方を指定する必要はありません。また、`binary` はGit LFSを有効にする指定でも、ファイルを管理対象から外す指定でもありません。
 
 ### ファイルパスのパターン
 
@@ -268,17 +270,17 @@ end_of_line = lf
 
 `.gitattributes` の該当部分：
 
-```gitattributes
+```text
 *.sh text eol=lf
 ```
 
 | 使用する設定 | CRLFで保存しようとした場合 | Gitへの新規登録 |
 | --- | --- | --- |
-| `.editorconfig` のみ | 対応ツールならLFで保存 | 他のGit設定に依存 |
+| `.editorconfig` のみ | 対応ツールならLFで保存 | LF |
 | `.gitattributes` のみ | エディターの設定に依存 | LF |
 | 両方 | 対応ツールならLFで保存 | LF |
 
-この比較では、エディターの設定がCRLFで、EditorConfig対応機能が設定された改行を保存時に適用するものとします。EditorConfigがない場合もエディターの個人設定がLFであれば保存結果は同じですが、プロジェクト側からその規則を共有できません。`.gitattributes` だけでは、Gitへの登録前にローカルでシェルスクリプトを実行する際の改行は保証されません。
+この比較では、エディターの設定がCRLFで、EditorConfig対応機能が設定された改行を保存時に適用するものとします。Gitには改行変換以外のフィルターを設定しておらず、ファイルは新規登録するものとします。LFで保存できた場合は、属性を指定しなくても登録時の改行はLFになります。ただし、後で別のGit環境でチェックアウトするときに、属性がなければCRLFに変換される場合があります。EditorConfigがない場合もエディターの個人設定がLFであれば保存結果は同じですが、プロジェクト側からその規則を共有できません。`.gitattributes` だけでは、Gitへの登録前にローカルでシェルスクリプトを実行する際の改行は保証されません。
 
 一方、`.gitignore` に `run.sh` と記述すると未追跡の `run.sh` を通常の追加対象から外します。改行形式を制御する目的には使用しません。
 
@@ -302,7 +304,7 @@ EditorConfigの設定項目や対応ツールについては、[EditorConfigの�
 | `merge` | ファイル内容のマージ | `*.dat -merge` |
 | `export-ignore` | `git archive` で生成するアーカイブへの収録 | `docs/** export-ignore` |
 | `filter` | Gitへの登録時・展開時の内容変換 | `*.dat filter=custom` |
-| `working-tree-encoding` | 作業ツリーとGit内部の文字コード変換 | `*.ps1 text working-tree-encoding=UTF-16LE eol=crlf` |
+| `working-tree-encoding` | 作業ツリーとGit内部の文字コード変換 | `*.txt text working-tree-encoding=UTF-16LE eol=crlf` |
 
 これらはそれぞれ独立した処理を指定します。例えば `export-ignore` はGitの追跡を解除するのではなく、アーカイブの生成時に対象パスを除外します。`filter=custom` だけでは変換処理は定義されず、対応するフィルタードライバーをGit設定に登録する必要があります。文字コード変換も対象ファイルの実際のエンコーディングやクライアントの対応状況に合う場合にだけ使用します。改行を統一するためにこれらを追加する必要はありません。
 
@@ -314,7 +316,7 @@ EditorConfigの設定項目や対応ツールについては、[EditorConfigの�
 
 ## 参考資料
 
-2026年12月14日に確認したGit公式ドキュメントに基づく説明です。改行の比較はLinux上のGit 2.47.3の隔離された検証用リポジトリで、`core.autocrlf` の3つの設定を独立して試し、インデックスの改行と新規に展開したファイルのバイト列を確認した結果に基づいています。ファイル名やプロジェクト構成は説明用の例です。Windows上での実行結果を記録したものではありません。
+2026年12月14日に確認したGit公式ドキュメントに基づく説明です。改行の比較はLinux上のGit 2.47.3の隔離された検証用リポジトリで、`core.autocrlf` の3つの設定を独立して試し、インデックスの改行と新規に展開したファイルのバイト列を確認した結果に基づいています。ファイル名やプロジェクト構成は説明用の例です。検証には実際のPNG画像ではなく、NULとCRLFを含むバイナリのテストデータを使用しました。Windows上での実行結果を記録したものではありません。
 
 - [Git — gitattributes](https://git-scm.com/docs/gitattributes)
 - [Git — git-check-attr](https://git-scm.com/docs/git-check-attr)
@@ -322,3 +324,6 @@ EditorConfigの設定項目や対応ツールについては、[EditorConfigの�
 - [Git — git-config](https://git-scm.com/docs/git-config)
 - [Git — git-add](https://git-scm.com/docs/git-add)
 - [Git — gitignore](https://git-scm.com/docs/gitignore)
+- [Git — git-rev-parse](https://git-scm.com/docs/git-rev-parse)
+- [Git — git-diff](https://git-scm.com/docs/git-diff)
+- [Git — git-commit](https://git-scm.com/docs/git-commit)

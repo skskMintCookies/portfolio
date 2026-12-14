@@ -13,7 +13,7 @@ tags:
 
 EditorConfigは、エディターやIDE（統合開発環境）が異なっていても、インデント（行頭の字下げ）や改行コード、文字コードなどの編集規則をプロジェクト単位で共有するための仕組みです。特定のプログラミング言語やフレームワークではありません。
 
-使い方は、プロジェクトに `.editorconfig` という名前のテキストファイルを置き、利用するツールのEditorConfig対応機能を有効にするというものです。設定ファイルそのものは実行されず、対応ツールが読み込んで編集・保存・整形などに利用します。導入する場合は、[設定例](#editorconfig-example)と[基本の導入手順](#editorconfig-basic-setup)を参照してください。導入前後の差まで検証する場合は、[設定追加前後を比較する検証手順](#editorconfig-verification)に進んでください。
+使い方は、プロジェクトに `.editorconfig` という名前のテキストファイルを置き、利用するツールのEditorConfig対応機能を有効にするというものです。設定ファイルそのものは実行されず、対応ツールが読み込んで編集・保存・整形などに利用します。具体的な設定内容と導入方法は、[設定例](#editorconfig-example)と[基本の導入手順](#editorconfig-basic-setup)で解説しています。設定の導入前後で動作がどのように変わるかを確認する方法は、[設定追加前後を比較する検証手順](#editorconfig-verification)で解説しています。
 
 ## EditorConfigは何のために使うのか
 
@@ -47,7 +47,7 @@ CoreやPluginは別のソフトウェアとして提供される場合と、エ�
 
 説明用のプロジェクトでは、UTF-8、LF、スペース4個を共通規則とします。JavaScriptとJSONはスペース2個、Markdownは行末空白を保持し、Makefileはタブを使用する規則にします。`.editorconfig` はプロジェクトのルートディレクトリ（最上位のフォルダー）に配置します。
 
-各設定項目の意味や指定できる値、プロジェクトに適した設定値の選び方については、[標準プロパティの意味と選択基準](#editorconfig-standard-properties)を参照してください。
+各設定項目の意味、指定できる値、プロジェクトに適した設定値の選び方は、[標準プロパティの意味と選択基準](#editorconfig-standard-properties)で解説しています。
 
 ```ini
 root = true
@@ -103,7 +103,7 @@ indent_size = tab
 | [IntelliJ IDEA](https://www.jetbrains.com/help/idea/editorconfig.html) | IDE | 内蔵のEditorConfigプラグインを有効にし、コードスタイルを設定 |
 | [Prettier](https://prettier.io/docs/configuration#editorconfig) | フォーマッター | 対応項目をコード整形の設定として読み込む |
 
-ほかの対応ツールは[公式サイトの対応エディター一覧](https://editorconfig.org/#download)を参照してください。内蔵機能で対応するツールでは追加プラグインは不要ですが、内蔵されていることと標準仕様のすべてに対応することは別です。
+ほかの対応ツールは[公式サイトの対応エディター一覧](https://editorconfig.org/#download)に掲載されています。内蔵機能で対応するツールでは追加プラグインは不要ですが、内蔵されていることと標準仕様のすべてに対応することは別です。
 
 サクラエディタVer.2.4.3では、タイプ別設定の「支援」にある「ファイル読み込み時にインデントスタイルを検出して一時設定する」が有効な場合に `.editorconfig` を読み込みます。対応する編集項目は `indent_style`、`indent_size`、`tab_width` です。文字コードや改行コード、行末空白、最終改行の設定には対応していません。また、[Ver.2.4.3の設定解析・インデント検出の実装](https://github.com/sakura-editor/sakura/blob/v2.4.3/sakura_core/parse/DetectIndentationStyle.cpp#L76-L235)では、対象ファイルの拡張子を使って照合し、最初に一致したセクションでインデント設定を判断する実装のため、`[*]` による全ファイル指定や複数セクションに分けた規則の合成は標準仕様と同じようには動作しません。
 
@@ -117,7 +117,7 @@ indent_style = space
 indent_size = 2
 ```
 
-この例は[共通設定例](#editorconfig-example)のすべての規則を再現するものではなく、サクラエディタの対応範囲内でインデントを指定する例です。対応範囲の詳細は[サクラエディタのEditorConfig対応に関するPR #2279](https://github.com/sakura-editor/sakura/pull/2279)を参照してください。
+この例は[共通設定例](#editorconfig-example)のすべての規則を再現するものではなく、サクラエディタの対応範囲内でインデントを指定する例です。対応範囲の詳細は[サクラエディタのEditorConfig対応に関するPR #2279](https://github.com/sakura-editor/sakura/pull/2279)に記載されています。
 
 Notepad++のEditorConfigプラグインは、[公式READMEの対応プロパティ一覧](https://github.com/editorconfig/editorconfig-notepad-plus-plus#supported-properties)で `indent_style`、`indent_size`、`tab_width`、`end_of_line`、`trim_trailing_whitespace`、`insert_final_newline`、`charset` を対応項目として挙げています。`root` はCoreが処理します。対応する値や実際の動作についてはプラグインの実装に依存します。
 
@@ -127,7 +127,7 @@ EditorConfigの標準設定は、プログラミング言語の構文を解析�
 
 したがって、ある言語の専用プラグインがなくても、エディターがテキストを扱い、対象のEditorConfigプロパティに対応していれば、共通の編集規則を利用できます。画像や実行ファイルなどをテキストに変換する機能ではありません。
 
-ただし、PythonのインデントやMakefileのレシピ行など、空白が文法上の意味を持つ場合は言語の規則に合う設定値を選んでください。設定値を変更しても言語の文法は変わりません。ツール固有の言語別プロパティについては[標準仕様とツール独自の拡張設定](#editorconfig-tool-extensions)を参照してください。
+ただし、PythonのインデントやMakefileのレシピ行など、空白が文法上の意味を持つ場合は言語の規則に合う設定値を選んでください。設定値を変更しても言語の文法は変わりません。ツール固有の言語別プロパティは、[標準仕様とツール独自の拡張設定](#editorconfig-tool-extensions)で解説しています。
 
 ## .editorconfigの導入方法と動作確認
 {: #editorconfig-setup }
@@ -144,7 +144,7 @@ EditorConfigの標準設定は、プログラミング言語の構文を解析�
 
 意図したファイルごとの設定と保存結果が得られれば、基本の導入は終了です。共同開発では `.editorconfig` をGitで管理し、各開発者が利用するツールの対応機能を有効にします。設定だけが共有され、拡張機能が自動で導入されるわけではありません。
 
-別のフォーマッターが同じ操作結果を生んでいる場合など、基本手順だけではEditorConfigによる変化か判定できないことがあります。その場合や導入前後の差を調べたい場合は、[設定追加前後を比較する検証手順](#editorconfig-verification)に進んでください。通常の利用には検証用プロファイルやVS Code専用のワークスペース設定は不要です。
+別のフォーマッターが同じ操作結果を生んでいる場合など、基本手順だけではEditorConfigによる変化か判定できないことがあります。EditorConfigによる変化を確認するための比較方法は、[設定追加前後を比較する検証手順](#editorconfig-verification)で解説しています。通常の利用には検証用プロファイルやVS Code専用のワークスペース設定は不要です。
 
 ### 任意：設定追加前後を比較する検証手順
 {: #editorconfig-verification }
@@ -296,7 +296,7 @@ editorconfig-check/
 
 ### 行末空白と最終改行
 
-`trim_trailing_whitespace = true` は不要な行末空白を取り除く指定です。ただし、Markdownでは行末のスペース2個以上が強制改行を表すことがあります。そのため設定例ではMarkdownだけ `false` とし、意味を持つ空白を残します。[CommonMark仕様](https://spec.commonmark.org/0.31.2/#hard-line-breaks)を参照してください。
+`trim_trailing_whitespace = true` は不要な行末空白を取り除く指定です。ただし、[CommonMark仕様](https://spec.commonmark.org/0.31.2/#hard-line-breaks)では、行末のスペース2個以上が強制改行を表すことがあります。そのため設定例ではMarkdownだけ `false` とし、意味を持つ空白を残します。
 
 `insert_final_newline = true` は非空のファイルの最後の行も改行で終わらせる指定です。最終行に内容がある状態で別のファイルを連結する場合、改行がなければ次のファイルの先頭が同じ行に続くため、行を区切る規約を共有する意味があります。
 

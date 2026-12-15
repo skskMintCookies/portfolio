@@ -1,4 +1,9 @@
 <script>
   window.play = async () => (await import({{ '/assets/js/portfolio-minigame.js' | relative_url | jsonify }})).play();
-  console.log("%cCOOKIE FACTORY — 隠しゲームを発見！ Consoleで play() を実行。", "color: #16805c; font-weight: bold;");
+  console.log(
+    "%c🍪 COOKIE FACTORY\n%cクッキーが焼きあがりました！\n焼きたてのクッキーを、ギフトボックスへ！\n%c▶ play()",
+    "color: #f0ca8b; background-color: #242424; font-weight: bold;",
+    "color: #e7d8c4; background-color: #242424;",
+    "color: #e5a1ad; background-color: #242424; font-weight: bold;"
+  );
 </script>

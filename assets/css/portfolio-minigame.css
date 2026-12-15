@@ -2,20 +2,30 @@
   --cookie-paper: #fff8eb;
   --cookie-ink: #624733;
   --cookie-green: #37694f;
-  --cookie-tile: #ede7da;
-  --cookie-tile-border: #d1c6b3;
-  --cookie-pipe-edge: #9dafa2;
-  --cookie-pipe-body: #dce6db;
-  --cookie-pipe-gloss: #f7fbf2;
+  --cookie-tile: #f1eadb;
+  --cookie-tile-border: #d8cbb5;
+  --cookie-pipe-edge: #91b8a1;
+  --cookie-pipe-body: #d5e9da;
+  --cookie-pipe-gloss: #f8fff5;
   --cookie-active-edge: #548b70;
-  --cookie-active-body: #a5d7be;
-  --cookie-active-gloss: #e2f8e8;
+  --cookie-active-body: #92d9b8;
+  --cookie-active-gloss: #f1fff4;
   color-scheme: light;
   box-sizing: border-box;
-  inline-size: min(calc(100% - 1rem), 38rem);
-  max-inline-size: 100%;
-  max-block-size: calc(100% - 1rem);
-  margin: auto;
+  --cookie-dialog-margin: 0.5rem;
+  --cookie-min-tile: 1.5rem;
+  --cookie-lid-duration: 0.45s;
+  --cookie-ribbon-duration: 0.4s;
+  position: fixed;
+  inset: auto;
+  top: calc(var(--cookie-view-top, 0px) + var(--cookie-view-height, 100dvh) / 2);
+  left: calc(var(--cookie-view-left, 0px) + var(--cookie-view-width, 100dvw) / 2);
+  transform: translate(-50%, -50%);
+  inline-size: min(calc(var(--cookie-view-width, 100dvw) - 2 * var(--cookie-dialog-margin)), 38rem);
+  max-inline-size: none;
+  max-block-size: calc(var(--cookie-view-height, 100dvh) - 2 * var(--cookie-dialog-margin));
+  margin: 0;
+  container-type: inline-size;
   padding: clamp(0.65rem, 3vw, 1.4rem);
   overflow: auto;
   border: 1px solid #b7a489;
@@ -37,6 +47,11 @@ html[data-theme="dark"] #mint-cookie-factory {
   color-scheme: dark;
 }
 
+#mint-cookie-factory[open] {
+  display: flex;
+  flex-direction: column;
+}
+
 #mint-cookie-factory::backdrop {
   background: #262b2499;
 }
@@ -44,6 +59,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 #mint-cookie-factory .mint-cookie-header,
 #mint-cookie-factory .mint-cookie-footer {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -62,6 +78,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 }
 
 #mint-cookie-factory .mint-cookie-status {
+  flex: none;
   margin: 0.75em 0;
   color: inherit;
   overflow-wrap: anywhere;
@@ -95,13 +112,23 @@ html[data-theme="dark"] #mint-cookie-factory {
   line-height: 1;
 }
 
+#mint-cookie-factory .mint-cookie-board-frame {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  flex: 0 1 auto;
+  inline-size: 100%;
+  aspect-ratio: var(--cookie-columns) / var(--cookie-rows);
+  min-block-size: min(calc(100cqi * var(--cookie-rows) / var(--cookie-columns)), calc(var(--cookie-rows) * var(--cookie-min-tile)));
+}
+
 #mint-cookie-factory .mint-cookie-board {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--cookie-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--cookie-rows), minmax(0, 1fr));
   aspect-ratio: var(--cookie-columns) / var(--cookie-rows);
-  inline-size: 100%;
+  inline-size: min(100%, calc(100cqh * var(--cookie-columns) / var(--cookie-rows)));
   isolation: isolate;
 }
 
@@ -113,7 +140,7 @@ html[data-theme="dark"] #mint-cookie-factory {
   overflow: hidden;
   border: 0;
   border-radius: 0.3rem;
-  background: var(--cookie-tile);
+  background: radial-gradient(ellipse at 35% 20%, #ffffff26, transparent 75%), var(--cookie-tile);
   box-shadow: inset 0 0 0 1px var(--cookie-tile-border);
 }
 
@@ -145,18 +172,18 @@ html[data-theme="dark"] #mint-cookie-factory {
 
 #mint-cookie-factory .mint-cookie-pipe-edge {
   stroke: var(--cookie-pipe-edge);
-  stroke-width: 34;
+  stroke-width: 39;
 }
 
 #mint-cookie-factory .mint-cookie-pipe-body {
   stroke: var(--cookie-pipe-body);
-  stroke-width: 27;
+  stroke-width: 31;
 }
 
 #mint-cookie-factory .mint-cookie-pipe-gloss {
   stroke: var(--cookie-pipe-gloss);
-  stroke-width: 9;
-  opacity: 0.55;
+  stroke-width: 8;
+  opacity: 0.65;
 }
 
 #mint-cookie-factory .is-connected .mint-cookie-pipe-edge {
@@ -180,19 +207,61 @@ html[data-theme="dark"] #mint-cookie-factory {
   pointer-events: none;
 }
 
-#mint-cookie-factory .mint-cookie-gift-packed,
-#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-gift-open {
-  display: none;
+#mint-cookie-factory .mint-cookie-lid {
+  transform-box: view-box;
+  transform: translateY(-28%);
 }
 
-#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-gift-packed {
-  display: inline;
+#mint-cookie-factory .mint-cookie-ribbon,
+#mint-cookie-factory .mint-cookie-sparkles {
+  opacity: 0;
 }
 
-#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-ribbon {
+#mint-cookie-factory[data-cookie-phase="packing"] .mint-cookie-lid {
+  animation: mint-cookie-close-lid var(--cookie-lid-duration) ease-in-out both;
+}
+
+#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-lid {
+  transform: none;
+}
+
+#mint-cookie-factory[data-cookie-phase="packing"] [data-cookie-fill] {
+  transform-box: view-box;
+  animation: mint-cookie-fill-box var(--cookie-lid-duration) ease-in-out both;
+}
+
+#mint-cookie-factory[data-cookie-phase="packed"] [data-cookie-fill] {
+  transform-box: view-box;
+  transform: translateY(14%);
+}
+
+@keyframes mint-cookie-fill-box {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(14%);
+  }
+}
+
+#mint-cookie-factory[data-cookie-phase="packing"] .mint-cookie-ribbon {
   transform-box: fill-box;
   transform-origin: center;
-  animation: mint-cookie-tie 0.45s ease-out both;
+  animation: mint-cookie-tie var(--cookie-ribbon-duration) var(--cookie-lid-duration) ease-out both;
+}
+
+#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-ribbon,
+#mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-sparkles {
+  opacity: 1;
+}
+
+@keyframes mint-cookie-close-lid {
+  from {
+    transform: translateY(-28%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes mint-cookie-tie {
@@ -210,12 +279,3 @@ html[data-theme="dark"] #mint-cookie-factory {
   margin-block-start: 0.9rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #mint-cookie-factory .mint-cookie-pipe {
-    transition: none;
-  }
-
-  #mint-cookie-factory[data-cookie-phase="packed"] .mint-cookie-ribbon {
-    animation: none;
-  }
-}

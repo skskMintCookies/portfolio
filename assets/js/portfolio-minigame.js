@@ -1,127 +1,150 @@
-(() => {
-  "use strict";
+const BOARD_SIZE = 5;
+const CELL_SIZE = 100;
+const CENTER = CELL_SIZE / 2;
+const MIDDLE_ROW = Math.floor(BOARD_SIZE / 2);
+const START = MIDDLE_ROW * BOARD_SIZE;
+const GOAL = START + BOARD_SIZE - 1;
+const NORTH = 1;
+const EAST = 2;
+const SOUTH = 4;
+const WEST = 8;
+const ALL_DIRECTIONS = NORTH | EAST | SOUTH | WEST;
+const DIRECTIONS = [
+  { bit: NORTH, opposite: SOUTH, row: -1, col: 0, label: "上" },
+  { bit: EAST, opposite: WEST, row: 0, col: 1, label: "右" },
+  { bit: SOUTH, opposite: NORTH, row: 1, col: 0, label: "下" },
+  { bit: WEST, opposite: EAST, row: 0, col: -1, label: "左" },
+];
+const PIPE_TYPES = [NORTH | SOUTH, NORTH | EAST, NORTH | EAST | WEST];
+const TURN_DEGREES = 90;
+const TURN_DURATION_MS = 180;
+const COOKIE_POSITIONS = [
+  [32, 45],
+  [73, 44],
+  [52, 37],
+  [42, 51],
+  [64, 50],
+];
+const BEND_RADIUS = CELL_SIZE / 4;
+const COOKIE_INTERVAL_SECONDS = 0.25;
+const COOKIE_CELL_SECONDS = 0.12;
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PHASE = Object.freeze({ PLAYING: "playing", DELIVERING: "delivering", PACKING: "packing", PACKED: "packed" });
 
-  const BOARD_SIZE = 5;
-  const CELL_SIZE = 100;
-  const CENTER = CELL_SIZE / 2;
-  const MIDDLE_ROW = Math.floor(BOARD_SIZE / 2);
-  const START = MIDDLE_ROW * BOARD_SIZE;
-  const GOAL = START + BOARD_SIZE - 1;
-  const NORTH = 1;
-  const EAST = 2;
-  const SOUTH = 4;
-  const WEST = 8;
-  const ALL_DIRECTIONS = NORTH | EAST | SOUTH | WEST;
-  const DIRECTIONS = [
-    { bit: NORTH, opposite: SOUTH, row: -1, col: 0, label: "上" },
-    { bit: EAST, opposite: WEST, row: 0, col: 1, label: "右" },
-    { bit: SOUTH, opposite: NORTH, row: 1, col: 0, label: "下" },
-    { bit: WEST, opposite: EAST, row: 0, col: -1, label: "左" },
-  ];
-  const PIPE_TYPES = [NORTH | SOUTH, NORTH | EAST, NORTH | EAST | WEST];
-  const TURN_DEGREES = 90;
-  const TURN_DURATION_MS = 180;
-  const COOKIE_COUNT = 5;
-  const COOKIE_INTERVAL_SECONDS = 0.25;
-  const COOKIE_CELL_SECONDS = 0.12;
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  const PHASE = Object.freeze({ PLAYING: "playing", DELIVERING: "delivering", PACKED: "packed" });
+function choose(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
 
-  function choose(items) {
-    return items[Math.floor(Math.random() * items.length)];
+function shuffle(items) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
   }
+  return result;
+}
 
-  function shuffle(items) {
-    const result = [...items];
-    for (let index = result.length - 1; index > 0; index--) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [result[index], result[other]] = [result[other], result[index]];
-    }
-    return result;
+function neighbor(index, direction) {
+  const row = Math.floor(index / BOARD_SIZE) + direction.row;
+  const col = (index % BOARD_SIZE) + direction.col;
+  return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE ? row * BOARD_SIZE + col : null;
+}
+
+function rotate(mask) {
+  return ((mask << 1) | (mask >> (DIRECTIONS.length - 1))) & ALL_DIRECTIONS;
+}
+
+function orientations(mask) {
+  const result = [mask];
+  for (let next = rotate(mask); next !== mask; next = rotate(next)) {
+    result.push(next);
   }
+  return result;
+}
 
-  function neighbor(index, direction) {
-    const row = Math.floor(index / BOARD_SIZE) + direction.row;
-    const col = (index % BOARD_SIZE) + direction.col;
-    return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE ? row * BOARD_SIZE + col : null;
-  }
-
-  function rotate(mask) {
-    return ((mask << 1) | (mask >> (DIRECTIONS.length - 1))) & ALL_DIRECTIONS;
-  }
-
-  function orientations(mask) {
-    const result = [mask];
-    for (let next = rotate(mask); next !== mask; next = rotate(next)) {
-      result.push(next);
-    }
-    return result;
-  }
-
-  function trace(board) {
-    const parents = new Map();
-    if (board[START] & WEST) {
-      parents.set(START, null);
-      const queue = [START];
-      for (let cursor = 0; cursor < queue.length; cursor++) {
-        const index = queue[cursor];
-        for (const direction of DIRECTIONS) {
-          if (!(board[index] & direction.bit)) continue;
-          const next = neighbor(index, direction);
-          if (next === null || parents.has(next) || !(board[next] & direction.opposite)) continue;
-          parents.set(next, index);
-          queue.push(next);
-        }
-      }
-    }
-    const route = [];
-    if (parents.has(GOAL) && board[GOAL] & EAST) {
-      for (let index = GOAL; index !== null; index = parents.get(index)) {
-        route.push(index);
-      }
-      route.reverse();
-    }
-    return { connected: new Set(parents.keys()), route };
-  }
-
-  function buildSolvedBoard() {
-    const visited = new Set([START]);
-    const route = [START];
-
-    function findRoute(index) {
-      if (index === GOAL) return true;
-      for (const direction of shuffle(DIRECTIONS)) {
+function trace(board) {
+  const parents = new Map();
+  if (board[START] & WEST) {
+    parents.set(START, null);
+    const queue = [START];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const index = queue[cursor];
+      for (const direction of DIRECTIONS) {
+        if (!(board[index] & direction.bit)) continue;
         const next = neighbor(index, direction);
-        if (next === null || visited.has(next)) continue;
-        visited.add(next);
-        route.push(next);
-        if (findRoute(next)) return true;
-        route.pop();
+        if (next === null || parents.has(next) || !(board[next] & direction.opposite)) continue;
+        parents.set(next, index);
+        queue.push(next);
       }
-      return false;
     }
+  }
+  const route = [];
+  if (parents.has(GOAL) && board[GOAL] & EAST) {
+    for (let index = GOAL; index !== null; index = parents.get(index)) {
+      route.push(index);
+    }
+    route.reverse();
+  }
+  return { connected: new Set(parents.keys()), route };
+}
 
-    findRoute(START);
-    const board = Array.from({ length: BOARD_SIZE ** 2 }, () => choose(orientations(choose(PIPE_TYPES))));
-    route.forEach((index, position) => {
-      const previous = route[position - 1];
-      const next = route[position + 1];
-      const inlet = position === 0 ? WEST : DIRECTIONS.find((direction) => neighbor(index, direction) === previous).bit;
-      const outlet = position === route.length - 1 ? EAST : DIRECTIONS.find((direction) => neighbor(index, direction) === next).bit;
-      board[index] = inlet | outlet;
-    });
-    const branch = choose(route);
-    board[branch] |= choose(DIRECTIONS.filter((direction) => !(board[branch] & direction.bit))).bit;
-    return board;
+function buildSolvedBoard() {
+  const visited = new Set([START]);
+  const route = [START];
+
+  function findRoute(index) {
+    if (index === GOAL) return true;
+    for (const direction of shuffle(DIRECTIONS)) {
+      const next = neighbor(index, direction);
+      if (next === null || visited.has(next)) continue;
+      visited.add(next);
+      route.push(next);
+      if (findRoute(next)) return true;
+      route.pop();
+    }
+    return false;
   }
 
-  function scrambleBoard(solved) {
-    const board = solved.map((mask) => choose(orientations(mask)));
-    if (trace(board).route.length) {
-      board[START] = choose(orientations(board[START]).filter((mask) => !(mask & WEST)));
-    }
-    return board;
+  findRoute(START);
+  const board = Array.from({ length: BOARD_SIZE ** 2 }, () => choose(orientations(choose(PIPE_TYPES))));
+  route.forEach((index, position) => {
+    const previous = route[position - 1];
+    const next = route[position + 1];
+    const inlet = position === 0 ? WEST : DIRECTIONS.find((direction) => neighbor(index, direction) === previous).bit;
+    const outlet = position === route.length - 1 ? EAST : DIRECTIONS.find((direction) => neighbor(index, direction) === next).bit;
+    board[index] = inlet | outlet;
+  });
+  const branch = choose(route);
+  board[branch] |= choose(DIRECTIONS.filter((direction) => !(board[branch] & direction.bit))).bit;
+  return board;
+}
+
+function scrambleBoard(solved) {
+  const board = solved.map((mask) => choose(orientations(mask)));
+  if (trace(board).route.length) {
+    board[START] = choose(orientations(board[START]).filter((mask) => !(mask & WEST)));
   }
+  return board;
+}
+
+async function initialize() {
+  const markupUrl = new URL("../html/portfolio-minigame.html", import.meta.url);
+  const response = await fetch(markupUrl);
+  if (!response.ok) throw new Error("クッキー工場の読み込みに失敗しました: " + response.status);
+  const template = document.createElement("template");
+  template.innerHTML = await response.text();
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = new URL("../css/portfolio-minigame.css", import.meta.url);
+  await new Promise((resolve, reject) => {
+    stylesheet.addEventListener("load", resolve, { once: true });
+    stylesheet.addEventListener("error", () => {
+      stylesheet.remove();
+      reject(new Error("クッキー工場のスタイルを読み込めませんでした。"));
+    }, { once: true });
+    document.head.append(stylesheet);
+  });
+  document.body.append(template.content);
 
   const dialog = document.getElementById("mint-cookie-factory");
   const boardElement = dialog.querySelector("[data-cookie-board]");
@@ -129,6 +152,9 @@
   const gift = dialog.querySelector("[data-cookie-gift]");
   const transport = dialog.querySelector("[data-cookie-transport]");
   const cookies = dialog.querySelector("[data-cookie-tokens]");
+  const filledCookies = gift.querySelector("[data-cookie-fill]");
+  const ribbon = gift.querySelector("[data-cookie-ribbon]");
+  const viewport = window.visualViewport;
   const status = dialog.querySelector("[data-cookie-status]");
   const newGameButton = dialog.querySelector("[data-cookie-new]");
   const closeButton = dialog.querySelector("[data-cookie-close]");
@@ -136,9 +162,9 @@
   let tiles = [];
   let phase = PHASE.PLAYING;
 
-  boardElement.style.setProperty("--cookie-rows", BOARD_SIZE);
-  boardElement.style.setProperty("--cookie-columns", BOARD_SIZE + 2);
-  boardElement.style.setProperty("--cookie-turn-duration", TURN_DURATION_MS + "ms");
+  dialog.style.setProperty("--cookie-rows", BOARD_SIZE);
+  dialog.style.setProperty("--cookie-columns", BOARD_SIZE + 2);
+  dialog.style.setProperty("--cookie-turn-duration", TURN_DURATION_MS + "ms");
   oven.style.gridRow = gift.style.gridRow = MIDDLE_ROW + 1;
   oven.style.gridColumn = 1;
   gift.style.gridColumn = BOARD_SIZE + 2;
@@ -152,10 +178,29 @@
     return element;
   }
 
+  function pointToward(center, endpoint) {
+    const distance = Math.abs(endpoint[0] - center[0]) + Math.abs(endpoint[1] - center[1]);
+    return center.map((value, axis) => value + (endpoint[axis] - value) * BEND_RADIUS / distance);
+  }
+
+  function bend(previous, center, next) {
+    const before = pointToward(center, previous);
+    const after = pointToward(center, next);
+    return "L" + before.join(" ") + " Q" + center.join(" ") + " " + after.join(" ");
+  }
+
+  function isElbow(mask) {
+    return mask === (NORTH | EAST) || mask === (EAST | SOUTH) || mask === (SOUTH | WEST) || mask === (WEST | NORTH);
+  }
+
   function pipePath(mask) {
-    return DIRECTIONS.filter((direction) => mask & direction.bit)
-      .map((direction) => "M" + CENTER + " " + CENTER + " L" + (CENTER + direction.col * CENTER) + " " + (CENTER + direction.row * CENTER))
-      .join(" ");
+    const center = [CENTER, CENTER];
+    const ends = DIRECTIONS.filter((direction) => mask & direction.bit)
+      .map((direction) => [CENTER + direction.col * CENTER, CENTER + direction.row * CENTER]);
+    if (isElbow(mask)) {
+      return "M" + ends[0].join(" ") + " " + bend(ends[0], center, ends[1]) + " L" + ends[1].join(" ");
+    }
+    return ends.map((end) => "M" + center.join(" ") + " L" + end.join(" ")).join(" ");
   }
 
   function updateLabel(index) {
@@ -208,6 +253,7 @@
 
   function startGame() {
     cookies.replaceChildren();
+    filledCookies.replaceChildren();
     tiles.forEach((tile) => tile.remove());
     setPhase(PHASE.PLAYING);
     board = scrambleBoard(buildSolvedBoard());
@@ -220,9 +266,15 @@
 
   function finishDelivery() {
     cookies.replaceChildren();
+    setPhase(PHASE.PACKING);
+    status.textContent = "クッキーを梱包中…";
+  }
+
+  ribbon.addEventListener("animationend", (event) => {
+    if (event.target !== ribbon || phase !== PHASE.PACKING || !dialog.open) return;
     setPhase(PHASE.PACKED);
     status.textContent = "できあがり！ミントクッキーのギフトをお届けしました。";
-  }
+  });
 
   function deliveryPath(route) {
     const y = MIDDLE_ROW * CELL_SIZE + CENTER;
@@ -231,7 +283,11 @@
       ...route.map((index) => [((index % BOARD_SIZE) + 1) * CELL_SIZE + CENTER, Math.floor(index / BOARD_SIZE) * CELL_SIZE + CENTER]),
       [(BOARD_SIZE + 1) * CELL_SIZE + CENTER, y],
     ];
-    return points.map((point, index) => (index === 0 ? "M" : "L") + point.join(" ")).join(" ");
+    const segments = route.map((index, position) => {
+      const center = points[position + 1];
+      return isElbow(board[index]) ? bend(points[position], center, points[position + 2]) : "L" + center.join(" ");
+    });
+    return ["M" + points[0].join(" "), ...segments, "L" + points.at(-1).join(" ")].join(" ");
   }
 
   function deliver(route) {
@@ -242,13 +298,8 @@
     status.textContent = "クッキーを輸送中…";
     newGameButton.focus();
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finishDelivery();
-      return;
-    }
-
     const path = deliveryPath(route);
-    const motions = Array.from({ length: COOKIE_COUNT }, () => {
+    const motions = COOKIE_POSITIONS.map(([x, y], index) => {
       const cookie = svgElement("g", { visibility: "hidden" });
       const motion = svgElement("animateMotion", {
         path,
@@ -259,31 +310,48 @@
       cookie.append(svgElement("use", { href: "#mint-cookie-token" }), motion);
       cookies.append(cookie);
       motion.addEventListener("beginEvent", () => cookie.setAttribute("visibility", "visible"), { once: true });
-      motion.addEventListener("endEvent", () => cookie.setAttribute("visibility", "hidden"), { once: true });
+      motion.addEventListener("endEvent", () => {
+        if (!motion.isConnected || !dialog.open || phase !== PHASE.DELIVERING) return;
+        cookie.remove();
+        filledCookies.append(svgElement("use", { href: "#mint-cookie-token", transform: "translate(" + x + " " + y + ") scale(0.85)" }));
+        if (index === COOKIE_POSITIONS.length - 1) finishDelivery();
+      }, { once: true });
       return motion;
     });
-    const last = motions[motions.length - 1];
-    last.addEventListener(
-      "endEvent",
-      () => {
-        if (last.isConnected && dialog.open && phase === PHASE.DELIVERING) finishDelivery();
-      },
-      { once: true }
-    );
     motions.forEach((motion, index) => motion.beginElementAt(TURN_DURATION_MS / 1000 + index * COOKIE_INTERVAL_SECONDS));
   }
 
   newGameButton.addEventListener("click", startGame);
   closeButton.addEventListener("click", () => dialog.close());
+  function updateViewport() {
+    dialog.style.setProperty("--cookie-view-width", viewport.width + "px");
+    dialog.style.setProperty("--cookie-view-height", viewport.height + "px");
+    dialog.style.setProperty("--cookie-view-left", viewport.offsetLeft + "px");
+    dialog.style.setProperty("--cookie-view-top", viewport.offsetTop + "px");
+  }
+
   dialog.addEventListener("close", () => {
-    if (!dialog.open) cookies.replaceChildren();
+    if (dialog.open) return;
+    cookies.replaceChildren();
+    setPhase(PHASE.PLAYING);
+    viewport.removeEventListener("resize", updateViewport);
+    viewport.removeEventListener("scroll", updateViewport);
   });
 
-  window.play = () => {
+  return function openGame() {
     if (dialog.open) return;
     startGame();
+    updateViewport();
     dialog.showModal();
+    viewport.addEventListener("resize", updateViewport);
+    viewport.addEventListener("scroll", updateViewport);
   };
+}
 
-  console.log("%cMINT COOKIE FACTORY — 隠しゲームを発見！ Consoleで play() を実行。", "color: #16805c; font-weight: bold;");
-})();
+let gameInitialization;
+
+export async function play() {
+  gameInitialization ??= initialize();
+  const openGame = await gameInitialization;
+  openGame();
+}

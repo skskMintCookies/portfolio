@@ -1,0 +1,66 @@
+<dialog id="mint-cookie-factory" aria-labelledby="mint-cookie-title" aria-describedby="mint-cookie-status">
+  <header class="mint-cookie-header">
+    <h2 id="mint-cookie-title">MINT COOKIE FACTORY</h2>
+    <button type="button" class="mint-cookie-close" data-cookie-close aria-label="ゲームを閉じる" autofocus>×</button>
+  </header>
+  <p class="mint-cookie-status" id="mint-cookie-status" data-cookie-status role="status"></p>
+  <div class="mint-cookie-board-frame">
+    <div class="mint-cookie-board" data-cookie-board role="group" aria-label="クッキー工場の輸送管">
+      <svg class="mint-cookie-terminal" data-cookie-oven viewBox="0 0 100 100" role="img" aria-label="クッキー製造機">
+        <defs>
+          <linearGradient id="mint-cookie-oven-paint" x2="0" y2="1">
+            <stop stop-color="#e4f5e7" />
+            <stop offset="1" stop-color="#81b99b" />
+          </linearGradient>
+        </defs>
+        <path d="M78 50H100" stroke="#91b8a1" stroke-width="39" />
+        <path d="M78 50H100" stroke="#d5e9da" stroke-width="31" />
+        <rect x="5" y="12" width="82" height="74" rx="14" fill="url(#mint-cookie-oven-paint)" stroke="#548b70" stroke-width="3" />
+        <rect x="14" y="32" width="64" height="43" rx="7" fill="#705340" stroke="#426953" stroke-width="2" />
+        <path d="M20 39h51" stroke="#ffe6b4" stroke-width="4" stroke-linecap="round" />
+        <path d="M22 67h48" stroke="#a7835f" stroke-width="3" stroke-linecap="round" />
+        <use href="#mint-cookie-token" transform="translate(34 56) scale(0.68)" />
+        <use href="#mint-cookie-token" transform="translate(58 56) scale(0.68)" />
+        <circle cx="23" cy="22" r="6" fill="#fff1cb" stroke="#ad825c" stroke-width="1.5" />
+        <path d="M23 19v3l2 1" stroke="#79513c" stroke-width="1.5" fill="none" />
+        <circle cx="68" cy="22" r="5" fill="#b17a59" />
+        <path d="M35 22h20" stroke="#548b70" stroke-width="3" stroke-linecap="round" />
+        <path d="M22 86v5m49-5v5" stroke="#79513c" stroke-width="6" stroke-linecap="round" />
+      </svg>
+      <svg class="mint-cookie-terminal" data-cookie-gift viewBox="0 0 100 100" role="img" aria-label="クッキーのギフトボックス">
+        <path d="M0 50H24" stroke="#91b8a1" stroke-width="39" />
+        <path d="M0 50H24" stroke="#d5e9da" stroke-width="31" />
+        <ellipse cx="54" cy="86" rx="41" ry="5" fill="#79513c" opacity="0.12" />
+        <rect x="18" y="33" width="72" height="47" rx="6" fill="#79513c" stroke="#ad825c" stroke-width="2" />
+        <g data-cookie-fill></g>
+        <path d="M18 51h72v27q0 5-5 5H23q-5 0-5-5Z" fill="#9ed7b9" stroke="#548b70" stroke-width="2" />
+        <path d="M54 52v30M19 66h70" stroke="#986b50" stroke-width="8" />
+        <g class="mint-cookie-lid">
+          <rect x="14" y="37" width="80" height="16" rx="5" fill="#c7ebd7" stroke="#548b70" stroke-width="2" />
+          <path d="M20 41h68" stroke="#f3fff4" stroke-width="2" stroke-linecap="round" />
+          <path d="M54 38v14" stroke="#986b50" stroke-width="8" />
+        </g>
+        <g class="mint-cookie-ribbon" data-cookie-ribbon fill="#b68b70" stroke="#79513c" stroke-width="2">
+          <path d="M54 37C22 35 25 14 42 24l12 13C86 35 83 14 66 24Z" />
+          <circle cx="54" cy="37" r="5.5" fill="#79513c" />
+        </g>
+        <path class="mint-cookie-sparkles" d="M9 10v10M4 15h10M93 5v10M88 10h10" stroke="#81b99c" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <svg class="mint-cookie-transport" data-cookie-transport aria-hidden="true">
+        <defs>
+          <g id="mint-cookie-token">
+            <path d="M-11-7Q-9-13-3-12Q4-15 9-9Q15-5 12 2Q13 10 5 12Q-2 15-9 9Q-15 4-11-7Z" fill="#d9b780" stroke="#a68255" stroke-width="1.5" />
+            <path d="M-9-6Q-7-11-2-10Q4-12 8-7Q12-3 10 2Q11 8 4 10Q-2 12-7 7Q-12 3-9-6Z" fill="#b5d89a" />
+            <path d="m-5-4 2-1m7-1 1 2m-1 8-2 1m-8 0-1-2m6-1 2-1" stroke="#79513c" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M-8-7Q-5-10-1-10" fill="none" stroke="#eef6ca" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+        </defs>
+        <g data-cookie-tokens></g>
+      </svg>
+    </div>
+  </div>
+  <footer class="mint-cookie-footer">
+    <span>ひみつのクッキー工場</span>
+    <button type="button" class="mint-cookie-new" data-cookie-new>新しいパズル</button>
+  </footer>
+</dialog>

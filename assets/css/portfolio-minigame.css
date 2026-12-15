@@ -17,6 +17,8 @@
   --cookie-dialog-border: #bda17f;
   color-scheme: light;
   box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
   --cookie-dialog-margin: 0.5rem;
   --cookie-min-tile: 1.5rem;
   --cookie-lid-duration: 0.45s;

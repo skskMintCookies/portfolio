@@ -30,6 +30,7 @@
       <meta http-equiv="refresh" content="3; url={{ redirect }}">
     {% endif %}
     {% include head.liquid %}
+    <link rel="stylesheet" href="{{ '/assets/css/portfolio-minigame.css' | relative_url }}">
   </head>
 
   <!-- Body -->
@@ -84,5 +85,6 @@
     <!-- JavaScripts -->
     {% include scripts.liquid %}
     {% include portfolio-console-logo.liquid %}
+    {% include portfolio-minigame.liquid %}
   </body>
 </html>

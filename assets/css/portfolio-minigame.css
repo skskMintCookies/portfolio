@@ -290,6 +290,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 }
 
 #mint-cookie-factory .mint-cookie-footer {
+  justify-content: flex-end;
   margin-block-start: 0.9rem;
 }
 

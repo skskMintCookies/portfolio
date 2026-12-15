@@ -268,7 +268,7 @@ async function initialize() {
     tiles = board.map(createTile);
     boardElement.append(...tiles);
     tiles.forEach((_, index) => updateLabel(index));
-    status.textContent = "輸送管を回して、製造機からギフトボックスまでつなげよう！";
+    status.textContent = "輸送管を回して、オーブンからギフトボックスまでつなげよう！";
     updateConnections();
   }
 

@@ -281,7 +281,7 @@ async function initialize() {
   ribbon.addEventListener("animationend", (event) => {
     if (event.target !== ribbon || phase !== PHASE.PACKING || !dialog.open) return;
     setPhase(PHASE.PACKED);
-    status.textContent = "できあがり！ミントクッキーのギフトをお届けしました。";
+    status.textContent = "できあがり！クッキーのギフトをお届けしました！";
   });
 
   function deliveryPath(route) {

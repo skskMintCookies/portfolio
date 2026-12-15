@@ -1,15 +1,20 @@
 #mint-cookie-factory {
   --cookie-paper: #fff8eb;
-  --cookie-ink: #624733;
-  --cookie-green: #37694f;
-  --cookie-tile: #f1eadb;
-  --cookie-tile-border: #d8cbb5;
-  --cookie-pipe-edge: #91b8a1;
-  --cookie-pipe-body: #d5e9da;
-  --cookie-pipe-gloss: #f8fff5;
-  --cookie-active-edge: #548b70;
-  --cookie-active-body: #92d9b8;
-  --cookie-active-gloss: #f1fff4;
+  --cookie-ink: #624c3e;
+  --cookie-heading: #624c3e;
+  --cookie-focus: #477b6b;
+  --cookie-tile: #eee4d6;
+  --cookie-tile-border: #d0bdab;
+  --cookie-pipe-edge: #938579;
+  --cookie-pipe-body: #d9d1c5;
+  --cookie-pipe-gloss: #fffaf1;
+  --cookie-active-edge: #649b8b;
+  --cookie-active-body: #b5ded0;
+  --cookie-active-gloss: #e1f4ea;
+  --cookie-button-bg: #eee2d1;
+  --cookie-button-ink: #624c3e;
+  --cookie-button-border: #cdbca5;
+  --cookie-dialog-border: #bda17f;
   color-scheme: light;
   box-sizing: border-box;
   --cookie-dialog-margin: 0.5rem;
@@ -28,7 +33,7 @@
   container-type: inline-size;
   padding: clamp(0.65rem, 3vw, 1.4rem);
   overflow: auto;
-  border: 1px solid #b7a489;
+  border: 1px solid var(--cookie-dialog-border);
   border-radius: 1rem;
   background: var(--cookie-paper);
   color: var(--cookie-ink);
@@ -36,14 +41,14 @@
 }
 
 html[data-theme="dark"] #mint-cookie-factory {
-  --cookie-paper: #24392f;
-  --cookie-ink: #f8ead8;
-  --cookie-green: #b9ead0;
-  --cookie-tile: #394a3e;
-  --cookie-tile-border: #617667;
-  --cookie-pipe-edge: #84988a;
-  --cookie-pipe-body: #aabdb0;
-  --cookie-pipe-gloss: #e1eee3;
+  --cookie-paper: #2d2825;
+  --cookie-ink: #e1d5c7;
+  --cookie-heading: #f3e4cf;
+  --cookie-focus: #b5ded0;
+  --cookie-tile: #49413c;
+  --cookie-tile-border: #61564d;
+  --cookie-pipe-gloss: #f3ece0;
+  --cookie-dialog-border: #61564d;
   color-scheme: dark;
 }
 
@@ -53,7 +58,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 }
 
 #mint-cookie-factory::backdrop {
-  background: #262b2499;
+  background: #2d282599;
 }
 
 #mint-cookie-factory .mint-cookie-header,
@@ -70,7 +75,7 @@ html[data-theme="dark"] #mint-cookie-factory {
   flex: 1 1 8em;
   min-inline-size: 0;
   margin: 0;
-  color: var(--cookie-green);
+  color: var(--cookie-heading);
   font-size: clamp(1rem, 4vw, 1.6rem);
   font-weight: 700;
   line-height: 1.3;
@@ -91,7 +96,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 }
 
 #mint-cookie-factory button:focus-visible {
-  outline: 2px solid var(--cookie-green);
+  outline: 2px solid var(--cookie-focus);
   outline-offset: -3px;
 }
 
@@ -100,10 +105,10 @@ html[data-theme="dark"] #mint-cookie-factory {
   min-inline-size: 0;
   max-inline-size: 100%;
   padding: 0.45em 0.8em;
-  border: 1px solid #719e83;
+  border: 1px solid var(--cookie-button-border);
   border-radius: 0.6rem;
-  background: #d0ead9;
-  color: #365e49;
+  background: var(--cookie-button-bg);
+  color: var(--cookie-button-ink);
   overflow-wrap: anywhere;
 }
 
@@ -140,7 +145,7 @@ html[data-theme="dark"] #mint-cookie-factory {
   overflow: hidden;
   border: 0;
   border-radius: 0.3rem;
-  background: radial-gradient(ellipse at 35% 20%, #ffffff26, transparent 75%), var(--cookie-tile);
+  background: var(--cookie-tile);
   box-shadow: inset 0 0 0 1px var(--cookie-tile-border);
 }
 
@@ -210,6 +215,15 @@ html[data-theme="dark"] #mint-cookie-factory {
 #mint-cookie-factory .mint-cookie-lid {
   transform-box: view-box;
   transform: translateY(-28%);
+}
+
+#mint-cookie-factory .mint-cookie-ribbon-band {
+  stroke: var(--cookie-ribbon-color);
+}
+
+#mint-cookie-factory .mint-cookie-ribbon {
+  fill: var(--cookie-ribbon-color);
+  stroke: color-mix(in srgb, var(--cookie-ribbon-color), #39271f 25%);
 }
 
 #mint-cookie-factory .mint-cookie-ribbon,

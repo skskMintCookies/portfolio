@@ -16,6 +16,12 @@ const DIRECTIONS = [
   { bit: WEST, opposite: EAST, row: 0, col: -1, label: "左" },
 ];
 const PIPE_TYPES = [NORTH | SOUTH, NORTH | EAST, NORTH | EAST | WEST];
+const RIBBON_COLORS = Object.freeze({
+  rosePink: "#c77d89",
+  berryRed: "#a64d5d",
+  cocoaBrown: "#805443",
+  apricot: "#d58a60",
+});
 const TURN_DEGREES = 90;
 const TURN_DURATION_MS = 180;
 const COOKIE_POSITIONS = [
@@ -217,6 +223,7 @@ async function initialize() {
     tiles.forEach((tile, index) => {
       tile.classList.toggle("is-connected", connected.has(index));
     });
+    gift.classList.toggle("is-connected", route.length > 0);
     if (route.length) deliver(route);
   }
 
@@ -256,6 +263,7 @@ async function initialize() {
     filledCookies.replaceChildren();
     tiles.forEach((tile) => tile.remove());
     setPhase(PHASE.PLAYING);
+    gift.style.setProperty("--cookie-ribbon-color", choose(Object.values(RIBBON_COLORS)));
     board = scrambleBoard(buildSolvedBoard());
     tiles = board.map(createTile);
     boardElement.append(...tiles);

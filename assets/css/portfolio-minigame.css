@@ -22,6 +22,8 @@
   --cookie-dialog-margin: 0.5rem;
   --cookie-min-tile: 1.5rem;
   --cookie-lid-duration: 0.45s;
+  --cookie-lid-lift: -26%;
+  --cookie-fill-drop: 24%;
   --cookie-ribbon-duration: 0.4s;
   position: fixed;
   inset: auto;
@@ -214,9 +216,13 @@ html[data-theme="dark"] #mint-cookie-factory {
   pointer-events: none;
 }
 
+#mint-cookie-factory [data-cookie-gift] {
+  overflow: visible;
+}
+
 #mint-cookie-factory .mint-cookie-lid {
   transform-box: view-box;
-  transform: translateY(-28%);
+  transform: translateY(var(--cookie-lid-lift));
 }
 
 #mint-cookie-factory .mint-cookie-ribbon-band {
@@ -248,7 +254,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 
 #mint-cookie-factory[data-cookie-phase="packed"] [data-cookie-fill] {
   transform-box: view-box;
-  transform: translateY(14%);
+  transform: translateY(var(--cookie-fill-drop));
 }
 
 @keyframes mint-cookie-fill-box {
@@ -256,7 +262,7 @@ html[data-theme="dark"] #mint-cookie-factory {
     transform: none;
   }
   to {
-    transform: translateY(14%);
+    transform: translateY(var(--cookie-fill-drop));
   }
 }
 
@@ -273,7 +279,7 @@ html[data-theme="dark"] #mint-cookie-factory {
 
 @keyframes mint-cookie-close-lid {
   from {
-    transform: translateY(-28%);
+    transform: translateY(var(--cookie-lid-lift));
   }
   to {
     transform: none;

@@ -25,11 +25,11 @@ const RIBBON_COLORS = Object.freeze({
 const TURN_DEGREES = 90;
 const TURN_DURATION_MS = 180;
 const COOKIE_POSITIONS = [
-  [32, 45],
-  [73, 44],
-  [52, 37],
-  [42, 51],
-  [64, 50],
+  [32, 25],
+  [76, 25],
+  [54, 17],
+  [43, 30],
+  [65, 30],
 ];
 const BEND_RADIUS = CELL_SIZE / 4;
 const COOKIE_INTERVAL_SECONDS = 0.25;

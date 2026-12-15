@@ -83,42 +83,6 @@
 
     <!-- JavaScripts -->
     {% include scripts.liquid %}
-    <script>
-      (() => {
-        const frameStyle = "color: light-dark(#475569, #94A3B8); font-family: Consolas, Menlo, DejaVu Sans Mono, Courier New, monospace;";
-        const logoStyle = "color: light-dark(#047857, #6EE7B7); font-family: Consolas, Menlo, DejaVu Sans Mono, Courier New, monospace;";
-        const titleStyle = "color: light-dark(#6D28D9, #C4B5FD); font-family: Consolas, Menlo, DejaVu Sans Mono, Courier New, monospace;";
-        console.log(
-          String.raw`%c       ______________________________
-      /                              \
-     |                                |
-     |      %c _  __     ____%c           |
-     |      %c| |/ /    / ___|%c          |
-     |      %c| ' /     \___ \%c          |
-     |      %c| . \  _   ___) | _%c       |
-     |      %c|_|\_\(_) |____/ (_)%c      |
-     |                                |
-     |       %cP O R T F O L I O%c        |
-     |                                |
-      \______________________________/
-      /                              \
-     /________________________________\
-`.trimEnd(),
-          frameStyle,
-          logoStyle,
-          frameStyle,
-          logoStyle,
-          frameStyle,
-          logoStyle,
-          frameStyle,
-          logoStyle,
-          frameStyle,
-          logoStyle,
-          frameStyle,
-          titleStyle,
-          frameStyle
-        );
-      })();
-    </script>
+    {% include portfolio-console-logo.liquid %}
   </body>
 </html>

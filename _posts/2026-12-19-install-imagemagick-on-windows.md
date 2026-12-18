@@ -226,25 +226,47 @@ Get-Command magick
 
 画像素材を管理するプロジェクトでは、元の画像と変換後の画像を異なるファイル名で管理すると、変換処理によって元のファイルを上書きせずに済みます。
 
-次の例では、[画像の読み書きの確認](#verify-image) で作成した作業フォルダーにある `logo.gif` を入力とし、PNG 形式の別ファイル `logo.png` を作成します。ポータブル版で PATH を登録していない場合は、前述の実行ファイルのパスを使用します。出力先に同名のファイルがないことを確認して実行してください。
+次の例では、[画像の読み書きの確認](#verify-image) または [ポータブル版の直接実行手順](#portable-installation) で作成した `logo.gif` を、別ファイルの `logo.png` に変換します。PowerShell の作業フォルダーを検証用フォルダーにします。既にそのフォルダーにいる場合、この切り替えは不要です。
+
+```powershell
+Set-Location 'C:\MyWork\Software\ImageMagick-test'
+```
+
+`Set-Location` は作業フォルダーを変更するだけで、画像ファイルは変更しません。別の検証用フォルダーを作成した場合は、実際のパスを指定します。入力の `logo.gif` が存在し、出力先の `logo.png` がまだ存在しないことを確認してから、採用した導入方式に対応するコマンドを一方だけ実行します。
+
+WinGet、または PATH に実行ファイルを登録した EXE・ポータブル版の場合：
 
 ```powershell
 magick logo.gif logo.png
 ```
 
-最初のファイル名は読み取り元、最後のファイル名は書き込み先です。ImageMagick は GIF を読み取り、出力先の拡張子に対応する PNG 形式に変換します。元の `logo.gif` はそのまま残ります。[コマンドの処理順序](https://imagemagick.org/command-line-processing/) に入力と出力の指定方法が記載されています。
+ポータブル版を PATH に登録していない場合（実行ファイルが例示した配置先にあるとき）：
+
+```powershell
+& 'C:\MyWork\Software\ImageMagick\magick.exe' logo.gif logo.png
+```
+
+いずれも最初のファイル名は読み取り元、最後のファイル名は書き込み先です。GIF を読み取り、PNG 形式の新しいファイルを書き込みます。元の `logo.gif` は残ります。[ImageMagick のコマンド処理順序](https://imagemagick.org/command-line-processing/) に入力と出力の指定方法が記載されています。
+
+変換結果の確認も、実行ファイルの呼び出し方に合わせて次のどちらか一方を使用します。WinGet または PATH 登録済みの場合：
 
 ```powershell
 magick identify -format '%m %wx%h\n' logo.png
 ```
 
-出力例：
+PATH 未登録のポータブル版の場合：
+
+```powershell
+& 'C:\MyWork\Software\ImageMagick\magick.exe' identify -format '%m %wx%h\n' logo.png
+```
+
+`identify -format` は画像の形式と寸法を表示し、ファイルを変更しません。各記号の意味は [画像情報の確認方法](#verify-image) で説明しています。実行結果の例は次のとおりです。
 
 ```text
 PNG 640x480
 ```
 
-画像形式が PNG に変わり、幅と高さが元の画像と同じであることを確認します。このコマンド例は形式変換と寸法確認のためのものであり、画像の全画素や付随情報が一致することを検証するものではありません。
+`PNG` は画像形式、`640x480` は幅と高さをピクセル数で示します。画像形式が PNG に変わり、寸法が元の画像と同じであることを確認します。これは画像の全画素や付随情報の一致を検証するものではありません。
 
 ## まとめ
 

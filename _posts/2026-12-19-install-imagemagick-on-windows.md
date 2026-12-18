@@ -25,14 +25,15 @@ winget install --id ImageMagick.Q16-HDRI --exact
 | --- | --- | --- | --- |
 | WinGet：`ImageMagick.Q16-HDRI`（基本手順） | MSIX | 対応する Windows と WinGet があり、MSIX 版をコマンドで導入・更新したい | `magick` |
 | WinGet：`ImageMagick.ImageMagick` | EXE インストーラー | WinGet で EXE 形式のパッケージを導入したい。登録バージョンは MSIX 版と異なる場合がある | インストール後に `magick`。名前で起動できない場合は PATH を確認 |
-| 公式サイトから直接ダウンロード | EXE インストーラー | 公開済みの版を直接選ぶ、またはセットアップ画面で導入したい | PATH の登録後に `magick` |
+| 公式サイトから直接ダウンロード | EXE インストーラー | 公開済みの版を直接選ぶ、またはセットアップ画面で導入したい | PATH が登録されていれば `magick` |
 | 公式サイトから直接ダウンロード | ポータブル版（7z） | インストーラーを使わず、指定したフォルダーの実行ファイルを使用したい | 実行ファイルのパスを指定するか、PATH に登録して `magick` |
 
-WinGet で選ぶパッケージ ID によって、取得される配布形式と登録バージョンが変わります。確認した [MSIX 版のパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml) と [EXE 版のパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/ImageMagick/7.1.2.29/ImageMagick.ImageMagick.installer.yaml) では、配布形式もバージョンも一致していません。したがって、「WinGet か EXE か」は二者択一ではありません。
+WinGet で選ぶパッケージ ID によって配布形式が決まり、登録バージョンも異なる場合があります。確認した [MSIX 版のパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml) と [EXE 版のパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/ImageMagick/7.1.2.29/ImageMagick.ImageMagick.installer.yaml) では、配布形式もバージョンも一致していません。したがって、「WinGet か EXE か」は二者択一ではありません。
 
-PATH はコマンド名から実行ファイルを探すフォルダーの一覧です。各方式で使う画像処理コマンドは共通ですが、インストール先やコマンドの登録方法が異なります。複数の方式を同時に導入する必要はありません。
+PATH はコマンド名から実行ファイルを探すフォルダーの一覧です。各方式で使う画像処理コマンドは共通ですが、インストール先やコマンドの登録方法は方式によって異なる場合があります。複数の方式を同時に導入する必要はありません。
 
-WinGet の MSIX 版を使う場合は [基本手順](#winget-installation)、WinGet の EXE 版を使う場合は [WinGet で EXE 版を導入する手順](#winget-exe-installation) に進みます。直接ダウンロードする場合は [公式 EXE インストーラー](#exe-installation) または [ポータブル版](#portable-installation) を使用します。ARM64・x86 環境では、対応するアーキテクチャの配布物を選びます。
+WinGet の MSIX 版を使う場合は [基本手順](#winget-installation)、WinGet の EXE 版を使う場合は [WinGet で EXE 版を導入する手順](#winget-exe-installation) に進みます。直接ダウンロードする場合は [公式 EXE インストーラー](#exe-installation) または [ポータブル版](#portable-installation) を使用します。ARM64・x86 環境では、WinGet の EXE 版または公式配布ページから、対応するアーキテクチャの配布物を選びます。
+
 ## 基本手順：WinGet で導入する
 {: #winget-installation}
 

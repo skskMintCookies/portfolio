@@ -19,7 +19,7 @@ winget install --id ImageMagick.Q16-HDRI --exact
 
 `ImageMagick.Q16-HDRI` は ImageMagick の配布物を区別する ID です。Q16 は画像の色成分を処理する際の精度、HDRI は計算途中で負の値や通常の上限を超える値を保持できる機能を表します。画像の変換や編集を始める際の選択例として Q16-HDRI を使用しますが、出力ファイルが必ず 16 ビットになるという意味ではありません。[ImageMagick の HDRI 仕様](https://imagemagick.org/high-dynamic-range/) と [配布物の種類と選択基準](#build-selection) に違いが記載されています。
 
-導入方法を選ぶときは、取得方法と配布形式を区別します。WinGet はアプリケーションを検索・インストール・更新するツールで、MSIX 形式と EXE 形式のどちらも扱えます。MSIX は Windows がアプリを管理する配布形式、EXE はセットアッププログラムです。ポータブル版は圧縮ファイルを展開して利用します。[WinGet の概要](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/) と [インストール時の指定項目](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/install) に、それぞれの扱いが記載されています。
+ImageMagick は WinGet、公式 EXE インストーラー、ポータブル版で導入できます。WinGet では MSIX 版と EXE 版をそれぞれ別のパッケージ ID で指定します。
 
 | 取得・導入方法 | 配布形式 | 選択する条件 | 導入後の利用方法 |
 | --- | --- | --- | --- |
@@ -39,15 +39,11 @@ WinGet を使う場合は [基本手順](#winget-installation) に進みます�
 
 PowerShell を開いて次のコマンドを実行します。
 
-### 3. ImageMagick をインストールする
-
 ```powershell
 winget install --id ImageMagick.Q16-HDRI --exact
 ```
 
-WinGet から ImageMagick をインストールします。インストールが完了したら、起動を確認します。
-
-インストール処理が終了したら、PowerShell とそれを起動したターミナルを閉じ、スタートメニューから新しく Windows PowerShell を開きます。
+WinGet から ImageMagick をインストールします。インストールが終了したら、起動を確認します。
 
 ### 2. magick コマンドの起動を確認する
 {: #verify-command}
@@ -123,7 +119,7 @@ winget install --id ImageMagick.ImageMagick --exact
 
 1. [公式ダウンロードページ](https://imagemagick.org/download/) の Windows Binary Release を開きます。
 2. 掲載されている Windows 向け EXE インストーラーから、利用する ImageMagick の配布物を選んでダウンロードします。
-3. ダウンロードした EXE を開き、セットアップを進めます。インストール先を指定できる場合は、例として `C:\MyWork\Software\ImageMagick` を指定します。インストール先を指定する要件があり、セットアップ側で指定できない場合は、[ポータブル版](#portable-installation) を使用します。導入に必要な権限を持つアカウントで実行してください。
+3. ダウンロードした EXE を開き、セットアップを進めます。インストール先を指定できる場合は、例として `C:\MyWork\Software\ImageMagick` を指定します。インストール先を指定する要件があり、セットアップ側で指定できない場合は、[ポータブル版](#portable-installation) を使用します。
 4. コマンドを名前だけで実行するため、セットアップに PATH への追加項目が表示される場合は有効にします。ImageMagick 7 の `magick` コマンドを利用するだけなら、旧コマンド用の追加実行ファイルや C/C++ 開発用ヘッダーは不要です。旧コマンド用の項目を選んでも、画像変換に必要な `magick` 自体の機能が増えるわけではありません。
 5. セットアップが終了したら PowerShell を開き直し、[magick コマンドの起動確認](#verify-command) と [画像の読み書きの確認](#verify-image) を行います。PATH が設定されていない場合の追加方法は [PATH に実行ファイルの場所を登録する](#register-path) に記載しています。
 
@@ -134,7 +130,7 @@ winget install --id ImageMagick.ImageMagick --exact
 
 1. [公式ダウンロードページ](https://imagemagick.org/download/) の Portable Windows Archives から、利用する ImageMagick の配布物を選んで 7z ファイルをダウンロードします。
 2. エクスプローラーで `C:\` を開き、`MyWork`、その中の `Software`、さらにその中の `ImageMagick` を順に作成します。既に存在する親フォルダーはそのまま使用します。`ImageMagick` フォルダーに既存ファイルがある場合は、別の新規フォルダーを用意し、後続の実行ファイルのパスをその配置先に合わせます。
-3. ダウンロードした 7z ファイルの内容を、手順2で用意したフォルダーに展開します。例では `C:\MyWork\Software\ImageMagick` です。既存ファイルを避けるため別のフォルダーを作成した場合は、そちらに展開します。エクスプローラーで 7z ファイルを展開できる場合はその機能を使用し、展開できない場合は 7z 形式に対応する展開ツールを使用します。[Microsoft の圧縮・展開手順](https://support.microsoft.com/ja-jp/windows/experience/storage-filemanagement/zip-and-unzip-files) で対応形式を確認できます。
+3. ダウンロードした 7z ファイルの内容を、手順2で用意したフォルダーに展開します。例では `C:\MyWork\Software\ImageMagick` です。既存ファイルを避けるため別のフォルダーを作成した場合は、そちらに展開します。
 4. エクスプローラーで展開先を開き、`magick.exe` が存在するフォルダーを確認します。展開によって下位フォルダーが作られた場合は、そのフォルダーが実際の実行ファイルの配置先です。
 
 例えば `C:\MyWork\Software\ImageMagick\magick.exe` に配置された場合は、PowerShell から次のように実行します。

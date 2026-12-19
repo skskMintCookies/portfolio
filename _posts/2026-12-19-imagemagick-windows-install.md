@@ -104,6 +104,9 @@ WinGetは配布物を取得してインストールする手段です。一方�
 
 [MicrosoftのWinGetパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/ImageMagick/7.1.2.38/ImageMagick.ImageMagick.installer.yaml)では、`ImageMagick.ImageMagick` はx86・x64・arm64向けのQ16-HDRI EXEとして登録されています。基本手順で使う `ImageMagick.Q16-HDRI` は前述のとおりx64向けのMSIXです。識別子を指定すれば、WinGetで取得するインストーラーの種類を区別できます。
 
+### WinGetからEXE版を導入する場合
+{: #winget-exe}
+
 WinGetからEXE版を選び、インストーラー画面で設定を確認する場合は、次のコマンドをPowerShellで実行します。
 
 ```powershell
@@ -117,17 +120,17 @@ WinGetを基本手順に採用したのは、Q16-HDRI版のパッケージを識
 ### EXE版でインストールする場合
 {: #exe-install}
 
-EXE版は、インストーラーの画面で保存先や追加項目を確認してインストールする方法です。公式サイトから取得する場合と、前述の[WinGetでEXE版を対話形式で起動する場合](#installation-methods)は、インストーラーの種類が共通です。
+EXE版は、インストーラーの画面で保存先や追加項目を確認してインストールする方法です。公式サイトから取得する場合と、前述の[WinGetでEXE版を対話形式で起動する場合](#winget-exe)は、インストーラーの種類が共通です。
 
-1. [ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)の `Windows Binary Release` を開きます。x64のPCなら、推奨として掲載されている `Win64 Dynamic Q16-HDRI` のEXEを選びます。arm64やx86のPCでは、`Alternate Windows Installers` の `Q16-HDRI Dynamic` の行から、それぞれ `arm64` または `x86` を選びます。WinGetの対話形式でEXE版を起動した場合、このダウンロード操作は不要です。
-2. 取得したEXEを実行します。`License Agreement`（利用条件）の画面では、内容を確認して同意する場合に `I accept the agreement` を選択し、`Next` を押します。
+1. 公式サイトから直接取得する場合は、[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)の `Windows Binary Release` を開きます。x64のPCなら、推奨として掲載されている `Win64 Dynamic Q16-HDRI` のEXEを選びます。arm64やx86のPCでは、`Alternate Windows Installers` の `Q16-HDRI Dynamic` の行から、それぞれ `arm64` または `x86` を選びます。WinGetの対話形式でEXE版を起動した場合は、ダウンロードと次のEXE起動操作を省略します。
+2. 公式サイトから取得した場合は、ダウンロードしたEXEを実行します。どちらの導入経路でも、開いたインストーラーの `License Agreement`（利用条件）の画面では、内容を確認して同意する場合に `I accept the agreement` を選択し、`Next` を押します。
 3. `Select Destination Location`（インストール先）の画面では、表示された配置先を確認します。別の場所に保存したい場合だけ変更し、`Next` を押します。`Select Start Menu Folder` などの画面が表示された場合も、表示内容を確認して `Next` で進みます。
 4. `Select Additional Tasks`（追加の作業）の画面では、`Add application directory to your system path` をオンにします。`Install legacy utilities (e.g. identify)` と `Install development headers for C and C++` は、この記事の `magick` コマンドによる変換には不要なのでオフにします。選択したら `Next` を押します。
 5. `Ready to Install` でインストール先と追加項目を確認し、`Install` を押します。処理が終了したら `Finish` を押してインストーラーを閉じます。
 
 PATHは、Windowsが実行ファイルを名前で探すディレクトリの一覧です。手順4でImageMagickの配置先をPATHに追加すると、任意の作業ディレクトリから `magick` を起動できます。追加しない場合は、実行ファイルの場所を毎回指定する必要があります。旧形式コマンドを追加しなくても、ImageMagick 7では `magick identify` を使用できます。
 
-追加項目の英語表記とPATH更新の仕組みは、ImageMagickが公開している[Inno Setup用の追加項目定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-update-path.isx)と[旧形式コマンドの定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-legacy.isx)で確認できます。ただし、これらは2025年の公開ソースであり、2026年12月の配布EXEの実画面との一致までは確認していません。表示が異なる場合は、実際の画面でPATH登録の項目を確認してください。
+追加項目の英語表記は、ImageMagickが公開している[Inno Setup用の追加項目定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-update-path.isx)と[旧形式コマンドの定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-legacy.isx)で確認できます。ただし、これらは2025年の公開ソースであり、2026年12月の配布EXEの実画面との一致までは確認していません。表示が異なる場合は、実際の画面でPATH登録の項目を確認してください。
 
 インストールが完了したら、新しいPowerShellで[バージョン情報の確認](#verify-installation)を行い、続けて[PNGからWebPへの変換](#verify-conversion)で起動と画像処理の両方を確認します。この2つが成功すればEXE版の導入確認は完了です。
 
@@ -188,7 +191,7 @@ Q16やHDRIを選んだからといって、元画像に記録されていない�
 
 DynamicはImageMagickの共有ライブラリを別ファイルとして利用する構成で、Staticはライブラリを実行ファイルへ組み込む構成です。どちらも `magick` による画像変換に使用でき、同じQ16-HDRIの構成ならこの違い自体は色の計算精度を変えません。公式サイトが推奨するEXE版をインストールする場合はDynamicを選び、インストーラーを使わずアーカイブを展開して利用する場合はStaticのポータブル版を選びます。
 
-違いは主にファイルの構成と配布方法です。Dynamicでは実行時に別ファイルの共有ライブラリを読み込み、StaticではImageMagickのライブラリが実行ファイルに組み込まれています。ただしStaticでも、あらゆる外部プログラムや補助ファイルが不要になるわけではありません。[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)には、両方のEXEとStaticのポータブルアーカイブが分けて掲載されています。
+Staticという表記は、あらゆる外部プログラムや補助ファイルが不要になることを意味しません。[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)には、両方のEXEとStaticのポータブルアーカイブが分けて掲載されています。
 
 ## 開発プロジェクトでの利用例
 

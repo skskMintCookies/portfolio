@@ -16,9 +16,11 @@ WindowsでImageMagickをコマンドとして使い始めるには、PowerShell�
 winget install --id ImageMagick.Q16-HDRI --exact --source winget
 ```
 
-このコマンドは、[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/#windows-binary-release)で案内されているQ16-HDRI版を、Windowsのパッケージ管理ツールであるWinGetからインストールするものです。Q16-HDRIは画像の色を扱う際の精度と計算方法を表す名称で、通常の画像加工にも利用できます。
+このコマンドは、[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)で案内されているQ16-HDRI版を、Windowsのパッケージ管理ツールであるWinGetからインストールするものです。Q16-HDRIは画像の色を扱う際の精度と計算方法を表す名称で、通常の画像加工にも利用できます。
 
 導入後は、新しく開いたPowerShellで `magick -version` を実行し、ImageMagickが起動することを確認します。
+
+基本手順はWinGetの取得元で使用中のPCに対応するパッケージが提供されている場合を対象とします。配布ファイルを直接選ぶ場合は[EXE版の手順](#exe-install)、インストーラーを使わずに配置する場合は[ポータブル版の手順](#portable-install)を使用します。
 
 ## WinGetでインストールする基本手順
 {: #winget-install}
@@ -44,7 +46,7 @@ ImageMagickには複数の配布形式があります。製品名だけで検索
 
 利用条件への同意を求められた場合は表示内容を確認し、同意する場合にインストールを続行してください。インストールの成功が表示されたら次の手順に進みます。
 
-2026年12月19日に確認した[WinGetのパッケージ定義（7.1.2.37）](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml)では、インストーラーの種類はMSIX、取得先はImageMagick公式GitHubリリースのMSIXバンドルです。公式サイトからダウンロードするEXE版と同一のインストーラーではありません。また、公式サイトとWinGetの掲載バージョンは、公開・登録の時点によって一致しない場合があります。
+2026年12月19日に確認した[WinGetのパッケージ定義（7.1.2.37）](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml)では、x64向けとして登録されているインストーラーの種類はMSIX（Windowsのアプリパッケージ形式）、取得先はImageMagick公式GitHubリリースのMSIXバンドルです。公式サイトからダウンロードするEXE版と同一のインストーラーではありません。また、公式サイトとWinGetの掲載バージョンは、公開・登録の時点によって一致しない場合があります。
 
 ### 2. コマンドが起動することを確認する
 {: #verify-installation}
@@ -102,18 +104,18 @@ WinGetを基本手順に採用した理由は、パッケージの識別子を�
 ### EXE版でインストールする場合
 {: #exe-install}
 
-[公式ダウンロードページ](https://imagemagick.org/download/#windows-binary-release)のWindows向け配布欄を開きます。一般的な64ビットIntel・AMD搭載PCでは、公式サイトの推奨項目である `Win64 Dynamic Q16-HDRI` のEXEファイルが選択肢になります。ARM搭載PCなどでは、下の配布形式の一覧から該当する種類を選びます。
+[公式ダウンロードページ](https://imagemagick.org/download/)のWindows向け配布欄を開きます。一般的な64ビットIntel・AMD搭載PCでは、公式サイトの推奨項目である `Win64 Dynamic Q16-HDRI` のEXEファイルが選択肢になります。ARM搭載PCなどでは、下の配布形式の一覧から該当する種類を選びます。
 
 ダウンロードしたEXEファイルを開き、インストーラーに表示される利用条件とインストール先を確認し、インストールを完了させます。コマンド検索用のPATHへImageMagickの配置先を追加する選択肢が表示される場合は、任意の作業ディレクトリから `magick` を起動する目的で有効にします。
 
-PATHは、Windowsが名前だけで指定された実行ファイルを探すためのディレクトリ一覧です。PATHに登録しなくてもImageMagickは実行ファイルのパスを直接指定して起動できますが、毎回その場所を指定する必要があります。
+PATHは、Windowsが名前だけで指定された実行ファイルを探す際に使用するディレクトリ一覧です。PATHに登録しなくてもImageMagickは実行ファイルのパスを直接指定して起動できますが、毎回その場所を指定する必要があります。
 
 インストール後の確認操作は、[コマンドが起動することを確認する](#verify-installation)と同じです。新しいPowerShellから `magick -version` を実行します。
 
 ### ポータブル版を利用する場合
 {: #portable-install}
 
-インストーラーを実行せず、ImageMagickを配置したディレクトリから利用したい場合は、公式ダウンロードページの `Portable Windows Archives` から、使用するPCの種類に対応したQ16-HDRI Staticのアーカイブ（拡張子 `.7z`）を取得します。
+インストーラーを実行せず、ImageMagickを配置したディレクトリから利用したい場合は、[公式ダウンロードページ](https://imagemagick.org/download/)の `Portable Windows Archives` から、使用するPCの種類に対応したQ16-HDRI Staticのアーカイブ（拡張子 `.7z`）を取得します。
 
 公式ページによれば、ポータブル版は展開して使用する形式で、インストーラーによるセットアップやWindowsレジストリへの登録を必要としません。例えば `C:\MyWork\Software\ImageMagick` に展開し、その直下に `magick.exe` がある状態とします。実際の展開先が異なる場合は、以下のコマンドのパスを実行ファイルのある場所に置き換えます。
 
@@ -123,13 +125,19 @@ PATHは、Windowsが名前だけで指定された実行ファイルを探すた
 
 PowerShellの `&` は、後続のパスで指定したプログラムを実行する演算子です。ここではPATHからプログラムを検索せず、展開した実行ファイルを直接起動しています。バージョン情報が表示されれば、配置したImageMagickが起動することを確認できます。
 
-例えば同じディレクトリに配置したプログラムを利用して画像を変換する場合は、次のように実行します。入力画像と出力先の条件は基本手順の画像変換例と同じです。
+例えば同じディレクトリに配置したプログラムを利用して画像を変換する場合は、次のように実行します。現在の作業ディレクトリに既存の静止PNG画像 `input.png` を用意し、出力先 `output.webp` が存在しない状態で実行します。
 
 ```powershell
 & 'C:\MyWork\Software\ImageMagick\magick.exe' input.png output.webp
 ```
 
-指定したImageMagickが現在の作業ディレクトリにある `input.png` を読み込み、そこへ `output.webp` を書き出します。入力画像は変更されません。複数の配置先を使い分ける場合にも、実行ファイルのパスを指定すれば使用するImageMagickを選べます。
+指定したImageMagickが現在の作業ディレクトリにある `input.png` を読み込み、そこへ `output.webp` を書き出します。入力画像は変更されません。続けて、同じ実行ファイルで出力画像の情報を確認します。
+
+```powershell
+& 'C:\MyWork\Software\ImageMagick\magick.exe' identify output.webp
+```
+
+`identify` は画像の情報を取得するだけで、ファイルを書き換えません。出力に `output.webp` と `WEBP` が含まれ、画像の寸法が入力と一致することを確認します。複数の配置先を使い分ける場合にも、実行ファイルのパスを指定すれば使用するImageMagickを選べます。
 
 ## 配布ファイルの名称と選択基準
 {: #build-selection}
@@ -151,9 +159,9 @@ PowerShellの `&` は、後続のパスで指定したプログラムを実行�
 
 ### Q8・Q16・Q16-HDRIの違い
 
-Q8、Q16、Q16-HDRIは画像の色の処理精度に関する選択肢です。通常の画像処理では、公式の推奨構成であるQ16-HDRIを選びます。8ビットを超える精度を維持する必要がなく、メモリ使用量を抑えることを優先する場合はQ8が選択肢になります。16ビットの精度は必要でも、HDRIによる計算が不要な場合はHDRIを含まないQ16を選ぶ余地があります。
+Q8、Q16、Q16-HDRIは画像の色の処理精度に関する選択肢です。この記事の基本手順では、公式のWindows向け推奨構成と同じQ16-HDRIを選びます。8ビットを超える精度を維持する必要がなく、メモリ使用量を抑えることを優先する場合はQ8が選択肢になります。16ビットの精度は必要でも、HDRIによる計算が不要な場合はHDRIを含まないQ16を選ぶ余地があります。
 
-例えば8ビットの画像でも、明るさの調整や複数回の計算を行う際、途中の計算精度が最終結果に影響する場合があります。HDRIは途中の小数や通常の色の範囲を超える値を保持できる一方、メモリ使用量や処理時間に影響します。[ImageMagick 7の移行資料](https://imagemagick.org/porting/#high-dynamic-range-imaging)にはHDRIの効果とその代償が説明されています。
+例えば8ビットの画像でも、明るさの調整や複数回の計算を行う際、途中の計算精度が最終結果に影響する場合があります。HDRIは途中の小数や通常の色の範囲を超える値を保持できる一方、メモリ使用量や処理時間に影響します。[ImageMagick 7の移行資料](https://imagemagick.org/porting/)にはHDRIの効果とその代償が説明されています。
 
 Q16やHDRIを選んだからといって、元画像に記録されていない情報が復元されたり、すべての出力が16ビット画像になったりするわけではありません。出力形式や保存時の設定によって結果が決まります。
 

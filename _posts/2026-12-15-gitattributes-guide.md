@@ -22,7 +22,7 @@ tags: [Git, 改行コード]
 
 LF は改行を1個の制御文字で表す方式、CRLF は2個の制御文字で表す方式です。画面上で同じ文章に見えても、保存されるデータは異なります。
 
-| 設定 | 採用する条件 | 保存時 / 書き出し時の改行 |
+| 設定 | 採用する条件 | 登録時 / 書き出し時の改行 |
 | --- | --- | --- |
 | `* text=auto eol=lf` | テキストの保存形式と作業用ファイルの改行を LF に揃える（共通ルール） | LF / LF |
 | `*.sh text eol=lf` | シェルスクリプトを明示的にテキストとして扱う場合に追加 | LF / LF |
@@ -165,7 +165,7 @@ git ls-files --eol
 | `-text` | Git が内容を非テキストと判定している |
 | 空欄 | 通常のファイルではない、インデックスに存在しない、または作業ツリーからアクセスできないなど、改行情報を取得できない状態 |
 
-`attr/` の後ろには、`text=auto`、`text eol=lf`、`text eol=crlf` などの改行属性が表示されます。`attr/-text` は改行変換が無効であることを表し、`attr/` の後ろが空欄の場合は改行属性が未指定であることを表します。属性が未指定の場合、Git の設定によって改行変換が行われることがあります。
+`attr/` の後ろには、`text=auto`、`text eol=lf`、`text eol=crlf` などの改行属性が表示されます。`attr/-text` は改行変換が無効であることを表し、`attr/` の後ろが空欄の場合は改行属性が未指定であることを表します。属性が未指定の場合の改行変換は `core.autocrlf` の値によって決まります。詳しくは [core.autocrlf と .gitattributes の違い](#core-autocrlf-and-gitattributes)で説明します。
 
 Git 2.47.3 で `core.safecrlf=true` のまま、README.md と start.sh を LF、start.bat を CRLF で保存して登録した直後の実測結果です（列間の空白を整えています）。
 
@@ -216,7 +216,7 @@ git status --short
 ## 改行コードの設定の使い分け
 {: #line-ending-options}
 
-`text` は登録時に改行を LF に揃えるかどうかを指定し、`eol` は変換対象を作業用ファイルに書き出す際の改行形式を指定します。保存形式だけを揃えたい場合は `text` または `text=auto`、作業用ファイルも特定の改行形式に揃えたい場合は `eol` を組み合わせます。
+`text` は登録時に改行を LF に揃えるかどうかを指定し、`eol` は変換対象を作業用ファイルに書き出す際の改行形式を指定します。リポジトリへの登録時の改行だけを揃えたい場合は `text` または `text=auto`、作業用ファイルも特定の改行形式に揃えたい場合は `eol` を組み合わせます。`eol` を省略したときの書き出し形式は、[core.autocrlf と .gitattributes の違い](#core-autocrlf-and-gitattributes)で説明します。
 
 | 記述例 | 登録時 | 書き出し時 | 選択する条件 |
 | --- | --- | --- | --- |
@@ -263,8 +263,9 @@ Git はエディタがファイルを保存するたびに処理を実行する�
 Git 2.47.3 の [crlf_to_git の実装](https://github.com/git/git/blob/v2.47.3/convert.c#L502-L538)でも、自動判定時には既に CRLF がインデックスに存在するかを調べ、通常の登録では変換しない分岐が確認できます。
 
 ## core.autocrlf と .gitattributes の違い
+{: #core-autocrlf-and-gitattributes}
 
-`core.autocrlf` は Git の設定として改行変換の方針を指定する項目であり、`.gitattributes` はファイルのパスごとに方針を指定するファイルです。プロジェクト全体でファイルの種類に応じた改行規則を共有するなら `.gitattributes` を使用します。個人の作業環境に共通する改行方針を指定するなら `core.autocrlf` を使用します。両者は併用できますが、ファイルの改行を `text` と `eol` で指定していれば、`core.autocrlf` を変更する必要はありません。
+`core.autocrlf` は、ファイルごとの指定がない場合に使用する改行変換や書き出し形式の設定です。`.gitattributes` では、ファイルの種類ごとに改行変換の有無や書き出し形式を指定できます。プロジェクトで改行形式を統一する場合は `.gitattributes` を使用します。`text` と `eol` で登録時と書き出し時の両方の規則を指定すれば、開発者ごとの `core.autocrlf` の値を揃える必要はありません。
 
 | 比較項目 | core.autocrlf | .gitattributes |
 | --- | --- | --- |
@@ -273,11 +274,17 @@ Git 2.47.3 の [crlf_to_git の実装](https://github.com/git/git/blob/v2.47.3/c
 | ファイルごとの例外 | 指定できない | 指定できる |
 | 改行以外の扱い | 指定できない | 差分・結合などを指定できる |
 
-`core.autocrlf` には `true`、`input`、`false` の選択肢があります。
+ファイルに `text` と `eol` のどちらも指定していない場合、新規登録するテキストファイルに対する `core.autocrlf` の動作は次のとおりです。`true` と `input` は Git がテキストと判定したファイルを変換対象とします。
+
+| 値 | Git に登録する際 | LF に統一された内容を書き出す際 |
+| --- | --- | --- |
+| `false` | 改行を変換しない | 改行を変換しない |
+| `true` | CRLF を LF に変換する | LF を CRLF に変換する |
+| `input` | CRLF を LF に変換する | 改行を変換しない |
 
 共通例として、同じ CRLF の `README.md` と LF の `start.bat` をそれぞれ新規登録し、コミットした内容を別のディレクトリに複製した場合を比較します。Git 2.47.3 の Linux 環境で、個人・システムの属性設定を除いた実測結果です。複製元と複製先には同じ `core.autocrlf` を指定しました。
 
-各セルはリポジトリへの保存時の改行 / 複製後の作業用ファイルの改行を表します。比較では `core.safecrlf=false` とし、改行変換の拒否が起きない条件に揃えています。
+表の「属性なし」は `text` と `eol` のどちらも指定していない場合、「属性あり」は[基本手順の設定](#create-attributes)を使用した場合です。各セルはリポジトリに保存された改行 / 複製後の作業用ファイルの改行を表します。比較では `core.safecrlf=false` とし、改行変換の拒否が起きない条件に揃えています。
 
 | core.autocrlf | 属性なし：README.md | 属性なし：start.bat | 属性あり：README.md | 属性あり：start.bat |
 | --- | --- | --- | --- | --- |
@@ -285,15 +292,17 @@ Git 2.47.3 の [crlf_to_git の実装](https://github.com/git/git/blob/v2.47.3/c
 | `true` | LF / CRLF | LF / CRLF | LF / LF | LF / CRLF |
 | `input` | LF / LF | LF / LF | LF / LF | LF / CRLF |
 
-[基本手順の設定](#create-attributes)ありの場合は、どの値でも両方のファイルの保存形式とファイルごとの書き出し形式が一致しました。
+例えば、`core.autocrlf=false` の環境で CRLF の `README.md` を登録すると、属性なしの場合は CRLF のままリポジトリに保存されます。一方、`* text=auto eol=lf` が適用される場合は、Git がテキストと判定し、`git add` で登録する内容を LF に変換します。元の作業用ファイルは CRLF のままですが、コミットした内容から新たに作業用ファイルを書き出すと LF になります。CRLF の `start.sh` に `*.sh text eol=lf` が適用される場合も、登録時と書き出し時の結果は同じです。
 
-`true` は改行変換対象のテキストを登録時に LF、書き出し時に CRLF とします。`input` は登録時に LF へ変換し、書き出し時の変換を行いません。`false` はこの設定による自動改行変換を無効にします。
+同じ環境で LF の `start.bat` に `*.bat text eol=crlf` が適用される場合は、登録時には LF のまま保存され、書き出し時には CRLF に変換されます。`core.autocrlf=false` は、ファイルごとに指定した改行変換まで無効にする設定ではないためです。
 
-ただし、`.gitattributes` で属性が明示されていれば、その属性が適用されます。例えば `core.autocrlf=false` であっても、`*.sh text eol=lf` は改行を変換します。`false` は Git のすべての改行変換を禁止する設定ではありません。
+Git は、まずファイルに適用される `text` と `eol` の値から改行規則を決めます。`text` または `text=auto` が指定されていれば、変換対象のテキストは登録時に LF へ揃えられます。`eol=lf` または `eol=crlf` が指定されていれば、書き出し形式も決まります。どちらの属性も指定されていない場合は、`core.autocrlf` の値で改行変換の有無と書き出し形式を決めます。元の改行を維持したいファイルには `-text` を指定します。この場合は `core.autocrlf=true` でも改行変換は行われません。
 
-`core.eol` は、改行変換対象で `eol` 属性を指定していないファイルの書き出し形式を指定します。既定は `native`（プラットフォームの改行形式）で、`core.autocrlf` が `true` または `input` の場合には `core.eol` は無視されます。
+`text` または `text=auto` だけを指定して `eol` を省略した場合は、登録時の変換規則は属性によって決まりますが、書き出し形式は Git の設定に委ねられます。`core.autocrlf=true` なら CRLF、`input` なら LF のまま書き出します。`false` なら `core.eol` の値に従います。`core.eol` の既定値は `native`（Windows では CRLF、それ以外では LF）です。
 
-個人の設定を変更しなくても、ファイルごとの規則を指定した `.gitattributes` を共有することで、上の比較表の属性ありの結果を得られます（登録が拒否されず、別の属性による上書きがない場合）。各設定の仕様は [git-config](https://git-scm.com/docs/git-config) に記載されています。Git 2.47.3 の [convert_attrs の実装](https://github.com/git/git/blob/v2.47.3/convert.c#L1318-L1361)でも、属性による改行規則を決めた後、未指定の場合に core.autocrlf を参照しています。
+したがって、プロジェクトで登録時と書き出し時の改行を統一する場合は、`core.autocrlf` を変更せずに[基本手順の設定](#create-attributes)を使用します。適用された属性は `git check-attr`、登録された内容と作業用ファイルの改行は `git ls-files --eol` で確認します。表示の意味と確認方法は[保存される改行コードの確認](#check-eol)で説明しています。
+
+この使い分けは [gitattributes の text・eol 属性の仕様](https://git-scm.com/docs/gitattributes#_checking_out_and_checking_in)と [git-config の core.autocrlf・core.eol の仕様](https://git-scm.com/docs/git-config)に基づきます。Git 2.47.3 の [convert_attrs の実装](https://github.com/git/git/blob/v2.47.3/convert.c#L1318-L1361)でも、ファイルの属性から改行規則を決め、規則が未指定の場合に `core.autocrlf` を使用する処理を確認できます。
 
 ## .gitignore と .editorconfig との違い
 

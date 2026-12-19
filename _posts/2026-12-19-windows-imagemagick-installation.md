@@ -204,7 +204,21 @@ magick logo.gif logo.png
 magick identify logo.png
 ```
 
-`PNG 640x480` が表示されれば、PNG 形式への変換と寸法を確認できています。ポータブル版で PATH を登録していない場合は、[ポータブル版の手順](#portable)と同じく `magick.exe` のフルパスを指定して実行します。
+`PNG 640x480` が表示されれば、PNG 形式への変換と寸法を確認できています。
+
+ポータブル版を PATH に登録せず使用している場合は、上記の `magick` コマンドの代わりに、次の二つを順番に実行します。これは [ポータブル版の導入](#portable)で `magick.exe` を例示した場所に配置した場合のコマンドです。
+
+```powershell
+& 'C:\MyWork\Software\ImageMagickPortable\magick.exe' logo.gif logo.png
+```
+
+このコマンドは GIF を PNG に変換します。ファイルが作成されたら、次のコマンドで PNG の形式と寸法を確認します。
+
+```powershell
+& 'C:\MyWork\Software\ImageMagickPortable\magick.exe' identify logo.png
+```
+
+`PNG 640x480` が表示されれば、PATH を登録しない方式でも変換結果を確認できています。
 
 ## まとめ
 

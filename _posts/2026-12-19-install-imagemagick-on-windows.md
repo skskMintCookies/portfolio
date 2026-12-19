@@ -9,7 +9,7 @@ tags: [ImageMagick, Windows, WinGet]
 
 Windows で画像の形式変換やサイズ変更をコマンドから行うには、ImageMagick 7 を導入し、`magick` コマンドを実行できるようにします。
 
-Windows 10 バージョン 1809 以降または Windows 11 の x64 環境で、WinGet を使ってアプリケーションを管理する場合は、次のコマンドを使います。これを本記事の基本手順とし、条件に当てはまらない場合の導入方法も説明します。
+WinGet から導入する場合は、次のコマンドを実行します。公式インストーラーとポータブル版を使用する方法も後述します。
 
 ```powershell
 winget install --id ImageMagick.Q16-HDRI --exact
@@ -23,43 +23,21 @@ winget install --id ImageMagick.Q16-HDRI --exact
 
 | 取得・導入方法 | 配布形式 | 選択する条件 | 導入後の利用方法 |
 | --- | --- | --- | --- |
-| WinGet：`ImageMagick.Q16-HDRI`（基本手順） | MSIX | 対応する Windows と WinGet があり、MSIX 版をコマンドで導入・更新したい | `magick` |
-| WinGet：`ImageMagick.ImageMagick` | EXE インストーラー | WinGet で EXE 形式のパッケージを導入したい。登録バージョンは MSIX 版と異なる場合がある | インストール後に `magick`。名前で起動できない場合は PATH を確認 |
+| WinGet：`ImageMagick.Q16-HDRI`（基本手順） | MSIX | WinGet から Q16-HDRI 版を導入する | `magick` |
+| WinGet：`ImageMagick.ImageMagick` | EXE インストーラー | WinGet で EXE 版を導入する | `magick` |
 | 公式サイトから直接ダウンロード | EXE インストーラー | 公開済みの版を直接選ぶ、またはセットアップ画面で導入したい | PATH が登録されていれば `magick` |
 | 公式サイトから直接ダウンロード | ポータブル版（7z） | インストーラーを使わず、指定したフォルダーの実行ファイルを使用したい | 実行ファイルのパスを指定するか、PATH に登録して `magick` |
 
-WinGet で利用できるバージョンは、ImageMagick の公式サイトで公開されているバージョンと一致するとは限りません。WinGet を選ぶ場合は、インストール前に `winget show` で取得対象の情報を確認します。公式サイトから直接取得する場合は、ダウンロードページに現在掲載されている配布物を確認します。
+PATH は、実行ファイルを探す場所を指定する Windows の環境変数です。公式 EXE・ポータブル版では、`magick.exe` のあるフォルダーが PATH に登録されていれば、コマンド名だけで起動できます。
 
-PATH は、実行ファイルを探す場所を指定する Windows の環境変数です。EXE 版やポータブル版の `magick.exe` があるフォルダーを PATH に登録すると、PowerShell からファイルの場所を指定せずに `magick` を実行できます。MSIX 版では Windows のアプリ実行エイリアスでコマンドが登録される場合もあります。各方式で利用する画像処理コマンドは共通で、複数の方式を同時に導入する必要はありません。[Microsoft Learn の環境変数の説明](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_environment_variables) に PATH の役割が記載されています。
-
-WinGet の MSIX 版を使う場合は [基本手順](#winget-installation)、WinGet の EXE 版を使う場合は [WinGet で EXE 版を導入する手順](#winget-exe-installation) に進みます。直接ダウンロードする場合は [公式 EXE インストーラー](#exe-installation) または [ポータブル版](#portable-installation) を使用します。ARM64・x86 環境では、WinGet の EXE 版または公式配布ページから、対応するアーキテクチャの配布物を選びます。
+WinGet を使う場合は [基本手順](#winget-installation) に進みます。別の導入方式は [WinGet の EXE 版](#winget-exe-installation)、[公式 EXE インストーラー](#exe-installation)、[ポータブル版](#portable-installation) を参照してください。
 
 ## 基本手順：WinGet で導入する
 {: #winget-installation}
 
-### 1. Windows と WinGet を確認する
+### 1. ImageMagick をインストールする
 
-Windows の「設定」→「システム」→「バージョン情報」で Windows のバージョンと「システムの種類」を確認します。この基本手順は Windows 10 バージョン 1809 以降または Windows 11 の x64 環境を対象とします。[Microsoft Learn の WinGet の対応条件](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/) に、Windows 10 ではバージョン 1809 以降が必要と記載されています。対応しない環境や ARM64・x86 環境では、[公式 EXE インストーラー](#exe-installation) または [ポータブル版](#portable-installation) の該当する配布物を選びます。
-
-スタートメニューから Windows PowerShell を開き、次のコマンドを実行します。
-
-```powershell
-winget --version
-```
-
-`--version` は WinGet 自体のバージョンを表示します。アプリや設定は変更しません。バージョン番号が表示されれば、次の操作に進めます。コマンドが見つからない場合は、[Microsoft の WinGet 導入資料](https://learn.microsoft.com/ja-jp/windows/package-manager/winget) に従って App Installer を利用可能にするか、公式配布物を直接使用します。
-
-### 2. 配布されるパッケージを確認する
-
-```powershell
-winget show --id ImageMagick.Q16-HDRI --exact
-```
-
-`show` は WinGet が取得できるパッケージの情報を表示し、インストールは行いません。「ID」に `ImageMagick.Q16-HDRI` が表示されることを確認し、表示されるバージョンとインストーラーの種類を読み取ります。`show` の表示項目はパッケージの登録情報によって異なります。初回利用時などに配布元の使用条件への同意が求められた場合は、内容を確認して操作を続けます。[Microsoft Learn の show コマンド](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/show) に表示内容と条件が記載されています。
-
-目的のパッケージが表示されない場合は、次のインストール操作には進みません。[WinGet で EXE 版を確認する手順](#winget-exe-installation) で別のパッケージを確認するか、[公式 EXE インストーラー](#exe-installation) または [ポータブル版](#portable-installation) を選びます。
-
-WinGet に登録されたバージョンが [ImageMagick 公式ダウンロードページ](https://imagemagick.org/download/) の公開版と異なる場合でも、WinGet から導入する方針なら、`show` で確認したパッケージのインストールへ進みます。公式ページの公開版を直接選ぶ必要がある場合は、WinGet のインストール操作に進まず、公式ページから配布物を取得します。
+PowerShell を開いて次のコマンドを実行します。
 
 ### 3. ImageMagick をインストールする
 
@@ -67,13 +45,11 @@ WinGet に登録されたバージョンが [ImageMagick 公式ダウンロー�
 winget install --id ImageMagick.Q16-HDRI --exact
 ```
 
-WinGet が選択したパッケージを取得し、インストールします。`--version` を指定していないため、WinGet の配布元に登録された、この環境で利用できる版が選択されます。ImageMagick の公式サイトにある最新公開版と一致するとは限りません。成功を示す結果が表示されたことを確認します。権限や利用条件の確認が表示された場合は、内容を確認して操作します。
-
-確認した MSIX の通常の保存先は `C:\Program Files\WindowsApps` 配下です。Windows が管理するインストール領域であり、展開先を任意のフォルダーに指定するポータブル版とは異なります。[Microsoft の MSIX パッケージ保存場所の仕様](https://learn.microsoft.com/ja-jp/windows/msix/package/package-volumes) に、Windows が管理する領域について記載されています。
+WinGet から ImageMagick をインストールします。インストールが完了したら、起動を確認します。
 
 インストール処理が終了したら、PowerShell とそれを起動したターミナルを閉じ、スタートメニューから新しく Windows PowerShell を開きます。
 
-### 4. magick コマンドの起動を確認する
+### 2. magick コマンドの起動を確認する
 {: #verify-command}
 
 ```powershell
@@ -84,9 +60,7 @@ magick -version
 
 表示されたバージョンが ImageMagick 7 であり、インストール時に選んだ種類と一致することを確認します。Q16-HDRI 版では `Q16-HDRI` が表示されます。ここに表示された値が実際にインストールされたバージョンです。配布物の選択基準は [配布物の種類と選択基準](#build-selection) に記載しています。
 
-コマンドが見つからない場合は、[コマンドを実行できない場合](#command-not-found) の条件に応じた対処が必要です。
-
-### 5. 画像の読み書きを確認する
+### 3. 画像の読み書きを確認する
 {: #verify-image}
 
 バージョン情報の表示だけでは、画像を処理できることまでは確認できません。ImageMagick に組み込まれているサンプル画像を利用して、ファイルの書き込みと読み取りを確認します。外部の画像ファイルを用意する必要はありません。
@@ -128,15 +102,7 @@ GIF 640x480
 ## WinGet で EXE 版を導入する場合
 {: #winget-exe-installation}
 
-WinGet から EXE 形式のインストーラーを取得する場合は、`ImageMagick.ImageMagick` を指定します。基本手順の MSIX 版とは異なるパッケージ ID です。両方とも ImageMagick 7 を導入するためのもので、必ずしも同じバージョンが登録されているわけではありません。公式サイトの公開版を直接取得したい場合は [公式 EXE インストーラーによる導入](#exe-installation) を使用します。
-
-スタートメニューから Windows PowerShell を開き、先に登録情報を確認します。
-
-```powershell
-winget show --id ImageMagick.ImageMagick --exact
-```
-
-`show` はパッケージの情報を表示し、インストールは行いません。パッケージ ID が `ImageMagick.ImageMagick` であることを確認し、表示されたバージョンとインストーラー形式を確認します。パッケージが見つからなければインストールせず、[公式ダウンロードページから直接導入する方法](#exe-installation) に進みます。[Microsoft Learn の show コマンド](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/show) に表示項目が記載されています。
+WinGet から EXE 形式のインストーラーを取得する場合は、`ImageMagick.ImageMagick` を指定します。基本手順の MSIX 版とは異なるパッケージ ID です。
 
 EXE 版を選択した場合は、次のコマンドでインストールします。
 
@@ -156,7 +122,7 @@ winget install --id ImageMagick.ImageMagick --exact
 公式サイトから EXE インストーラーを直接取得する場合は、[ImageMagick のダウンロードページ](https://imagemagick.org/download/) で公開されている Windows 向け配布物から選びます。同じ EXE 形式でも、WinGet 経由の導入とは取得方法とインストール時の操作が異なります。WinGet へのパッケージ登録を待たずに、公式ページで公開されている版を選べます。
 
 1. [公式ダウンロードページ](https://imagemagick.org/download/) の Windows Binary Release を開きます。
-2. x64 環境に Q16-HDRI 版を導入する場合は、Windows Binary Release の `Win64 Dynamic Q16-HDRI` に該当する EXE ファイルを選びます。ARM64 または x86 の環境では Alternate Windows Installers の `Q16-HDRI Dynamic` 行から対応するアーキテクチャを選びます。ファイル名に含まれるリリース番号は更新されるため、ダウンロードページに現在掲載されているファイルを取得します。
+2. 掲載されている Windows 向け EXE インストーラーから、利用する ImageMagick の配布物を選んでダウンロードします。
 3. ダウンロードした EXE を開き、セットアップを進めます。インストール先を指定できる場合は、例として `C:\MyWork\Software\ImageMagick` を指定します。インストール先を指定する要件があり、セットアップ側で指定できない場合は、[ポータブル版](#portable-installation) を使用します。導入に必要な権限を持つアカウントで実行してください。
 4. コマンドを名前だけで実行するため、セットアップに PATH への追加項目が表示される場合は有効にします。ImageMagick 7 の `magick` コマンドを利用するだけなら、旧コマンド用の追加実行ファイルや C/C++ 開発用ヘッダーは不要です。旧コマンド用の項目を選んでも、画像変換に必要な `magick` 自体の機能が増えるわけではありません。
 5. セットアップが終了したら PowerShell を開き直し、[magick コマンドの起動確認](#verify-command) と [画像の読み書きの確認](#verify-image) を行います。PATH が設定されていない場合の追加方法は [PATH に実行ファイルの場所を登録する](#register-path) に記載しています。
@@ -166,7 +132,7 @@ winget install --id ImageMagick.ImageMagick --exact
 
 ポータブル版は、アプリとしてのインストール処理を行わず、展開したファイルを直接実行する方式です。プロジェクトや作業環境で本体の配置先を固定したい場合に使用します。Windows のアプリ登録や WinGet による更新管理が必要な場合は、WinGet 方式を選択します。
 
-1. [公式ダウンロードページ](https://imagemagick.org/download/) の Portable Windows Archives で、`Q16-HDRI Static` に該当する配布物から、使用する Windows のアーキテクチャに合う 7z ファイルを取得します。ファイル名に含まれるリリース番号ではなく、ページに現在掲載されている配布物の種類とアーキテクチャを基準に選びます。
+1. [公式ダウンロードページ](https://imagemagick.org/download/) の Portable Windows Archives から、利用する ImageMagick の配布物を選んで 7z ファイルをダウンロードします。
 2. エクスプローラーで `C:\` を開き、`MyWork`、その中の `Software`、さらにその中の `ImageMagick` を順に作成します。既に存在する親フォルダーはそのまま使用します。`ImageMagick` フォルダーに既存ファイルがある場合は、別の新規フォルダーを用意し、後続の実行ファイルのパスをその配置先に合わせます。
 3. ダウンロードした 7z ファイルの内容を、手順2で用意したフォルダーに展開します。例では `C:\MyWork\Software\ImageMagick` です。既存ファイルを避けるため別のフォルダーを作成した場合は、そちらに展開します。エクスプローラーで 7z ファイルを展開できる場合はその機能を使用し、展開できない場合は 7z 形式に対応する展開ツールを使用します。[Microsoft の圧縮・展開手順](https://support.microsoft.com/ja-jp/windows/experience/storage-filemanagement/zip-and-unzip-files) で対応形式を確認できます。
 4. エクスプローラーで展開先を開き、`magick.exe` が存在するフォルダーを確認します。展開によって下位フォルダーが作られた場合は、そのフォルダーが実際の実行ファイルの配置先です。
@@ -217,7 +183,6 @@ EXE インストーラーが PATH を登録していない場合や、ポータ�
 
 | 表記 | 違い | 選択条件 |
 | --- | --- | --- |
-| x64 / arm64 / x86 | 対応する CPU と Windows のアーキテクチャ | Windows のシステムの種類に合わせる |
 | Q8 / Q16 | 色成分を扱う精度 | 8 ビットで足りる処理なら Q8、16 ビットの入力や中間計算の精度を維持したいなら Q16 |
 | HDRI あり / なし | 通常の値の範囲外を表現できるか | 中間計算で値を保持したい場合は HDRI あり、整数範囲内の処理でメモリ使用量を抑えたい場合は HDRI なしも候補 |
 | Dynamic / Static | ImageMagick のライブラリを別ファイルとして読み込むか、実行ファイルに組み込むか | 通常の公式インストーラーでは Dynamic、展開して配置する場合は公式の Static ポータブル版 |
@@ -227,25 +192,6 @@ Q16-HDRI を選んでも、すべての出力画像が 16 ビットになるわ�
 HDRI は計算途中の負の値や通常の最大値を超える値を保持できるため、複数の画像処理を連続して行う際に途中の値を失いにくくなります。その代わり、HDRI なしの同等の構成よりメモリ消費や処理時間が増える場合があります。[ImageMagick 7 の HDRI の説明](https://imagemagick.org/porting/) と [公式配布物の説明](https://imagemagick.org/download/) に各形式の違いが記載されています。
 
 Dynamic と Static の違いはライブラリの配置方式であり、Static があらゆる外部依存を持たないことや、出力画質が高いことを意味するものではありません。
-
-## コマンドを実行できない場合
-{: #command-not-found}
-
-インストール後に `magick -version` が実行できない場合は、PowerShell を開き直したうえで次のコマンドを実行します。
-
-```powershell
-Get-Command magick
-```
-
-`Get-Command` は PowerShell が `magick` という名前をどのコマンドに対応付けるか確認する操作で、インストールや設定の変更は行いません。コマンドが見つかれば `Source` 欄などに解決先が表示されます。見つからなければエラーとなり、`Source` 欄は表示されません。この結果だけでインストールの失敗や原因を断定することはできません。[Microsoft Learn の Get-Command](https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/get-command) に取得対象が記載されています。
-
-名前が見つからず、公式 EXE またはポータブル版の `magick.exe` が配置先に存在する場合は、[PATH の登録手順](#register-path) を使用します。WinGet の MSIX 版では、Windows の「設定」で「アプリ実行エイリアス」を検索し、ImageMagick の項目が一覧に存在して無効になっている場合に有効にします。項目が存在しなければ、パッケージの登録状態を確認する必要があります。MSIX の管理領域を直接書き換える手順ではありません。
-
-名前が見つかるのに `magick -version` を起動できない場合は、名前の解決とは別の問題です。表示されたエラー内容を確認します。
-
-コマンドは見つかるものの DLL 不足などで起動できない場合、[公式ダウンロードページ](https://imagemagick.org/download/) に案内されている Visual C++ 再頒布可能パッケージが必要な場合があります。エラー内容を確認し、必要な構成を導入してから再度 `magick -version` を実行します。
-
-なお、Windows にも `convert.exe` という別のコマンドがあります。ImageMagick 7 の画像形式変換では `convert` ではなく `magick` を使用します。ImageMagick 7 の主要なコマンドは [公式 Command-line Tools](https://imagemagick.org/command-line-tools/) に掲載されています。
 
 ## プロジェクトで画像を変換する例
 
@@ -295,6 +241,6 @@ PNG 640x480
 
 ## まとめ
 
-Windows では、利用する環境と導入方法に合う ImageMagick 7 の配布物を一つ選びます。WinGet を使う場合は、実行時の `winget show` の結果でパッケージとバージョンを確認します。公式サイトから導入する場合は、ダウンロードページで現在公開されているファイルを選びます。
+ImageMagick 7 は、WinGet、公式 EXE インストーラー、ポータブル版のいずれかの方法で導入します。
 
 導入後は `magick -version` で起動を確認します。PATH に登録しないポータブル版では、`magick.exe` のフルパスで `-version` を実行します。最後にサンプル画像を保存して読み取り、エラーなく形式と寸法を確認できれば導入作業は完了です。

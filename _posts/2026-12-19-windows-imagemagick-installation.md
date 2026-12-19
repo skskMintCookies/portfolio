@@ -39,8 +39,8 @@ Windows の「設定」では、Windows 10 の画面に「詳細情報」、別�
 ブラウザーで [ImageMagick 公式ダウンロードページ](https://imagemagick.org/download/) を開き、以下を順番に選択します。
 
 1. 「Windows Binary Release」まで移動します。
-2. 「Recommended for 64-Bit Windows」の「Win64 Dynamic Q16-HDRI」にある EXE ファイルのリンクを選びます。
-3. 保存先を指定できる場合は `C:\MyWork\Software` に保存します。ブラウザーが保存先を尋ねない設定の場合は、ダウンロード前に保存先を指定する設定へ切り替えます。
+2. エクスプローラーで `C:\MyWork\Software` を開けることを確認します。存在しなければ、`C:\` から `MyWork`、`Software` の順にフォルダーを作ります。ブラウザーが保存先を尋ねない設定の場合は、ダウンロード前に保存先を確認する設定へ切り替えます。
+3. 「Recommended for 64-Bit Windows」の「Win64 Dynamic Q16-HDRI」にある EXE ファイルのリンクを選び、`C:\MyWork\Software` に保存します。
 
 「Win64」は x64 パソコン向けです。「Q16-HDRI」は画像の色を高い精度で扱う構成で、ImageMagick の公式ページが 64 ビット Windows 向けに案内しているものです。ダウンロードするファイル名に含まれるリリース番号は更新されるため、特定の番号を探す必要はありません。[公式ページの配布物説明](https://imagemagick.org/download/)に各種類の違いが記載されています。
 
@@ -136,7 +136,7 @@ PowerShell を開き直して `magick -version` を実行し、ImageMagick 7 が
 
 アプリのセットアップを行わず、必要なフォルダーから直接 ImageMagick を実行する場合は、公式サイトのポータブル版を使用します。EXE 版とは異なり、展開しただけでは通常 `magick` という名前でどこからでも起動できる状態にはなりません。実行ファイルの場所を指定して起動します。
 
-1. [公式ダウンロードページ](https://imagemagick.org/download/) の「Portable Windows Archives」から、Windows の種類に合う「Q16-HDRI Static」の 7z ファイルを選び、`C:\MyWork\Software` に保存します。
+1. エクスプローラーで `C:\MyWork\Software` を開きます。存在しなければ、`C:\` から `MyWork`、`Software` の順に作成します。[公式ダウンロードページ](https://imagemagick.org/download/) の「Portable Windows Archives」から、Windows の種類に合う「Q16-HDRI Static」の 7z ファイルを選び、このフォルダーに保存します。
 2. `C:\MyWork\Software\ImageMagickPortable` を新しく作成し、7z ファイルの中身を展開します。Windows の展開機能が 7z に対応していない場合は、7z に対応する展開ツールが必要です。
 3. 展開先のフォルダーで `magick.exe` の位置を確認します。以下は `C:\MyWork\Software\ImageMagickPortable\magick.exe` に配置された場合の例です。実際に別のフォルダーへ展開された場合は、コマンドのパスをその場所に合わせます。
 

@@ -10,17 +10,17 @@ tags:
   - WinGet
 ---
 
-WindowsでImageMagickをコマンドとして使い始めるには、PowerShellで次のコマンドを実行します。ImageMagickを新規導入し、画像形式の変換やリサイズを行うことを想定しています。
+Windowsのx64（64ビットIntel・AMD）PCにImageMagickを新規導入する場合は、PowerShellで次のコマンドを実行します。この基本手順では、WinGetからQ16-HDRI版のMSIXパッケージをインストールし、画像形式の変換まで確認します。
 
 ```powershell
 winget install --id ImageMagick.Q16-HDRI --exact --source winget
 ```
 
-このコマンドは、[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)で案内されているQ16-HDRI版を、Windowsのパッケージ管理ツールであるWinGetからインストールするものです。Q16-HDRIは画像の色を扱う際の精度と計算方法を表す名称で、通常の画像加工にも利用できます。
+このコマンドは、[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)が案内するQ16-HDRI版を、Windowsのパッケージ管理ツールWinGetで導入します。Q16-HDRIは色の計算精度に関する構成名です。ここでは公式が案内する構成を採用し、特別な画質設定を追加せずに画像変換を始めます。
 
 導入後は、新しく開いたPowerShellで `magick -version` を実行し、ImageMagickが起動することを確認します。
 
-基本手順はWinGetの取得元で使用中のPCに対応するパッケージが提供されている場合を対象とします。配布ファイルを直接選ぶ場合は[EXE版の手順](#exe-install)、インストーラーを使わずに配置する場合は[ポータブル版の手順](#portable-install)を使用します。
+このWinGetパッケージとして登録されているMSIX版はx64用です。x86（32ビット）やarm64（64ビットARM）のPCで導入する場合、またはEXE形式を選ぶ場合は[EXE版の手順](#exe-install)で解説しています。インストーラーを使わずに配置する方法は[ポータブル版の手順](#portable-install)で解説しています。
 
 ## WinGetでインストールする基本手順
 {: #winget-install}
@@ -46,7 +46,7 @@ ImageMagickには複数の配布形式があります。製品名だけで検索
 
 利用条件への同意を求められた場合は表示内容を確認し、同意する場合にインストールを続行してください。インストールの成功が表示されたら次の手順に進みます。
 
-2026年12月19日に確認した[WinGetのパッケージ定義（7.1.2.37）](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml)では、x64向けとして登録されているインストーラーの種類はMSIX（Windowsのアプリパッケージ形式）、取得先はImageMagick公式GitHubリリースのMSIXバンドルです。公式サイトからダウンロードするEXE版と同一のインストーラーではありません。また、公式サイトとWinGetの掲載バージョンは、公開・登録の時点によって一致しない場合があります。
+2026年12月19日に確認した[このパッケージの公式登録情報（7.1.2.37）](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/Q16-HDRI/7.1.2.37/ImageMagick.Q16-HDRI.installer.yaml)では、対象アーキテクチャはx64、配布形式はMSIX（Windowsのアプリパッケージ形式）です。公式GitHubリリースのMSIXバンドルがダウンロードされます。公式サイトの推奨EXEとはインストーラーが異なり、登録・公開の時期によって両者のバージョンも異なる場合があります。
 
 ### 2. コマンドが起動することを確認する
 {: #verify-installation}
@@ -64,6 +64,7 @@ magick -version
 新しいPowerShellで実行するのは、インストール前から起動しているプロセスに、インストール後のコマンド検索環境が反映されていない場合があるためです。
 
 ### 3. 画像形式の変換を確認する
+{: #verify-conversion}
 
 実際に画像の読み込みと書き出しが行えることを確認します。説明用の入力として、既存の静止PNG画像を `input.png` という名前でPowerShellの現在の作業ディレクトリに用意してください。出力先となる `output.webp` は存在しない状態とします。
 
@@ -88,29 +89,47 @@ magick identify output.webp
 ---
 
 ## 導入方法の違いと選び方
+{: #installation-methods}
 
-コマンドで導入を管理する場合はWinGet、配布ファイルを直接選んでインストールする場合はEXE版、インストールせず特定のディレクトリに配置する場合はポータブル版を選びます。いずれもImageMagickの画像処理機能を利用するための配布方法であり、同じ種類のImageMagickを使うために複数の方法を実行する必要はありません。
+x64のPCで公式が案内するQ16-HDRI版をコマンド一つで導入するなら[基本手順のWinGet版](#winget-install)を選びます。x86・arm64のPCやEXE形式を使いたい場合は[EXE版](#exe-install)、インストールせず任意の場所から起動する場合は[ポータブル版](#portable-install)を選びます。いずれも画像を変換するためのImageMagickであり、同じ目的に対して複数の方法を順に実行する必要はありません。
 
-| 導入方法 | 実行する操作 | 配置・管理の違い |
-| --- | --- | --- |
-| WinGet | パッケージを指定してインストール | パッケージ管理ツールから導入する |
-| EXE版 | 公式サイトからインストーラーを取得して実行 | インストーラーで導入する |
-| ポータブル版 | 公式サイトからアーカイブを取得して展開 | 展開先から直接実行する |
+WinGetは配布物を取得してインストールする手段です。一方、MSIXとEXEはインストーラーの形式、7zは展開して使うアーカイブの形式です。WinGetでEXE形式も導入できるため、「WinGet」と「EXE」を別種のソフトウェアとして比較することはできません。
 
-WinGetを基本手順に採用した理由は、パッケージの識別子を指定するだけで、配布ファイルの選択からインストールまでを一つの操作で行えるためです。開発環境の構築手順として同じコマンドを再利用する場合にも、バージョンを固定しない限り、その時点で取得可能な版が選ばれます。
+| 導入経路 | 配布形式 | 今回扱う構成・対象PC | 選択する条件 |
+| --- | --- | --- | --- |
+| WinGetの基本手順 | MSIX | Q16-HDRI・x64 | パッケージIDを指定して導入する |
+| WinGetの別パッケージ | EXE | Q16-HDRI・x86 / x64 / arm64 | WinGetでEXE版を導入する |
+| 公式サイトから直接取得 | EXE | 構成を選択・x86 / x64 / arm64 | 配布形式やファイルを自分で選ぶ |
+| 公式サイトから直接取得 | 7z | Q16-HDRI Static・x86 / x64 / arm64 | インストーラーを実行せず配置する |
 
-一方、公式サイトの掲載版を直接取得したい場合や、配布形式を自分で選びたい場合は、以下の手順を使用します。
+[MicrosoftのWinGetパッケージ定義](https://github.com/microsoft/winget-pkgs/blob/master/manifests/i/ImageMagick/ImageMagick/7.1.2.38/ImageMagick.ImageMagick.installer.yaml)では、`ImageMagick.ImageMagick` はx86・x64・arm64向けのQ16-HDRI EXEとして登録されています。基本手順で使う `ImageMagick.Q16-HDRI` は前述のとおりx64向けのMSIXです。識別子を指定すれば、WinGetで取得するインストーラーの種類を区別できます。
+
+WinGetからEXE版を選び、インストーラー画面で設定を確認する場合は、次のコマンドをPowerShellで実行します。
+
+```powershell
+winget install --id ImageMagick.ImageMagick --exact --source winget --interactive
+```
+
+`install`、`--id`、`--exact`、`--source` の役割は[基本手順](#winget-install)と同じです。`--id` の値を変えることで取得対象をEXE版に切り替えます。`--interactive` はインストーラーを対話形式で実行する指定で、[Microsoftのinstallコマンドの仕様](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/install)に記載されています。表示されたインストーラーでの設定と完了後の確認は、次の[EXE版の手順](#exe-install)と共通です。このコマンドは基本手順と併用するものではありません。
+
+WinGetを基本手順に採用したのは、Q16-HDRI版のパッケージを識別子で指定し、ファイルの選択をWinGetに任せられるためです。配布ファイルを直接選ぶ場合との違いは導入操作にあり、PNGからWebPへの変換にはいずれも `magick` を使用します。
 
 ### EXE版でインストールする場合
 {: #exe-install}
 
-[公式ダウンロードページ](https://imagemagick.org/download/)のWindows向け配布欄を開きます。一般的な64ビットIntel・AMD搭載PCでは、公式サイトの推奨項目である `Win64 Dynamic Q16-HDRI` のEXEファイルが選択肢になります。ARM搭載PCなどでは、下の配布形式の一覧から該当する種類を選びます。
+EXE版は、インストーラーの画面で保存先や追加項目を確認してインストールする方法です。公式サイトから取得する場合と、前述の[WinGetでEXE版を対話形式で起動する場合](#installation-methods)は、インストーラーの種類が共通です。
 
-ダウンロードしたEXEファイルを開き、インストーラーに表示される利用条件とインストール先を確認し、インストールを完了させます。コマンド検索用のPATHへImageMagickの配置先を追加する選択肢が表示される場合は、任意の作業ディレクトリから `magick` を起動する目的で有効にします。
+1. [ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)の `Windows Binary Release` を開きます。x64のPCなら、推奨として掲載されている `Win64 Dynamic Q16-HDRI` のEXEを選びます。arm64やx86のPCでは、`Alternate Windows Installers` の `Q16-HDRI Dynamic` の行から、それぞれ `arm64` または `x86` を選びます。WinGetの対話形式でEXE版を起動した場合、このダウンロード操作は不要です。
+2. 取得したEXEを実行します。`License Agreement`（利用条件）の画面では、内容を確認して同意する場合に `I accept the agreement` を選択し、`Next` を押します。
+3. `Select Destination Location`（インストール先）の画面では、表示された配置先を確認します。別の場所に保存したい場合だけ変更し、`Next` を押します。`Select Start Menu Folder` などの画面が表示された場合も、表示内容を確認して `Next` で進みます。
+4. `Select Additional Tasks`（追加の作業）の画面では、`Add application directory to your system path` をオンにします。`Install legacy utilities (e.g. identify)` と `Install development headers for C and C++` は、この記事の `magick` コマンドによる変換には不要なのでオフにします。選択したら `Next` を押します。
+5. `Ready to Install` でインストール先と追加項目を確認し、`Install` を押します。処理が終了したら `Finish` を押してインストーラーを閉じます。
 
-PATHは、Windowsが名前だけで指定された実行ファイルを探す際に使用するディレクトリ一覧です。PATHに登録しなくてもImageMagickは実行ファイルのパスを直接指定して起動できますが、毎回その場所を指定する必要があります。
+PATHは、Windowsが実行ファイルを名前で探すディレクトリの一覧です。手順4でImageMagickの配置先をPATHに追加すると、任意の作業ディレクトリから `magick` を起動できます。追加しない場合は、実行ファイルの場所を毎回指定する必要があります。旧形式コマンドを追加しなくても、ImageMagick 7では `magick identify` を使用できます。
 
-インストール後の確認操作は、[コマンドが起動することを確認する](#verify-installation)と同じです。新しいPowerShellから `magick -version` を実行します。
+追加項目の英語表記とPATH更新の仕組みは、ImageMagickが公開している[Inno Setup用の追加項目定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-update-path.isx)と[旧形式コマンドの定義](https://github.com/ImageMagick/ImageMagick-Windows/blob/05e1c550d02b81b110d5ebec52189163b7aa2ca7/Installer/Inno/inc/tasks-legacy.isx)で確認できます。ただし、これらは2025年の公開ソースであり、2026年12月の配布EXEの実画面との一致までは確認していません。表示が異なる場合は、実際の画面でPATH登録の項目を確認してください。
+
+インストールが完了したら、新しいPowerShellで[バージョン情報の確認](#verify-installation)を行い、続けて[PNGからWebPへの変換](#verify-conversion)で起動と画像処理の両方を確認します。この2つが成功すればEXE版の導入確認は完了です。
 
 ### ポータブル版を利用する場合
 {: #portable-install}
@@ -167,9 +186,9 @@ Q16やHDRIを選んだからといって、元画像に記録されていない�
 
 ### DynamicとStaticの違い
 
-DynamicとStaticの違いは、ImageMagickのライブラリを別ファイルから読み込むか、実行ファイルへ組み込むかです。同じ精度構成であれば、この区別だけで画像の処理精度が決まるわけではありません。
+DynamicはImageMagickの共有ライブラリを別ファイルとして利用する構成で、Staticはライブラリを実行ファイルへ組み込む構成です。どちらも `magick` による画像変換に使用でき、同じQ16-HDRIの構成ならこの違い自体は色の計算精度を変えません。公式サイトが推奨するEXE版をインストールする場合はDynamicを選び、インストーラーを使わずアーカイブを展開して利用する場合はStaticのポータブル版を選びます。
 
-公式サイトで提供するEXE版の推奨構成はDynamicです。インストールを行わず、特定のディレクトリへ配置して利用する場合は、公式サイトでStaticとして配布されるポータブル版を選びます。Staticという表記は、すべての外部プログラムや補助ファイルが不要であることを意味するものではありません。
+違いは主にファイルの構成と配布方法です。Dynamicでは実行時に別ファイルの共有ライブラリを読み込み、StaticではImageMagickのライブラリが実行ファイルに組み込まれています。ただしStaticでも、あらゆる外部プログラムや補助ファイルが不要になるわけではありません。[ImageMagick公式ダウンロードページ](https://imagemagick.org/download/)には、両方のEXEとStaticのポータブルアーカイブが分けて掲載されています。
 
 ## 開発プロジェクトでの利用例
 
@@ -181,4 +200,4 @@ ImageMagick 7では、画像変換には `magick`、画像情報の取得には 
 
 ## まとめ
 
-WindowsでImageMagickをコマンドとして利用する新規環境では、公式サイトが案内するWinGetのQ16-HDRIパッケージを導入し、バージョン表示と画像変換によって利用開始を確認します。配布形式を直接選択する場合はEXE版、インストールを伴わず配置先から直接実行する場合はポータブル版を選択します。
+Windowsのx64環境では、ImageMagick公式サイトが案内するQ16-HDRI版をWinGetからMSIX形式で導入し、バージョン表示とPNGからWebPへの変換で動作を確認します。x86・arm64環境やインストーラーの設定を選ぶ場合はEXE版、インストールせず指定ディレクトリから起動する場合はポータブル版を選びます。WinGetでもEXE版を指定できるため、導入経路と配布形式を区別して選択します。

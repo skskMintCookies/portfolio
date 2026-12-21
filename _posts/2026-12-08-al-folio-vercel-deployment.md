@@ -73,7 +73,7 @@ GitHubには編集可能なソースファイルを保存し、Vercelには生�
 
 リポジトリ名を `ユーザー名.github.io` にする必要はありません。GitHub Pagesのユーザーサイトの命名規則であり、Vercelの公開URLはVercel側で決まります。
 
-Public・PrivateはGitHub上のソースへのアクセスを制御します。Vercelが生成したサイトの公開範囲とは別です。Hobbyでは個人所有のPrivateリポジトリも接続できますが、Organization所有のPrivateリポジトリは対象外です。Privateリポジトリから自動デプロイする際は、コミット作成者が接続先のHobbyチームの所有者である必要があります。VercelはGitHubアカウントとの関連付け（Login Connections）で照合します。[VercelのGit連携の条件](https://vercel.com/docs/git#deploying-private-git-repositories)にこの制約が記載されています。
+GitHubのリポジトリをPublicにすると、ポートフォリオのソースコードも公開されます。Privateにすると、ソースコードは非公開のまま、Vercelで生成したポートフォリオを公開できます。
 
 ### 2. GitHub Pagesによる公開を使用しない設定にする
 

@@ -204,11 +204,9 @@ Build Commandには`bundle exec jekyll build`を指定します。Jekyll Preset�
 
 両方ともJekyllで静的サイトを生成し、生成先は同じ設定に従います。`bundle exec`はパッケージの導入ではなく、使用するRubyパッケージをプロジェクトのGemfileに従って選択する操作です。Jekyll Presetの[既定コマンドは`jekyll build`](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/frameworks/src/frameworks.ts#L1740-L1755)ですが、al-folio v1.2の[GitHub Pages以外への公開手順](https://github.com/alshedivat/al-folio/blob/v1.2/docs/INSTALL.md#L228-L237)と[公式公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L97-L99)は`bundle exec jekyll build`を使用しています。そのため、本手順ではBuild CommandだけOverrideをONにします。
 
-#### Output Directoryを上書きしない理由
+#### Output Directoryの設定
 
-Build Commandは静的ファイルを生成します。Output Directoryは、生成されたファイルのうちVercelが公開するディレクトリを選ぶ設定です。Jekyllの[設定仕様](https://jekyllrb.com/docs/configuration/options/)では生成先を `destination` で指定します。Jekyll Presetはその値を読み取るため、通常は上書きする必要がありません。
-
-例えばJekyllの生成先が `_site` であるとき、Output Directoryを `dist` に変更してもJekyllの生成先は変わりません。生成に成功しても配信対象が一致しなくなります。
+Output Directoryは、OverrideをOFFのままにします。VercelのJekyll Presetでは、[Jekyllの設定仕様](https://jekyllrb.com/docs/configuration/options/)に沿って生成されたWebサイトのファイルを公開するため、出力先を手動で指定する必要はありません。
 
 ### 6. 環境変数を設定し、初回デプロイする {#first-deployment}
 

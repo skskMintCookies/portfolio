@@ -35,6 +35,7 @@ al-folioをGitHubのリポジトリに配置し、そのリポジトリをVercel
 | Vercel | Domains | 割り当てられた `vercel.app` サブドメイン |
 | al-folio | `_config.yml` の `baseurl` | 空文字列 |
 | al-folio | `_config.yml` の `url` | 確定した本番URL |
+| al-folio | `imagemagick.enabled` | 派生画像を生成しない場合のみ `false` |
 
 Build Commandには次のコマンドを指定します。
 
@@ -49,7 +50,7 @@ GitHubには編集可能なソースファイルを保存し、Vercelには生�
 以下の設定と操作は、2026年12月21日時点の公式資料とal-folioの[リリース v1.2](https://github.com/alshedivat/al-folio/releases/tag/v1.2)の設定・ワークフローを基にした手順です。テンプレートの既定ブランチは更新されるため、作成したリポジトリのファイルも確認します。新規プロジェクトでの一連の実行結果ではなく、公式仕様に基づく構築方法です。Notebookや派生画像など、通常のページ生成以外の機能も利用する場合の条件は、初回ビルド前の手順で扱います。
 
 - 初めて公開する場合は、[構築・公開手順](#publish)を順に実施します。
-- 既にVercelプロジェクトが存在し、設定だけを変更する場合の操作は、[公開後にビルド設定を変更する方法](#change-settings)に掲載しています。
+- 既にVercelプロジェクトが存在し、設定だけを変更する場合の操作は、[公開後にビルド設定を変更する方法](#edit-build-settings)に掲載しています。
 - 公開済みのサイトに記事や開発実績を追加する場合の操作は、[公開後の更新手順](#update-content)に掲載しています。
 
 ## 構築・公開手順 {#publish}
@@ -69,12 +70,12 @@ GitHubには編集可能なソースファイルを保存し、Vercelには生�
 2. ファイル一覧上部の `Use this template` を開き、`Create a new repository` を選択します。
 3. `Owner` で自分の個人アカウントを選択し、`Repository name` に `my-portfolio` などの名前を入力します。`Description` は任意です。
 4. `Public` または `Private` を選択します。ソースも公開するならPublic、生成したサイトだけを公開するならPrivateを選択します。
-5. `Include all branches` は選択せず、`Create repository`（テンプレートからの作成ボタン）をクリックします。必要な作業ブランチは自分のリポジトリで作成します。
+5. `Include all branches` は選択せず、`Create repository from template`をクリックします。必要な作業ブランチは自分のリポジトリで作成します。
 6. 作成されたリポジトリの `Code` タブで、ルートに `Gemfile` と `_config.yml` が存在すること、既定ブランチが `main` であることを確認します。既定ブランチが異なる場合、以下の `main` は本番用に使用する実際のブランチ名に読み替えます。
 
 リポジトリ名を `ユーザー名.github.io` にする必要はありません。GitHub Pagesのユーザーサイトの命名規則であり、Vercelの公開URLはVercel側で決まります。
 
-Public・PrivateはGitHub上のソースへのアクセスを制御します。Vercelが生成したサイトの公開範囲とは別です。Hobbyでは個人所有のPrivateリポジトリも接続できますが、Organization所有のPrivateリポジトリは対象外です。Privateリポジトリから自動デプロイする際は、コミット作成者とVercelアカウントの関連付けも必要になります。[VercelのGit連携の条件](https://vercel.com/docs/git#deploying-private-git-repositories)にこの制約が記載されています。
+Public・PrivateはGitHub上のソースへのアクセスを制御します。Vercelが生成したサイトの公開範囲とは別です。Hobbyでは個人所有のPrivateリポジトリも接続できますが、Organization所有のPrivateリポジトリは対象外です。Privateリポジトリから自動デプロイする際は、コミット作成者が接続先のHobbyチームの所有者である必要があります。VercelはGitHubアカウントとの関連付け（Login Connections）で照合します。[VercelのGit連携の条件](https://vercel.com/docs/git#deploying-private-git-repositories)にこの制約が記載されています。
 
 ### 2. GitHub Pagesによる公開を使用しない設定にする
 
@@ -117,7 +118,7 @@ al-folioの[既定の設定ファイル](https://github.com/alshedivat/al-folio/
 baseurl: ""
 ```
 
-`baseurl` はサイトが置かれるホスト内のパスです。例えば `/al-folio` を残した場合、生成されるリンクは `/al-folio/assets/...` となることがあります。ルート公開用の空文字列にすると、対応するリンクは `/assets/...` になります。`url` は後でVercelが割り当てた実際のドメインに変更します。
+`baseurl` はサイトが置かれるホスト内のパスです。例えば `/al-folio` を残した場合、生成されるリンクは `/al-folio/assets/...` となることがあります。ルート公開用の空文字列にすると、対応するリンクは `/assets/...` になります。`url` は[Vercelの公開URL確定後](#domain-settings)に変更します。
 
 画像の派生サイズを生成する機能は、使うかどうかで設定が異なります。[al-folioの画像設定](https://github.com/alshedivat/al-folio/blob/v1.2/_config.yml#L446-L447)の既定値は `imagemagick.enabled: true` です。派生画像を生成しないサイトでは、既存の `imagemagick` セクションの `enabled` だけを次の値に変更します。
 
@@ -210,7 +211,7 @@ Override OFFは既定処理を使うという意味です。空文字列を上�
 
 カスタムコマンド実行後も、Vercelの実装はRuby・Python・Node.jsの導入が行われたものとして一部の参照先を構成します。しかし、標準Python導入処理が返す導入先は取得されません。独自の場所へ導入したパッケージは、その場所から実際に読み込めるように設定する必要があります。単にインストールが成功したことと、Jekyllから依存パッケージを利用できることは異なります。
 
-以上の理由から、依存関係ファイルに定義されたパッケージを使用する構成では、Install Commandを上書きしません。独自の導入手順を必要とする場合の設定は、[追加のビルド設定](#additional-settings)で扱います。
+以上の理由から、依存関係ファイルに定義されたパッケージを使用する構成では、Install Commandを上書きしません。独自の導入手順を必要とする場合の設定は、[追加のビルド設定](#build-environment)で扱います。
 
 #### Build Commandの選択 {#build-command}
 
@@ -224,9 +225,9 @@ Build Commandには `bundle exec ruby -E UTF-8 -S jekyll build` を指定しま�
 
 `bundle exec` は、プロジェクトのGemfileに基づいて使用するRubyパッケージを制御するBundlerのコマンドです。パッケージをインストールし直す操作ではありません。`ruby -E UTF-8` はファイル読み込みなどに使用する既定の外部エンコーディングをUTF-8にし、`-S jekyll` はPATHからJekyllの実行ファイルを検索します。`build` はJekyllで静的ファイルを生成するサブコマンドです。
 
-例えば同じ日本語Markdownファイルを処理するとき、Rubyの外部エンコーディングが既にUTF-8であり、同じGemfileの依存関係で実行されるなら、後者2つのコマンドで明示した条件は一致します。外部エンコーディングがUS-ASCIIの環境では、文字コードを明示せずに読み込む処理の条件が異なります。本記事では日本語を含むUTF-8のサイトを扱うのでUTF-8を明示します。
+例えば同じ日本語Markdownファイルを処理するとき、Rubyの外部エンコーディングが既にUTF-8であり、同じGemfileの依存関係で実行されるなら、後者2つのコマンドで明示した条件は一致します。外部エンコーディングがUS-ASCIIの環境では、文字コードを明示せずに読み込む処理の条件が異なります。本記事では日本語を含むUTF-8のサイトを扱うのでUTF-8を明示します。これはRubyで明示的なエンコーディング指定なしにファイルを読み込む場合の既定値であり、すべてのファイルの文字コードを変換する指定ではありません。
 
-[Bundlerのbundle exec](https://bundler.io/man/bundle-exec.1.html)と[Rubyの起動オプション](https://docs.ruby-lang.org/en/master/ruby/options_md.html)に、それぞれの指定が説明されています。
+[Bundlerのbundle exec](https://guides.rubygems.org/command-reference/bundle-exec/)と[Rubyの起動オプション](https://docs.ruby-lang.org/ja/3.4/doc/spec%3D2frubycmd.html)に、それぞれの指定が説明されています。
 
 #### Output Directoryを上書きしない理由
 
@@ -350,7 +351,7 @@ date: 2026-12-21 00:00:00 +0900
 
 編集が終わったら `Commit changes...` をクリックします。`Commit message` に `docs: アプリケーション紹介記事を追加` と入力し、作業ブランチへのコミットを選んで `Commit changes` を確定します。
 
-### 3. Previewで確認し、本番へ取り込む
+### 3. Previewで確認し、本番へ取り込む {#merge-changes}
 
 GitHubの変更がどのVercel環境に反映されるかは本番ブランチの設定で決まります。初回デプロイ後、通常の自動デプロイでは次のようになります。
 
@@ -430,7 +431,7 @@ git commit -m "docs: アプリケーション紹介記事を追加"
 git push -u origin blog/example
 ```
 
-`git push` はローカルのコミットをリモートへ送信します。`origin` はclone時に設定されるリモート名、`blog/example` は送信対象のブランチ名です。`-u`（`--set-upstream`）は以後のpush・pullの追跡先を設定します。GitHubのCodeタブで作業ブランチと記事が表示されたら、[Previewでの確認と取り込み](#update-content)の手順に従います。
+`git push` はローカルのコミットをリモートへ送信します。`origin` はclone時に設定されるリモート名、`blog/example` は送信対象のブランチ名です。`-u`（`--set-upstream`）は以後のpush・pullの追跡先を設定します。GitHubのCodeタブで作業ブランチと記事が表示されたら、[Previewでの確認と取り込み](#merge-changes)の手順に従います。
 
 コマンドの仕様は[git clone](https://git-scm.com/docs/git-clone)、[git switch](https://git-scm.com/docs/git-switch)、[git pull](https://git-scm.com/docs/git-pull)、[git status](https://git-scm.com/docs/git-status)、[git add](https://git-scm.com/docs/git-add)、[git commit](https://git-scm.com/docs/git-commit)、[git push](https://git-scm.com/docs/git-push)に掲載されています。
 
@@ -453,7 +454,7 @@ GitHub PagesとVercelはどちらも生成済みの静的サイトを公開で�
 
 [AcademicPages](https://github.com/academicpages/academicpages.github.io)もJekyllを使用するため、生成した静的ファイルをVercelで公開する構成を選べます。ただし、テーマによってプラグインや依存関係が異なるため、al-folio向けの設定値をそのまま採用できるとは限りません。プロフィール・開発実績・ブログを既存の構成に沿って掲載する本記事ではal-folioを使用します。
 
-## 追加のビルド設定 {#additional-settings}
+## 追加のビルド設定 {#build-environment}
 
 以下は、初期設定だけでは必要なビルド条件を満たせない場合に選択する設定です。基本手順で公開できているなら、すべて追加する必要はありません。
 
@@ -524,9 +525,9 @@ Install Commandをカスタム設定に変更すると、PythonだけでなくRu
 
 例えばGemfileに新しい依存関係を追加し、Gemfile.lockを更新しない状態では、frozenを有効にすると不整合を解消するためのロックファイルの書き換えを行わず失敗します。BUNDLE_PATHだけを指定しても、この制約は追加されません。BUNDLE_DEPLOYMENTを選ぶ場合は、整合するGemfile.lockを用意したうえで使用します。同じ目的でpathとfrozenを重ねて指定する必要はありません。
 
-Vercelの標準処理は既に `vendor/bundle` を使用します。独自Install処理で導入先を明示する場合は、導入時とJekyllを起動するときに同じ値を参照する必要があります。環境変数で管理する場合は、[既存プロジェクトの設定変更](#change-settings)で対象環境に登録します。
+Vercelの標準処理は既に `vendor/bundle` を使用します。独自Install処理で導入先を明示する場合は、導入時とJekyllを起動するときに同じ値を参照する必要があります。環境変数で管理する場合は、[既存プロジェクトの設定変更](#edit-build-settings)で対象環境に登録します。
 
-Bundlerの設定はプロジェクトローカルの設定、環境変数、ユーザーのグローバル設定、既定値の順に参照されます。ローカル設定は通常 `.bundle/config` に保存されます。環境変数を指定しても、それより優先されるローカル設定に別の値があればそちらが使用されます。[Bundlerのbundle config](https://bundler.io/man/bundle-config.1.html)に保存場所、優先順位、各設定の仕様が記載されています。
+Bundlerの設定はプロジェクトローカルの設定、環境変数、ユーザーのグローバル設定、既定値の順に参照されます。ローカル設定は通常 `.bundle/config` に保存されます。環境変数を指定しても、それより優先されるローカル設定に別の値があればそちらが使用されます。[Bundlerのbundle config](https://guides.rubygems.org/command-reference/bundle-config/)に保存場所、優先順位、各設定の仕様が記載されています。
 
 ### 文字コードの指定を環境変数で管理する場合
 
@@ -540,9 +541,9 @@ Rubyの外部エンコーディングだけをUTF-8にする目的なら、基�
 
 例えば `LANG=C.UTF-8` でも `LC_ALL=C` が設定されていれば、ロケールの選択ではLC_ALLが優先されます。両方に同じ値を入れても効果が二重になるわけではありません。ロケールの値は利用可能なものを使用します。
 
-RUBYOPTはRubyの動作を変更するためのものであり、Ruby以外の実行ファイルのロケールを変更しません。初期設定では[Build Command](#build-command)でRubyの文字コードを指定しているため、この3つの環境変数を追加しません。
+RUBYOPTはRubyの動作を変更するためのものであり、Ruby以外の実行ファイルのロケールを変更しません。初期設定では[Build Command](#build-command)でRubyの文字コードを指定しているため、この3つの環境変数を追加しません。環境変数で指定する場合は、[Vercelの環境変数の設定方法](#edit-build-settings)で登録します。
 
-### ImageMagickとPurgeCSSを追加する条件
+### ImageMagickとPurgeCSSを追加する条件 {#additional-tools}
 
 ImageMagickは画像変換、PurgeCSSは使用されていないCSSの削減を行います。いずれもJekyllそのものを実行するための必須コマンドではなく、使用する機能によって必要性が決まります。
 
@@ -550,7 +551,7 @@ ImageMagickは画像変換、PurgeCSSは使用されていないCSSの削減を�
 
 派生画像を生成する場合は `imagemagick.enabled` をtrueにして、その機能に必要な実行ファイルを使用できることが条件です。派生画像を生成しない場合は[初回ビルド前の設定](#initial-build)でfalseにします。PurgeCSSによる追加の最適化を行わない場合は、そのコマンドをBuild Commandに追加しません。
 
-## 公開後にビルド設定を変更する方法 {#change-settings}
+## 公開後にビルド設定を変更する方法 {#edit-build-settings}
 
 既存プロジェクトの設定だけを変更したい場合、新しいVercelプロジェクトを作成する必要はありません。
 
@@ -560,6 +561,8 @@ ImageMagickは画像変換、PurgeCSSは使用されていないCSSの削減を�
 4. 適用するProduction・Previewを選択して `Save` をクリックし、一覧に設定した変数と対象環境が表示されることを確認します。条件付きの追加設定についても、必要な環境のみ指定します。
 
 Vercelの[環境変数の管理](https://vercel.com/docs/environment-variables/managing-environment-variables)にあるように、設定はプロジェクト単位・環境単位で保存され、新しいデプロイメントに適用されます。設定を保存しただけでは既に生成されたページは変わりません。
+
+### 設定変更後の再デプロイ {#redeploy-and-verify}
 
 ソースコードを変更しない場合は、`Deployments` で対象コミットと環境を確認し、そのデプロイメントの三点メニューから `Redeploy` を選びます。確認画面で対象を確認して `Redeploy` を確定します。新しいビルドが完了したら、[公開したサイトを確認する方法](#verify-deployment)と同様に、該当する環境のURLで結果を確認します。ソースを変更した場合は古いコミットを再デプロイするのではなく、新しいコミットに対応するデプロイメントを確認します。
 

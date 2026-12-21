@@ -397,24 +397,6 @@ git push -u origin blog/example
 
 コマンドの仕様は[git clone](https://git-scm.com/docs/git-clone)、[git switch](https://git-scm.com/docs/git-switch)、[git pull](https://git-scm.com/docs/git-pull)、[git status](https://git-scm.com/docs/git-status)、[git add](https://git-scm.com/docs/git-add)、[git commit](https://git-scm.com/docs/git-commit)、[git push](https://git-scm.com/docs/git-push)に掲載されています。
 
-## 公開方法を選ぶ基準
-
-### GitHub Pages・VercelのGit連携・Drop・CLIの違い
-
-GitHub上のプロフィールや記事を更新したら自動的にサイトを公開したい場合は、VercelのGit連携を選びます。GitHub PagesでもGitHub上の変更を起点に公開できますが、公開先とその設定方法が異なります。一方、Vercel Dropと手動のVercel CLIは、ファイルをアップロードするかコマンドを実行して公開する方式です。いずれも静的サイトを配信できますが、GitHubへのコミットだけで公開内容が更新されるかどうかが選択基準です。
-
-| 公開方法 | 公開のために行う操作 | GitHubのソース変更後 |
-| --- | --- | --- |
-| GitHub Pages | Pagesの公開元やActionsを設定 | Pagesの公開設定・ワークフローに従って更新 |
-| Vercel Git連携（本手順） | GitHubリポジトリをImport | 接続したブランチへのコミットから自動的にデプロイ |
-| Vercel Drop（新規プロジェクト） | `vercel.com/drop`からフォルダーなどをアップロード | 自動更新されない。再び同じ画面でアップロードすると別のプロジェクトを作成 |
-| Vercel Drop（既存プロジェクト） | Git未接続の既存プロジェクトをDashboardで開いてアップロード | 自動更新されない。Dashboardで再アップロードするとそのプロジェクトに新しいProduction Deploymentを作成 |
-| Vercel CLI（手動） | ターミナルからデプロイ | 再実行または別途用意した自動化処理が必要 |
-
-例えば、同じ`_posts/`にブログ記事を追加した場合、GitHub PagesとVercel Git連携は、それぞれ必要な公開設定が済んでいればGitHubへの反映を契機に更新できます。Dropと手動CLIでは、GitHubにコミットしただけでは公開先は更新されません。DropでJekyllのようなフレームワークをビルドする場合はVercelへのサインインが必要です。
-
-[Vercel Dropの公式手順](https://vercel.com/docs/drop)では、`vercel.com/drop`での新規プロジェクト作成と、Git未接続の既存プロジェクトへのアップロードを区別しています。[Vercel CLI](https://vercel.com/docs/cli/deploy)はターミナルや別の自動化処理からデプロイしたい場合の方法です。GitHub PagesとVercelを併用すると公開先は二つになりますが、VercelのGit連携にPagesの設定は必要ありません。
-
 ## 公開後にビルド設定を変更する方法 {#edit-build-settings}
 
 既存プロジェクトの設定だけを変更したい場合、新しいVercelプロジェクトを作成する必要はありません。

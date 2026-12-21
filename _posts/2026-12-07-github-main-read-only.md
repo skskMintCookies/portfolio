@@ -140,7 +140,11 @@ GitHubはPushやPRのマージによって変更されるブランチに対し�
 
 例えば、個人開発で `develop` に送る予定の変更を誤って `main` に直接Pushした場合、管理者自身も更新禁止の対象になっていれば、GitHubがその更新を拒否します。
 
-Classicの[管理者への適用に関する公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#do-not-allow-bypassing-the-above-settings)では、既定では管理者と保護を迂回できるロールは保護条件の適用除外とされています。Lock branch単独の管理者による更新結果を実測したわけではないため、その組み合わせで常に更新できるという意味ではありません。
+Classicで `Lock branch` を有効にすると、`main` の更新と削除を禁止します。
+
+しかし、GitHubの[ブランチ保護ルールの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#do-not-allow-bypassing-the-above-settings)では、初期設定ではリポジトリの管理者や、保護ルールを回避する権限を持つ利用者に保護ルールが適用されません。
+
+例えば、自分がリポジトリの管理者である場合、自分自身の誤操作も防ぐには、`Lock branch` に加えて `Do not allow bypassing the above settings` を有効にします。これにより、管理者自身も `main` の更新・削除を禁止する保護ルールの対象になります。
 
 ### PRやテストを必須にする場合との違い
 

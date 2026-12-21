@@ -2,7 +2,7 @@
 layout: post
 title: "GitHubでmainブランチを読み取り専用にする方法"
 date: 2026-12-07
-description: "RulesetsとClassic branch protection rulesの設定手順、管理者への制限、両方式の違い、mainを起点とするブランチ作成の制限を解説します。"
+description: "RulesetsとClassic branch protection rulesの設定手順、管理者への制限、両方式の違い、リリース時の更新運用を解説します。"
 categories:
   - 開発環境・開発ツール
 tags:
@@ -232,49 +232,6 @@ ClassicとRulesetsを併用した場合は次のようになります。管理�
 
 この構成では、通常の開発者と管理者は更新できず、Appだけが指定された方式で更新できます。誰も `main` を削除できず、例外のない削除用RulesetがForce Pushも禁止します。例外の設定方法は[Granting bypass permissions](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-branch-or-tag-ruleset)に記載されています。
 
-## mainを起点にしたブランチ作成を禁止できるのか {#branch-creation}
-
-GitHub標準のRulesetsでは、`main` から新しいブランチを作る操作だけを禁止し、`develop` から作る操作は許可する、という設定はできません。
-
-`main` を読み取り専用にしても、その内容をもとに別のブランチを作ることはできます。例えば、`main` から `feature/example` を作成すると、GitHub上に新しく作られるのは `feature/example` です。元の `main` は変更されないため、`main` の更新禁止ルールには違反しません。
-
-GitHubの `Restrict creations` は、新しく作るブランチの名前がルールの対象かどうかを判定して、作成を制限する機能です。作成元のブランチ名は判定条件になりません。
-
-`main` と `develop` がすでに存在し、`feature/example` はまだ存在しないリポジトリで、書き込み権限があり、ほかに適用される保護ルールや例外がない場合の比較です。
-
-| 新しいブランチを作る操作 | `main` という名前を作成禁止の対象にした場合 | 全ブランチを作成禁止の対象にした場合 |
-| --- | --- | --- |
-| `main` から `feature/example` を作る | 許可 | 禁止 |
-| `develop` から `feature/example` を作る | 許可 | 禁止 |
-
-`main` を対象に `Restrict creations` を有効にしても、新しく作る名前は `feature/example` なので作成できます。全ブランチを対象にすれば作成は拒否されますが、`develop` からの作成まで禁止されます。
-
-GitHubでは、ブランチの名前と、そのブランチが指すコミット（変更履歴上の記録）を管理しています。新しいブランチを登録する際は、新しい名前と参照先のコミットを指定します。作成元として選んだブランチ名は、新しいブランチの属性として保存されません。[Create a reference API](https://docs.github.com/en/rest/git/refs#create-a-reference)でも、必須の入力は新しい参照名（`ref`）とコミットID（`sha`）です。
-
-そのため、作成元だけを条件にして `main` からの分岐を禁止する設定はありません。ルールが制限する対象は、[Restrict creationsの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations)に示されている、新しく作成するブランチの名前です。
-
-### 参考：すべての新規ブランチ作成を禁止する場合 {#restrict-all-creations}
-
-こちらは「どのブランチからでも、GitHub上に新しいブランチを作らせない」という別の目的の設定です。`main` からの作成だけを禁止したい場合の代替にはなりません。`develop` などから通常の作業ブランチを作る操作も禁止されます。
-
-すべての新規作成を禁止する場合は、[Rulesetsの設定画面](#ruleset-setup)で New branch ruleset を選び、`main` の読み取り専用ルールとは別に次のRulesetを作成します。
-
-| 設定項目 | 設定値 |
-| --- | --- |
-| Ruleset name | `restrict-branch-creation` |
-| Enforcement status | Active |
-| Bypass list | 登録なし |
-| Target branches | Include all branches |
-| Restrict creations | 有効 |
-| Restrict updates | 無効 |
-| Restrict deletions | 無効（既定のチェックを外す） |
-| Block force pushes | 無効（既定のチェックを外す） |
-| その他 | 無効 |
-
-Createで保存し、一覧からActive、対象ブランチ、Restrict creationsが有効であることを確認します。既存の `main-read-only` は変更せずに維持します。
-
-この追加Rulesetが禁止するのは、GitHub上での新規ブランチ作成です。既存の `develop` への通常のPushはこのルールでは禁止されず、PC内でのブランチ作成も続けられます。ただし、PCで作った新しいブランチをGitHubへ初めてPushして作成しようとすると拒否されます。削除やForce Pushについても、この追加Ruleset自体では禁止しません。
-
 ## リリース時だけmainの更新を許可する運用例 {#release-operation}
 
 通常は `main` を読み取り専用とし、`develop` で開発してリリース時だけ `main` に反映する運用では、設定している保護方式に応じて手順を選びます。Rulesetsを利用している場合は更新禁止のRulesetだけを一時停止します。Classicを利用している場合の操作は、[Classicで更新する場合](#classic-release-operation)に掲載しています。どちらも設定の編集権限が必要です。
@@ -350,4 +307,4 @@ PRのマージ先が`main`、変更元が`develop`であることを確認し、
 
 既存の `main` を管理者も含めて読み取り専用にするだけなら、対象を `main` に固定し、例外なしで更新と削除を禁止するRulesetを一つ作成します。すでにClassicを利用している場合は、Lock branchと管理者への適用を組み合わせる方法でも同じ目的を達成できます。
 
-リリース時だけ更新したい場合やAppだけに更新を許可したい場合は、更新禁止と削除禁止を別々のRulesetにします。更新制限を解除しても削除制限を維持できるためです。一方、`main` を起点とする新規ブランチ作成だけを禁止する設定は、両方式の読み取り専用化とは異なり、標準のブランチ保護では実現できません。
+リリース時だけ更新したい場合やAppだけに更新を許可したい場合は、更新禁止と削除禁止を別々のRulesetにします。更新制限を解除しても削除制限を維持できるためです。

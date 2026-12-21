@@ -40,14 +40,14 @@ al-folioをGitHubのリポジトリに配置し、そのリポジトリをVercel
 Build Commandには次のコマンドを指定します。
 
 ```bash
-bundle exec ruby -E UTF-8 -S jekyll build
+bundle exec jekyll build
 ```
 
-この設定は、プロジェクトで指定されたRubyパッケージを使い、日本語を含むUTF-8のファイルを読み込んでサイトを生成するためのものです。各指定の意味と、標準のコマンドだけで生成する場合との違いは、[ビルド設定](#build-settings)で説明します。追加のBundler設定やPython仮想環境は初期設定に含めません。
+このコマンドは、プロジェクトのGemfileに基づいてJekyllを実行するためのものです。VercelのJekyll Presetの既定コマンドとの違いは、[Build Commandの選択](#build-command)で説明します。追加のBundler設定やPython仮想環境の作成は行いません。
 
 GitHubには編集可能なソースファイルを保存し、Vercelには生成したHTML、CSS、JavaScript、画像などを配信させます。al-folioはこれらのページを作るためのJekyllのスターター（サイトのひな型）です。JekyllはMarkdownなどのソースから静的なWebページを生成するツールです。
 
-以下の設定と操作は、2026年12月21日時点の公式資料とal-folioの[リリース v1.2](https://github.com/alshedivat/al-folio/releases/tag/v1.2)の設定・ワークフローを基にした手順です。テンプレートの既定ブランチは更新されるため、作成したリポジトリのファイルも確認します。新規プロジェクトでの一連の実行結果ではなく、公式仕様に基づく構築方法です。Notebookや派生画像など、通常のページ生成以外の機能も利用する場合の条件は、初回ビルド前の手順で扱います。
+以下の設定と操作は、2026年12月21日時点の公式資料とal-folioの[リリース v1.2](https://github.com/alshedivat/al-folio/releases/tag/v1.2)の設定・ワークフローを基にした手順です。テンプレートの既定ブランチは更新されるため、作成したリポジトリのファイルも確認します。新規プロジェクトでの一連の実行結果ではなく、公式仕様に基づく構築方法です。派生画像を生成する場合と生成しない場合の設定は、初回ビルド前に説明します。
 
 - 初めて公開する場合は、[構築・公開手順](#publish)を順に実施します。
 - 既にVercelプロジェクトが存在し、設定だけを変更する場合の操作は、[公開後にビルド設定を変更する方法](#edit-build-settings)に掲載しています。
@@ -129,8 +129,6 @@ imagemagick:
 
 これは設定ファイルの一部です。他の項目を置き換える必要はありません。派生画像の生成を使う場合は `true` のままにし、ImageMagickの実行ファイルがビルド環境で利用できることが条件になります。画像の派生ファイルを生成しないことと、ブラウザ上で画像やページが画面幅に合わせて表示されないことは別です。
 
-通常のMarkdown記事を掲載するだけならNotebook変換は必要ありません。ただし、テンプレートにNotebookを参照するサンプル記事が残っている場合、その記事もJekyllの生成対象になります。公開する内容として必要のないサンプル記事は公開対象から外し、Notebookを掲載する場合は変換結果も確認します。`requirements.txt` はNotebook以外の機能の依存関係も定義しているため、Notebookを使わないという理由でファイル全体を削除する必要はありません。
-
 #### GitHub上で既存の設定ファイルを編集する方法 {#edit-file}
 
 1. 自分のリポジトリの `Code` タブで編集するブランチ（初回は `main`）を選択し、`_config.yml` を開きます。
@@ -179,55 +177,34 @@ Vercelの[Jekyll Presetの定義](https://github.com/vercel/vercel/blob/11718264
 | 入力項目 | Override | 内容 |
 | --- | --- | --- |
 | Install Command | OFF | 標準処理 |
-| Build Command | ON | `bundle exec ruby -E UTF-8 -S jekyll build` |
+| Build Command | ON | `bundle exec jekyll build` |
 | Output Directory | OFF | 標準処理（`destination` 未指定なら `_site`） |
 
 Override OFFは既定処理を使うという意味です。空文字列を上書き値として保存すると処理を省略する指定になり得るため、同じ操作ではありません。[VercelのConfiguring a Build](https://vercel.com/docs/builds/configure-a-build)で各設定の役割を確認できます。
 
 #### Install Commandを上書きしない理由 {#install-command}
 
-標準処理は依存関係ファイルを検出して必要なパッケージを導入し、その導入先を後続の生成処理から参照できるようにします。カスタムInstall Commandはその導入処理を置き換えるため、標準処理では満たせない独自の導入要件がある場合に使用します。
-
-例えば、次の3種類の依存関係ファイルが同じal-folioリポジトリに存在する場合を考えます。
-
-| ファイル | 標準処理で導入するもの | 後続処理の参照先 |
-| --- | --- | --- |
-| `Gemfile`・`Gemfile.lock` | JekyllやRubyプラグイン | `vendor/bundle`、Gemの実行ファイル |
-| `requirements.txt` | nbconvertなどのPythonパッケージ | Pythonのパッケージ導入先と実行ファイル |
-| `package.json`・`package-lock.json` | Node.jsの依存パッケージ | `node_modules/.bin` など |
-
-2026年12月15日のVercel公式実装では、[依存関係の導入処理](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L582-L640)がこれらのファイルを検出して順に処理します。Rubyパッケージの導入先を `vendor/bundle` とし、Pythonパッケージは `requirements.txt` に従って導入します。[ビルドに渡す環境の構成](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L649-L727)では、実行ファイルの探索先であるPATH、RubyのGEM_HOME、Pythonのモジュール探索先であるPYTHONPATHを構成します。公開されている実装で確認した内容であり、個々のクラウドビルドに適用された実装のコミットを特定したものではありません。
-
-同じリポジトリでInstall Commandだけを変更した場合の違いは次のとおりです。コマンドは比較用であり、基本手順として実行するものではありません。
+Install CommandはOverrideをOFFにします。al-folio v1.2にはRuby用の`Gemfile`、Python用の`requirements.txt`、Node.js用の`package.json`があります。Vercelの標準処理はこれらの依存関係ファイルを検出し、パッケージを導入します。導入されたパッケージの実行ファイルや参照先は、後続のBuild Commandで使用されます。
 
 | Install Command | Ruby | Python | Node.js |
 | --- | --- | --- | --- |
-| Override OFF | ファイルから導入 | ファイルから導入 | ファイルから導入 |
-| `bundle install` | ファイルから導入 | このコマンドでは導入しない | このコマンドでは導入しない |
-| `bundle install && pip3 install nbconvert` | ファイルから導入 | nbconvertとその依存関係 | このコマンドでは導入しない |
-| `npm ci` | このコマンドでは導入しない | このコマンドでは導入しない | ロックファイルから導入 |
+| Override OFF（本手順） | `Gemfile`から導入 | `requirements.txt`から導入 | `package.json`から導入 |
+| `bundle install` に上書き | RubyのGemを導入 | このコマンドでは導入しない | このコマンドでは導入しない |
 
-`&&` は左のコマンドが成功した場合に右のコマンドを実行する指定です。al-folioの[requirements.txt](https://github.com/alshedivat/al-folio/blob/v1.2/requirements.txt)にはnbconvert以外も定義されています。そのため、nbconvertだけを指定したコマンドは、ファイル全体を導入する操作と同じではありません。
+カスタムInstall Commandは標準の導入処理に追加されるのではなく、それを置き換えます。例えば`bundle install`に上書きすると、PythonやNode.jsのパッケージの導入はそのコマンドの処理範囲に含まれません。al-folioが使用する依存関係をファイルに従って導入するため、本手順では上書きしません。
 
-カスタムコマンド実行後も、Vercelの実装はRuby・Python・Node.jsの導入が行われたものとして一部の参照先を構成します。しかし、標準Python導入処理が返す導入先は取得されません。独自の場所へ導入したパッケージは、その場所から実際に読み込めるように設定する必要があります。単にインストールが成功したことと、Jekyllから依存パッケージを利用できることは異なります。
-
-以上の理由から、依存関係ファイルに定義されたパッケージを使用する構成では、Install Commandを上書きしません。独自の導入手順を必要とする場合の設定は、[追加のビルド設定](#build-environment)で扱います。
+この処理は、Vercelの[依存関係の導入に関する公式実装](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L582-L640)と[ビルド用の実行環境の構成](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L649-L727)に基づきます。これらは2026年12月15日時点で確認した実装であり、すべてのVercelビルド環境で同じコミットが使われたことを示すものではありません。
 
 #### Build Commandの選択 {#build-command}
 
-Build Commandには `bundle exec ruby -E UTF-8 -S jekyll build` を指定します。`jekyll build` と生成目的は同じですが、使用するRubyパッケージと外部ファイルの文字エンコーディングを明示します。
+Build Commandには`bundle exec jekyll build`を指定します。Jekyll Presetの既定コマンドと、今回採用するコマンドの違いは、Gemfileに指定した依存関係をBundler経由で使用することを明示するかどうかです。
 
-| コマンド | パッケージの選択 | Rubyの外部エンコーディング |
+| コマンド | 動作 | 選択する条件 |
 | --- | --- | --- |
-| `jekyll build` | 実行環境のJekyllを起動 | 実行環境に従う |
-| `bundle exec jekyll build` | Gemfileに基づくBundlerの実行環境 | 実行環境に従う |
-| `bundle exec ruby -E UTF-8 -S jekyll build` | 同上 | UTF-8を明示 |
+| `jekyll build` | 実行環境のPATHで見つかるJekyllを起動 | Jekyll Presetの既定値を使用する場合 |
+| `bundle exec jekyll build` | Gemfileに基づくBundlerの実行環境でJekyllを起動 | al-folioのGemfileに沿って実行する場合（本手順） |
 
-`bundle exec` は、プロジェクトのGemfileに基づいて使用するRubyパッケージを制御するBundlerのコマンドです。パッケージをインストールし直す操作ではありません。`ruby -E UTF-8` はファイル読み込みなどに使用する既定の外部エンコーディングをUTF-8にし、`-S jekyll` はPATHからJekyllの実行ファイルを検索します。`build` はJekyllで静的ファイルを生成するサブコマンドです。
-
-例えば同じ日本語Markdownファイルを処理するとき、Rubyの外部エンコーディングが既にUTF-8であり、同じGemfileの依存関係で実行されるなら、後者2つのコマンドで明示した条件は一致します。外部エンコーディングがUS-ASCIIの環境では、文字コードを明示せずに読み込む処理の条件が異なります。本記事では日本語を含むUTF-8のサイトを扱うのでUTF-8を明示します。これはRubyで明示的なエンコーディング指定なしにファイルを読み込む場合の既定値であり、すべてのファイルの文字コードを変換する指定ではありません。
-
-[Bundlerのbundle exec](https://guides.rubygems.org/command-reference/bundle-exec/)と[Rubyの起動オプション](https://docs.ruby-lang.org/ja/3.4/doc/spec%3D2frubycmd.html)に、それぞれの指定が説明されています。
+両方ともJekyllで静的サイトを生成し、生成先は同じ設定に従います。`bundle exec`はパッケージの導入ではなく、使用するRubyパッケージをプロジェクトのGemfileに従って選択する操作です。Jekyll Presetの[既定コマンドは`jekyll build`](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/frameworks/src/frameworks.ts#L1740-L1755)ですが、al-folio v1.2の[GitHub Pages以外への公開手順](https://github.com/alshedivat/al-folio/blob/v1.2/docs/INSTALL.md#L228-L237)と[公式公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L97-L99)は`bundle exec jekyll build`を使用しています。そのため、本手順ではBuild CommandだけOverrideをONにします。Rubyの外部エンコーディングを追加指定する必要性は、この初期構築条件では確認されていないため、追加しません。
 
 #### Output Directoryを上書きしない理由
 
@@ -439,124 +416,26 @@ git push -u origin blog/example
 
 ### GitHub Pages・VercelのGit連携・Drop・CLIの違い
 
-GitHub PagesとVercelはどちらも生成済みの静的サイトを公開できます。Vercel内ではGit連携、Drop、CLIのいずれもデプロイを作成する手段ですが、ソースの更新を起点に自動で処理するか、利用者がデプロイを実行するかが異なります。
+GitHub上のプロフィールや記事を更新したら自動的にサイトを公開したい場合は、VercelのGit連携を選びます。GitHub PagesでもGitHub上の変更を起点に公開できますが、公開先とその設定方法が異なります。一方、Vercel Dropと手動のVercel CLIは、ファイルをアップロードするかコマンドを実行して公開する方式です。いずれも静的サイトを配信できますが、GitHubへのコミットだけで公開内容が更新されるかどうかが選択基準です。
 
-| 公開方法 | 初回公開 | ソース変更後 |
+| 公開方法 | 初回公開の操作 | GitHubのソース変更後 |
 | --- | --- | --- |
-| GitHub Pages | Pagesの公開元・Actionsを設定 | 公開元やActionsに従って更新 |
-| Vercel Git連携 | GitHubリポジトリをImport | GitHubへのコミットを起点に自動生成・配信 |
-| Vercel Drop | ファイルやフォルダーをアップロード | アップロードによる更新、またはGit連携 |
-| Vercel CLI | ターミナルからデプロイ | CLIの実行、または自動化した処理から実行 |
+| GitHub Pages | Pagesの公開元やActionsを設定 | Pagesの公開設定・ワークフローに従って更新 |
+| Vercel Git連携（本手順） | GitHubリポジトリをImport | 接続したブランチへのコミットから自動的にデプロイ |
+| Vercel Drop（新規プロジェクト） | `vercel.com/drop`からフォルダーなどをアップロード | 自動更新されない。再び同じ画面でアップロードすると別のプロジェクトを作成 |
+| Vercel Drop（既存プロジェクト） | Git未接続の既存プロジェクトをDashboardで開いてアップロード | 自動更新されない。Dashboardで再アップロードするとそのプロジェクトに新しいProduction Deploymentを作成 |
+| Vercel CLI（手動） | ターミナルからデプロイ | 再実行または別途用意した自動化処理が必要 |
 
-例えば、同じポートフォリオに新しいブログ記事を追加する場合、Git連携ではGitHubへ変更を送ればVercelが生成を開始します。Dropだけを使用している場合は、GitHubを更新してもアップロードした内容は変わりません。CLIを手動で実行する場合も、実行しなければ公開先は更新されません。
+例えば、同じ`_posts/`にブログ記事を追加した場合、GitHub PagesとVercel Git連携は、それぞれ必要な公開設定が済んでいればGitHubへの反映を契機に更新できます。Dropと手動CLIでは、GitHubにコミットしただけでは公開先は更新されません。DropでJekyllのようなフレームワークをビルドする場合はVercelへのサインインが必要です。
 
-[Drop](https://vercel.com/docs/drop)はGitを使わずに静的ファイルなどを配信したいときに適しています。[Vercel CLI](https://vercel.com/docs/cli/deploy)はローカルや独自の自動化処理からデプロイを制御したいときに使用します。今回はGitHubを更新元として自動公開するため、Git連携だけを使用します。GitHub Pagesも同時に稼働させると公開先が二つになりますが、Vercelの自動公開に必要な機能が増えるわけではありません。
-
-[AcademicPages](https://github.com/academicpages/academicpages.github.io)もJekyllを使用するため、生成した静的ファイルをVercelで公開する構成を選べます。ただし、テーマによってプラグインや依存関係が異なるため、al-folio向けの設定値をそのまま採用できるとは限りません。プロフィール・開発実績・ブログを既存の構成に沿って掲載する本記事ではal-folioを使用します。
-
-## 追加のビルド設定 {#build-environment}
-
-以下は、初期設定だけでは必要なビルド条件を満たせない場合に選択する設定です。基本手順で公開できているなら、すべて追加する必要はありません。
-
-### Pythonの仮想環境を手動で用意する場合
-
-Vercelの標準処理と手動のPython仮想環境は、どちらも必要なPythonパッケージを導入する方法です。標準処理ではVercelが導入先と後続の参照先を構成します。手動の仮想環境では利用者がその両方を管理します。特定の仮想環境を使う要件がないなら、[標準Install処理](#install-command)を使用します。
-
-| 比較項目 | Vercel標準処理 | 手動のvenv |
-| --- | --- | --- |
-| 依存関係の入力 | `requirements.txt` | 同じファイルを指定可能 |
-| 導入先 | Vercelの処理が決定 | 利用者が指定した仮想環境 |
-| ビルド時の参照 | VercelがPATHとPYTHONPATHを構成 | 利用者が参照先を指定 |
-
-Notebookはコード・実行結果・説明などを含む `.ipynb` ファイルです。al-folioのNotebook掲載機能はJekyllのプラグインを通じてPython側の変換ツールを使用します。例えば `analysis.ipynb` をHTMLに変換する操作は次のとおりです。
-
-```bash
-jupyter nbconvert --to html analysis.ipynb
-```
-
-`nbconvert` はNotebookの変換を行うサブコマンドで、`--to html` は出力形式、`analysis.ipynb` は入力ファイルです。通常は同名のHTMLファイルを生成します。Notebook内のコードの再実行は別の指定です。このコマンドは変換の仕組みを示す例であり、本記事の公開手順で手動実行するものではありません。[nbconvertの公式使用方法](https://nbconvert.readthedocs.io/en/latest/usage.html)に詳細があります。
-
-同じrequirements.txtを自分で用意した仮想環境へ導入する場合、例えばLinux系のビルド環境のリポジトリのルートで次の操作を行います。以下はPythonに関する処理部分の例で、カスタムInstall Command全体ではありません。
-
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-`-m venv` はPythonのvenvモジュールを実行して `.venv` に仮想環境を作成します。2行目ではその環境のPythonを指定し、`-m pip install` でパッケージを導入します。`-r`（`--requirement`）はファイルから依存関係を読み取る指定です。成功すれば仮想環境内にパッケージが導入されます。
-
-`pip3 install nbconvert` はPATHで見つかるpip3を実行するのに対し、`python3 -m pip install nbconvert` は指定したPythonのpipモジュールを実行します。仮想環境に導入したい場合は `.venv/bin/python -m pip` のようにその環境を直接指定すれば、導入先が明確になります。
-
-仮想環境を作成しただけでは、別のシェルから実行されるBuild Commandが自動的にその環境を参照するわけではありません。仮想環境内の実行ファイルを使用する方法には、activateとPATHの指定があります。
-
-| 方法 | 変化する実行環境 |
-| --- | --- |
-| activateを実行する | 現在のシェルのPATHを変更し、VIRTUAL_ENVなどを設定 |
-| Jekyll起動時のPATHだけを指定する | Jekyllとその子プロセスの実行ファイル探索先を変更 |
-
-activateを使用する場合のBuild Commandの例は次のとおりです。
-
-```bash
-. .venv/bin/activate && bundle exec ruby -E UTF-8 -S jekyll build
-```
-
-`.` は指定したファイルを現在のシェルで実行するコマンドです。仮想環境を有効にしてからJekyllを起動します。
-
-実行ファイルの探索先だけを指定する場合は、代わりに次のコマンドを使用します。
-
-```bash
-PATH="$PWD/.venv/bin:$PATH" bundle exec ruby -E UTF-8 -S jekyll build
-```
-
-`$PWD` は現在の作業ディレクトリ、`$PATH` は元の探索先です。仮想環境のbinを先頭に追加したPATHをJekyllの起動時に渡します。仮想環境のPythonコマンドを探索する目的ではどちらも成立しますが、VIRTUAL_ENVを参照する処理がある場合はactivateの方が設定範囲に合います。[Pythonのvenv公式資料](https://docs.python.org/3/library/venv.html#how-venvs-work)では有効化と実行ファイルの直接指定の関係が説明されています。
-
-Install Commandをカスタム設定に変更すると、PythonだけでなくRuby・Node.jsの標準導入処理も置き換えます。仮想環境を使用する場合は、必要な依存関係全体の導入と参照先の設定を一体として設計し、生成したページでNotebookの出力を確認する必要があります。初期設定ではこの管理をVercelに任せます。
-
-### Bundlerの設定を明示する場合 {#bundler-settings}
-
-標準Install処理が適用する導入先を使用するだけなら、追加のBundler設定は不要です。ロックファイルを変更させないことや独自の導入先を管理することが要件となる場合は、その目的に対応する設定を選びます。
-
-| 環境変数 | 値の例 | 変更されること |
-| --- | --- | --- |
-| BUNDLE_PATH | `vendor/bundle` | Gemの導入・参照先を指定 |
-| BUNDLE_FROZEN | `true` | Gemfile.lockの更新を禁止 |
-| BUNDLE_DEPLOYMENT | `true` | frozenとvendor/bundleへのpath設定を組み合わせる |
-| BUNDLE_DISABLE_SHARED_GEMS | `true` | 通常の共有Gemからの参照を制限 |
-
-例えばGemfileに新しい依存関係を追加し、Gemfile.lockを更新しない状態では、frozenを有効にすると不整合を解消するためのロックファイルの書き換えを行わず失敗します。BUNDLE_PATHだけを指定しても、この制約は追加されません。BUNDLE_DEPLOYMENTを選ぶ場合は、整合するGemfile.lockを用意したうえで使用します。同じ目的でpathとfrozenを重ねて指定する必要はありません。
-
-Vercelの標準処理は既に `vendor/bundle` を使用します。独自Install処理で導入先を明示する場合は、導入時とJekyllを起動するときに同じ値を参照する必要があります。環境変数で管理する場合は、[既存プロジェクトの設定変更](#edit-build-settings)で対象環境に登録します。
-
-Bundlerの設定はプロジェクトローカルの設定、環境変数、ユーザーのグローバル設定、既定値の順に参照されます。ローカル設定は通常 `.bundle/config` に保存されます。環境変数を指定しても、それより優先されるローカル設定に別の値があればそちらが使用されます。[Bundlerのbundle config](https://guides.rubygems.org/command-reference/bundle-config/)に保存場所、優先順位、各設定の仕様が記載されています。
-
-### 文字コードの指定を環境変数で管理する場合
-
-Rubyの外部エンコーディングだけをUTF-8にする目的なら、基本手順のBuild Commandで指定する方法と、`RUBYOPT=-EUTF-8` を設定して `bundle exec jekyll build` を実行する方法を選べます。両方を重ねる必要はありません。Ruby以外のコマンドにも言語・地域設定を適用したい場合はロケールを指定します。
-
-| 環境変数 | 値の例 | 適用範囲 |
-| --- | --- | --- |
-| RUBYOPT | `-EUTF-8` | Rubyの起動時オプション |
-| LANG | `C.UTF-8` | 個別指定がない場合のロケール |
-| LC_ALL | `C.UTF-8` | ロケールの全カテゴリを上書き |
-
-例えば `LANG=C.UTF-8` でも `LC_ALL=C` が設定されていれば、ロケールの選択ではLC_ALLが優先されます。両方に同じ値を入れても効果が二重になるわけではありません。ロケールの値は利用可能なものを使用します。
-
-RUBYOPTはRubyの動作を変更するためのものであり、Ruby以外の実行ファイルのロケールを変更しません。初期設定では[Build Command](#build-command)でRubyの文字コードを指定しているため、この3つの環境変数を追加しません。環境変数で指定する場合は、[Vercelの環境変数の設定方法](#edit-build-settings)で登録します。
-
-### ImageMagickとPurgeCSSを追加する条件 {#additional-tools}
-
-ImageMagickは画像変換、PurgeCSSは使用されていないCSSの削減を行います。いずれもJekyllそのものを実行するための必須コマンドではなく、使用する機能によって必要性が決まります。
-
-[al-folioの公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L90-L103)では、ImageMagickを用意してからJekyllを実行し、その後にPurgeCSSを実行しています。これはGitHub Actionsでの公開処理です。Vercelの標準Install処理が依存関係ファイルを処理することから、OS側の実行ファイルまで必ず利用できるとは判断できません。
-
-派生画像を生成する場合は `imagemagick.enabled` をtrueにして、その機能に必要な実行ファイルを使用できることが条件です。派生画像を生成しない場合は[初回ビルド前の設定](#initial-build)でfalseにします。PurgeCSSによる追加の最適化を行わない場合は、そのコマンドをBuild Commandに追加しません。
+[Vercel Dropの公式手順](https://vercel.com/docs/drop)では、`vercel.com/drop`での新規プロジェクト作成と、Git未接続の既存プロジェクトへのアップロードを区別しています。[Vercel CLI](https://vercel.com/docs/cli/deploy)はターミナルや別の自動化処理からデプロイしたい場合の方法です。GitHub PagesとVercelを併用すると公開先は二つになりますが、VercelのGit連携にPagesの設定は必要ありません。
 
 ## 公開後にビルド設定を変更する方法 {#edit-build-settings}
 
 既存プロジェクトの設定だけを変更したい場合、新しいVercelプロジェクトを作成する必要はありません。
 
 1. Vercel Dashboardで対象プロジェクトを開き、`Settings` → `Build and Deployment` のFramework Settingsを開きます。
-2. Framework Preset、Install Command、Build Command、Output Directoryを確認します。基本手順の設定にする場合は、Jekyllを選び、InstallとOutputのOverrideをOFF、BuildのOverrideをONにして `bundle exec ruby -E UTF-8 -S jekyll build` を入力します。変更箇所の `Save` をクリックします。
+2. Framework Preset、Install Command、Build Command、Output Directoryを確認します。基本手順の設定にする場合は、Jekyllを選び、InstallとOutputのOverrideをOFF、BuildのOverrideをONにして `bundle exec jekyll build` を入力します。変更箇所の `Save` をクリックします。
 3. `Settings` → `Environment Variables` を開きます。`Add New`（新規変数の追加）で変数名と値を入力します。例えばNameに `JEKYLL_ENV`、Valueに `production` を入力します。既に存在する場合は該当する変数の編集操作を使用します。
 4. 適用するProduction・Previewを選択して `Save` をクリックし、一覧に設定した変数と対象環境が表示されることを確認します。条件付きの追加設定についても、必要な環境のみ指定します。
 
@@ -570,4 +449,4 @@ Vercelの[環境変数の管理](https://vercel.com/docs/environment-variables/m
 
 al-folioのプロフィール・開発実績・ブログ機能をGitHub上で管理し、VercelのJekyll Presetと標準の依存関係導入処理を使ってサイトを生成します。公開先のルートに合わせて `baseurl` を空にし、実際に割り当てられた無料サブドメインを `url` に設定すれば、GitHub Pagesや独自ドメインを使わない構成になります。
 
-通常のページ生成に必要なパッケージは依存関係ファイルで管理し、独自の導入先や変換機能が必要な場合だけ追加のビルド設定を選びます。公開後は作業ブランチのPreviewで変更を確認し、必要に応じてpreviewブランチで複数の変更をまとめ、mainに取り込んでから本番URLで公開結果を確認します。
+依存関係の導入はVercelの標準処理に任せ、Build Commandだけal-folioの公式手順に合わせます。公開後は作業ブランチのPreviewで変更を確認し、必要に応じてpreviewブランチで複数の変更をまとめ、mainに取り込んでから本番URLで公開結果を確認します。

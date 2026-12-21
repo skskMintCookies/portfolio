@@ -191,7 +191,7 @@ Install CommandはOverrideをOFFにします。al-folio v1.2にはRuby用の`Gem
 
 カスタムInstall Commandは標準の導入処理に追加されるのではなく、それを置き換えます。例えば`bundle install`に上書きすると、PythonやNode.jsのパッケージの導入はそのコマンドの処理範囲に含まれません。al-folioが使用する依存関係をファイルに従って導入するため、本手順では上書きしません。
 
-この処理は、Vercelの[依存関係の導入に関する公式実装](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L582-L640)と[ビルド用の実行環境の構成](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L649-L727)に基づきます。これらは2026年12月15日時点で確認した実装であり、すべてのVercelビルド環境で同じコミットが使われたことを示すものではありません。
+この処理は、Vercelの[依存関係の導入に関する公式実装](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L582-L640)と[ビルド用の実行環境の構成](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/static-build/src/index.ts#L649-L727)に基づきます。
 
 #### Build Commandの選択 {#build-command}
 

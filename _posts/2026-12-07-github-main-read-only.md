@@ -238,7 +238,7 @@ GitHub標準のRulesetsでは、`main` から新しいブランチを作る操�
 
 `main` を読み取り専用にしても、その内容をもとに別のブランチを作ることはできます。例えば、`main` から `feature/example` を作成すると、GitHub上に新しく作られるのは `feature/example` です。元の `main` は変更されないため、`main` の更新禁止ルールには違反しません。
 
-GitHubの `Restrict creations` は、ブランチを作る操作を制限する機能です。ただし、判定するのは「どのブランチから作るか」ではなく、「新しく作るブランチの名前がルールの対象に含まれるか」です。
+GitHubの `Restrict creations` は、新しく作るブランチの名前がルールの対象かどうかを判定して、作成を制限する機能です。作成元のブランチ名は判定条件になりません。
 
 `main` と `develop` がすでに存在し、`feature/example` はまだ存在しないリポジトリで、書き込み権限があり、ほかに適用される保護ルールや例外がない場合の比較です。
 
@@ -249,7 +249,7 @@ GitHubの `Restrict creations` は、ブランチを作る操作を制限する�
 
 `main` を対象に `Restrict creations` を有効にしても、新しく作る名前は `feature/example` なので作成できます。全ブランチを対象にすれば作成は拒否されますが、`develop` からの作成まで禁止されます。
 
-この違いは、GitHub上のブランチが名前とコミット（変更の記録）を指す仕組みによるものです。新しいブランチを登録する際は、作成するブランチ名と、そのブランチが指すコミットを指定します。作成元として選んだブランチ名を、新しいブランチの属性として保存するわけではありません。[Create a reference API](https://docs.github.com/en/rest/git/refs#create-a-reference)でも、必須の入力は新しい参照名（`ref`）とコミットID（`sha`）です。
+GitHubでは、ブランチの名前と、そのブランチが指すコミット（変更履歴上の記録）を管理しています。新しいブランチを登録する際は、新しい名前と参照先のコミットを指定します。作成元として選んだブランチ名は、新しいブランチの属性として保存されません。[Create a reference API](https://docs.github.com/en/rest/git/refs#create-a-reference)でも、必須の入力は新しい参照名（`ref`）とコミットID（`sha`）です。
 
 そのため、作成元だけを条件にして `main` からの分岐を禁止する設定はありません。ルールが制限する対象は、[Restrict creationsの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations)に示されている、新しく作成するブランチの名前です。
 

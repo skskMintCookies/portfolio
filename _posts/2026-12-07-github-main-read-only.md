@@ -234,26 +234,30 @@ ClassicとRulesetsを併用した場合は次のようになります。管理�
 
 ## mainを起点にしたブランチ作成を禁止できるのか {#branch-creation}
 
-`main` を読み取り専用にしても、`main` を起点とする別のブランチの作成は許可されます。Restrict creationsを追加しても、作成元が `main` である場合だけを拒否することはできません。
+GitHub標準のRulesetsでは、`main` から新しいブランチを作る操作だけを禁止し、`develop` から作る操作は許可する、という設定はできません。
 
-例えば `main` と `develop` が同じコミット（変更内容の記録）を指しているとします。どちらを選んで `feature/example` を作っても、新しいブランチが指すコミットは同じです。
+`main` を読み取り専用にしても、その内容をもとに別のブランチを作ることはできます。例えば、`main` から `feature/example` を作成すると、GitHub上に新しく作られるのは `feature/example` です。元の `main` は変更されないため、`main` の更新禁止ルールには違反しません。
 
-| 作成操作 | 対象が `main` のRestrict creations | 全ブランチのRestrict creations |
+GitHubの `Restrict creations` は、ブランチを作る操作を制限する機能です。ただし、判定するのは「どのブランチから作るか」ではなく、「新しく作るブランチの名前がルールの対象に含まれるか」です。
+
+`main` と `develop` がすでに存在し、`feature/example` はまだ存在しないリポジトリで、書き込み権限があり、ほかに適用される保護ルールや例外がない場合の比較です。
+
+| 新しいブランチを作る操作 | `main` という名前を作成禁止の対象にした場合 | 全ブランチを作成禁止の対象にした場合 |
 | --- | --- | --- |
-| 存在しない `main` を新規作成 | 拒否 | 拒否 |
-| `main` から `feature/example` を作成 | 許可 | 拒否 |
-| `develop` から `feature/example` を作成 | 許可 | 拒否 |
-| 同じコミットを直接指定して `feature/example` を作成 | 許可 | 拒否 |
+| `main` から `feature/example` を作る | 許可 | 禁止 |
+| `develop` から `feature/example` を作る | 許可 | 禁止 |
 
-比較対象はそれぞれ独立した操作です。作成する名前が存在せず、書き込み権限があり、迂回許可や他のルールがない場合を想定しています。
+`main` を対象に `Restrict creations` を有効にしても、新しく作る名前は `feature/example` なので作成できます。全ブランチを対象にすれば作成は拒否されますが、`develop` からの作成まで禁止されます。
 
-GitHubの[Create a reference API](https://docs.github.com/en/rest/git/refs#create-a-reference)で新規ブランチを作るときは、新しい名前（`ref`）と、そのブランチが指すコミットのID（`sha`）を指定します。作成元のブランチ名は必須の入力項目ではありません。Restrict creationsが判定するのは新しく作成するブランチ名であるため、同じコミットに対して元のブランチ名だけを条件にするルールではありません。
+この違いは、GitHub上のブランチが名前とコミット（変更の記録）を指す仕組みによるものです。新しいブランチを登録する際は、作成するブランチ名と、そのブランチが指すコミットを指定します。作成元として選んだブランチ名を、新しいブランチの属性として保存するわけではありません。[Create a reference API](https://docs.github.com/en/rest/git/refs#create-a-reference)でも、必須の入力は新しい参照名（`ref`）とコミットID（`sha`）です。
 
-### 全ブランチの新規作成を禁止する場合 {#restrict-all-creations}
+そのため、作成元だけを条件にして `main` からの分岐を禁止する設定はありません。ルールが制限する対象は、[Restrict creationsの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations)に示されている、新しく作成するブランチの名前です。
 
-起点を問わずGitHub上の新規ブランチ作成を禁止したい場合は、`main` の読み取り専用ルールとは別にRulesetを作ります。通常の作業ブランチも作成できなくなるため、`main` からの作成だけを禁止したい場合の代替にはなりません。
+### 参考：すべての新規ブランチ作成を禁止する場合 {#restrict-all-creations}
 
-[Rulesetsの設定画面](#ruleset-setup)で New branch ruleset を選び、次の設定で Create をクリックします。
+こちらは「どのブランチからでも、GitHub上に新しいブランチを作らせない」という別の目的の設定です。`main` からの作成だけを禁止したい場合の代替にはなりません。`develop` などから通常の作業ブランチを作る操作も禁止されます。
+
+すべての新規作成を禁止する場合は、[Rulesetsの設定画面](#ruleset-setup)で New branch ruleset を選び、`main` の読み取り専用ルールとは別に次のRulesetを作成します。
 
 | 設定項目 | 設定値 |
 | --- | --- |
@@ -267,11 +271,9 @@ GitHubの[Create a reference API](https://docs.github.com/en/rest/git/refs#creat
 | Block force pushes | 無効（既定のチェックを外す） |
 | その他 | 無効 |
 
-一覧でActiveと対象、作成制限を確認します。元の `main-read-only` の設定は維持します。
+Createで保存し、一覧からActive、対象ブランチ、Restrict creationsが有効であることを確認します。既存の `main-read-only` は変更せずに維持します。
 
-作成禁止のRulesetでは、既存の `develop` への通常のPushを禁止しません。削除やForce Pushもこの追加ルール自体では制限しません。ローカルのブランチ作成も引き続き可能ですが、そのブランチをGitHub上に新規作成するPushは拒否されます。
-
-特定の名前のブランチだけを対象にしたり、特定の主体をBypass listに登録したりすることもできます。それらは作成先の名前や操作主体による制限であり、作成元のブランチ名による制限ではありません。[Restrict creationsの仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-creations)が定めているのはこの作成先の制限です。
+この追加Rulesetが禁止するのは、GitHub上での新規ブランチ作成です。既存の `develop` への通常のPushはこのルールでは禁止されず、PC内でのブランチ作成も続けられます。ただし、PCで作った新しいブランチをGitHubへ初めてPushして作成しようとすると拒否されます。削除やForce Pushについても、この追加Ruleset自体では禁止しません。
 
 ## リリース時だけmainの更新を許可する運用例 {#release-operation}
 

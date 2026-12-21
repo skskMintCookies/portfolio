@@ -6,7 +6,7 @@ title: K.S. Portfolio
 first_name: K.S.
 middle_name: ''
 last_name: ''
-contact_note: ご連絡はメールでお願いします。
+contact_note: ''
 description: ソフトウェアエンジニア K.S. のポートフォリオ。
 footer_text: Powered by <a href="https://jekyllrb.com/">Jekyll</a> and <a href="https://github.com/alshedivat/al-folio">al-folio</a>.
   Hosted on <a href="https://vercel.com/">Vercel</a>.

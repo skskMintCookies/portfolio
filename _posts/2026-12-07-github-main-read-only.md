@@ -30,13 +30,13 @@ GitHub上の既存の `main` ブランチを読み取り専用にするには、
 
 ## Rulesetsで設定する方法 {#ruleset-setup}
 
-ここでは、GitHub上に `main` が存在し、リポジトリ単位の保護を新たに設定する場合を説明します。画面の操作経路と設定名は2026年12月21日に確認したGitHubの公式資料に基づきます。以下の操作結果は仕様に基づく説明であり、実際のリポジトリの保護設定を変更して検証した結果ではありません。
+ここでは、GitHub上に `main` が存在し、リポジトリ単位の保護を新たに設定する場合を説明します。画面の操作経路と設定名は、2026年12月21日時点の[GitHub公式のRulesets作成手順](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)に基づきます。記事中の操作結果は公式仕様から導いた説明用の例であり、保護設定を実際に変更して得た検証結果ではありません。
 
 GitHub Freeでは公開リポジトリで両方式を利用できます。非公開リポジトリではGitHub Pro、Team、Enterprise Cloudが必要です。設定の作成・編集には管理権限または対応するルール編集権限が必要です。利用条件は[Rulesetsの作成](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)と[保護されたブランチについて](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)に記載されています。
 
 ### 1. 設定画面を開く
 
-GitHubで対象リポジトリを開き、リポジトリ上部の Settings をクリックします。左側の Code, planning, and automation にある Rulesets → Rulesets を開き、New ruleset → New branch ruleset を選択します。
+GitHubで対象リポジトリを開き、リポジトリ上部の Settings をクリックします。Settingsタブが見えない場合は、ドロップダウンメニューから Settings を選択します。左側の Code, planning, and automation にある Rulesets → Rulesets を開き、New ruleset → New branch ruleset を選択します。
 
 すでに `main` を対象にした読み取り専用のRulesetがある場合は、新規作成せず、一覧からその名前をクリックして設定を編集します。ほかの用途のRulesetは変更しません。
 
@@ -69,6 +69,8 @@ Branch protectionsで以下の項目を設定します。
 
 更新と削除は別々の操作です。Restrict updatesだけでは削除を禁止したことにはなりません。各ルールが制限する操作は[Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates)に記載されています。
 
+通常のPushでは、GitHub上のブランチが持つコミットの履歴を置き換える更新は拒否されます。Force Pushは、そのような更新を強制する操作です。例えば、すでにGitHubへ送ったコミットを書き換えてForce Pushすると、元のコミットがブランチの履歴から外れることがあります。[Block force pushesの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#block-force-pushes)では、この操作を個別に禁止できると説明されています。Block force pushesだけでは通常のPushは禁止されないため、読み取り専用化にはRestrict updatesを有効にする必要があります。
+
 Pull Requestを必須にする設定は、条件を満たしたPRからの更新を許可する設定です。読み取り専用化では、PRが承認されていても更新を許可しないため、その設定を追加する必要はありません。すでに別のルールでレビューやテストを必須にしている場合は、そのルールを維持します。
 
 ### 4. 保存して適用結果を確認する
@@ -85,7 +87,7 @@ Classicを使っているリポジトリでは、Lock branchとDo not allow bypa
 
 ### 1. ブランチ保護ルールを開く
 
-対象リポジトリの Settings → 左側の Branches を開きます。Branch protection rulesで Add classic branch protection rule をクリックします。
+対象リポジトリの上部で Settings を選択します。Settingsタブが見えない場合は、ドロップダウンメニューから Settings を選択します。左側の Code, planning, and automation → Branches を開き、Branch protection rulesの Add classic branch protection rule をクリックします。
 
 すでに `main` 専用のClassicルールがある場合は、その右側の Edit をクリックします。全ブランチを対象とするルールなどが存在する場合、`main` 専用ルールを追加すると適用されるClassicルールが変わることがあります。[共通ルールと個別ルール](#layering)の例で説明するように、必要な既存の保護条件も個別ルールに含めます。
 
@@ -312,9 +314,31 @@ PRがMergedになり、GitHub上の `main` に対象の変更が反映された�
 
 両方のRulesetがActiveであること、対象が `main`、例外がなく、更新・削除・Force Pushが禁止されていることを確認します。ここまででリリース操作と読み取り専用状態の復元が完了します。マージに失敗している場合は保護の復元のみ完了しており、リリース自体は未完了です。
 
-Classicで同じ運用を行う場合は、Settings → Branches → `main` の Edit から Lock branch のチェックだけを外し、Save changes をクリックします。管理者への適用、削除・Force Push禁止、レビュー・テスト条件は維持します。更新の成功・失敗にかかわらず、Lock branchを再び有効にして Save changes で確定し、設定が戻ったことを確認します。
+Rulesetsの状態変更の操作は[Editing a ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository#editing-a-ruleset)に記載されています。
 
-Rulesetsの状態変更の操作は[Editing a ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository#editing-a-ruleset)、Classicは[Editing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule#editing-a-branch-protection-rule)に記載されています。
+### Classicで更新する場合 {#classic-release-operation}
+
+ClassicのLock branchを利用している場合は、更新時だけロックを解除し、マージの成否にかかわらず復元します。Rulesetsとは異なり、Enforcement statusは変更しません。更新中も削除とForce Pushを禁止するため、Allow deletionsとAllow force pushesは無効のままにします。
+
+#### 1. 更新前の保護設定とPRを確認する
+
+Settingsタブ（表示されない場合はドロップダウンメニューから Settings）→ 左側の Code, planning, and automation → Branches を開き、`main` 用ルールの Edit を選択します。Lock branchとDo not allow bypassing the above settingsが有効であり、Allow deletionsとAllow force pushesが無効であることを確認します。レビュー・テストの必須設定を利用している場合は、その状態も確認します。
+
+次に、`develop` から `main` へのPRを作成し、必要なレビュー・テストを完了させます。他の有効な保護がマージを禁止している場合は、ロックを解除するだけではマージできません。
+
+#### 2. Lock branchだけを一時的に解除する
+
+Settings → Branches → `main` 用ルールの Edit でLock branchのチェックを外し、Save changesをクリックします。Do not allow bypassing the above settings、Allow deletions、Allow force pushes、既存のレビュー・テスト条件は変更しません。保存後に同じルールを開き、Lock branchだけが無効になったことを確認します。
+
+#### 3. PRをマージする
+
+PRのマージ先が`main`、変更元が`develop`であることを確認し、リポジトリで許可された方法でマージします。PRがMergedになり、GitHub上の`main`に変更が反映されたことを確認します。デプロイメントが別途実行される構成では、その結果はPRのマージとは別に確認します。
+
+#### 4. Lock branchを復元する
+
+マージの成功・失敗・中断のいずれの場合も、更新操作を終える際にSettings → Branches → `main` 用ルールの Edit からLock branchを再び有効にし、Save changesをクリックします。Lock branchとDo not allow bypassing the above settingsが有効、Allow deletionsとAllow force pushesが無効であり、変更前のレビュー・テスト条件が維持されていることを確認します。
+
+ここまでで読み取り専用状態の復元は完了です。PRがMergedになっていなければ、更新操作自体は完了していません。Classicのルール編集経路は[Editing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule#editing-a-branch-protection-rule)に記載されています。
 
 ## まとめ
 

@@ -210,22 +210,12 @@ Output Directoryは、OverrideをOFFのままにします。VercelのJekyll Pres
 
 ### 6. 環境変数を設定し、初回デプロイする {#first-deployment}
 
-New Project画面の `Environment Variables` を展開して次の値を登録します。
+Jekyllで公開用のWebサイトを生成するため、Vercelの `New Project` 画面で次の操作を行います。
 
-| Key | Value |
-| --- | --- |
-| JEKYLL_ENV | production |
-
-`JEKYLL_ENV` はJekyllがページを生成するときに参照する環境名です。既定値は `development` です。al-folioの[公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L91-L97)でもproductionを指定してJekyllを起動しています。
-
-一方、VercelのProduction・Previewは公開先や設定の適用範囲を区別するものです。Previewに `JEKYLL_ENV=production` を設定しても、本番ドメインが更新されるわけではありません。例えば同じソースをPreviewとProductionで生成する場合、両方に同じ値を指定すればJekyllの環境名に関する生成条件は一致します。実際に出力が変化するかは、テンプレートやプラグインがその環境名を参照しているかによります。[Jekyll Environments](https://jekyllrb.com/docs/configuration/environments/)で環境名による生成条件を確認できます。
-
-1. 環境変数の適用先を選択できる場合はProductionとPreviewを選択します。
-2. `Deploy` をクリックします。Vercelはリポジトリを取得し、依存関係を導入し、Jekyllを実行して生成物を配信します。
-3. 作成したプロジェクトの `Deployments` を開き、初回デプロイメントを選択します。`Ready` になっていることを確認します。初回はProduction Deploymentになります。[Vercelの環境に関する仕様](https://vercel.com/docs/deployments/environments)で初回とそれ以降の区分を確認できます。
-4. `Settings` → `Environment Variables` で `JEKYLL_ENV` がProductionとPreviewに登録されていることを確認します。不足している環境があれば変数を編集し、対象を選び `Save` をクリックします。
-
-この時点では `_config.yml` の `url` がテンプレートのままなので、次の手順で実際の公開先と一致させます。
+1. `Environment Variables` を開き、Keyに `JEKYLL_ENV`、Valueに `production` を入力します。
+2. 適用先に `Production` と `Preview` を指定します。これにより、本番サイトと作業ブランチの確認用サイトで同じJekyllの設定を使用します。
+3. `Deploy` をクリックして、サイトの生成とデプロイを開始します。
+4. デプロイ完了後、`Deployments` で初回デプロイメントの状態が `Ready` になっていることを確認します。
 
 ### 7. 本番ブランチと公開URLを確定する {#domain-settings}
 

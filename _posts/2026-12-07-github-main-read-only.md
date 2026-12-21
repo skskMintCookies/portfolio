@@ -273,7 +273,9 @@ GitHubの[Create a reference API](https://docs.github.com/en/rest/git/refs#creat
 
 ## リリース時だけmainの更新を許可する運用例 {#release-operation}
 
-通常は `main` を読み取り専用とし、`develop` で開発して、リリース時だけ `main` に反映する運用では、Rulesetsを一時的に無効化してから更新します。ClassicではLock branchのチェックを外して更新し、再度チェックします。どちらも設定の編集権限が必要です。
+通常は `main` を読み取り専用とし、`develop` で開発してリリース時だけ `main` に反映する運用では、設定している保護方式に応じて手順を選びます。Rulesetsを利用している場合は更新禁止のRulesetだけを一時停止します。Classicを利用している場合の操作は、[Classicで更新する場合](#classic-release-operation)に掲載しています。どちらも設定の編集権限が必要です。
+
+### Rulesetsで更新する場合
 
 ここでは更新時も `main` の削除とForce Pushを禁止し、別途設定されたレビューやテストの条件も維持する例を説明します。Rulesetsの基本構成では更新禁止と削除禁止が一つにまとまっているため、これをそのままDisabledにすると削除禁止とForce Push禁止も停止します。リリース時の更新だけを許可するなら、次のように更新用と削除用のルールを分けて運用します。
 
@@ -290,25 +292,25 @@ GitHubの[Create a reference API](https://docs.github.com/en/rest/git/refs#creat
 
 新規構築では上の二つを[Rulesetsの設定画面](#ruleset-setup)から作成します。すでに `main-read-only` を設定している場合は、二つをActiveで作成して内容を確認してから、元のルールをDisabledにします。
 
-### 1. 更新前の設定を確認する
+#### 1. 更新前の設定を確認する
 
 `develop` で開発した変更について、`main` をマージ先とするPRを作成します。PRは更新禁止が有効でも作成できます。
 
 必要なレビューやテストを完了させ、`main-update-restriction` と `main-delete-restriction` がActiveであることを確認します。他の有効な保護がマージを禁止していれば、更新用Rulesetを停止しただけではマージできません。
 
-### 2. 更新禁止だけを一時停止する
+#### 2. 更新禁止だけを一時停止する
 
 Settings → Rulesets → Rulesets から `main-update-restriction` を開き、Enforcement statusをDisabledに変更して Save changes をクリックします。`main-delete-restriction` はActiveのまま維持します。
 
 更新禁止を停止している間は、書き込み権限を持つ他の利用者も、残っているルールの範囲内で更新できます。特定のAppだけに許可したい場合は、[Appへの例外設定](#app-bypass)の構成を選びます。
 
-### 3. PRをマージする
+#### 3. PRをマージする
 
 対象のPRで、マージ先が `main`、変更元が `develop` であることを確認し、リポジトリで許可されたマージ方法で反映します。ほかの保護条件が未達であれば、GitHubはマージを拒否します。
 
 PRがMergedになり、GitHub上の `main` に対象の変更が反映されたことを確認します。マージはGitHub上のブランチ更新であり、別途デプロイメントが実行される構成では、その成功とは別の結果です。
 
-### 4. 更新禁止を復元する
+#### 4. 更新禁止を復元する
 
 マージの成功・失敗にかかわらず、更新操作を終了または中断した時点で `main-update-restriction` をActiveに戻し、Save changes をクリックします。
 
@@ -324,7 +326,7 @@ ClassicのLock branchを利用している場合は、更新時だけロック�
 
 Settingsタブ（表示されない場合はドロップダウンメニューから Settings）→ 左側の Code, planning, and automation → Branches を開き、`main` 用ルールの Edit を選択します。Lock branchとDo not allow bypassing the above settingsが有効であり、Allow deletionsとAllow force pushesが無効であることを確認します。レビュー・テストの必須設定を利用している場合は、その状態も確認します。
 
-次に、`develop` から `main` へのPRを作成し、必要なレビュー・テストを完了させます。他の有効な保護がマージを禁止している場合は、ロックを解除するだけではマージできません。
+次に、`develop` から `main` へのPRが未作成なら作成し、すでにある場合はそのPRを使います。必要なレビュー・テストを完了させます。他の有効な保護がマージを禁止している場合は、ロックを解除するだけではマージできません。
 
 #### 2. Lock branchだけを一時的に解除する
 

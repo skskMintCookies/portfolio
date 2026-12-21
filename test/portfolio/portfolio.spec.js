@@ -3,7 +3,7 @@ const { test, expect } = require("@playwright/test");
 const paths = {
   home: "/", skills: "/skills/", projects: "/projects/", blog: "/blog/",
   career: "/career/", qualifications: "/qualifications/", philosophy: "/philosophy/",
-  contact: "/contact/", profile: "/profile/"
+  profile: "/profile/"
 };
 const selectors = {
   form: "[data-filter-controls]", records: "[data-filter-record]",
@@ -703,16 +703,19 @@ test("JavaScript無効でも資格表を標準の幅・構造で表示する", a
   }
 });
 
-const unpublishedPaths = ["/publications/", "/people/", "/teaching/", "/books/", "/plugins/", "/news/", "/repositories/", "/_pages/about_einstein.md"];
+const contactPath = "/contact/";
+const unpublishedPaths = [contactPath, "/publications/", "/people/", "/teaching/", "/books/", "/plugins/", "/news/", "/repositories/", "/_pages/about_einstein.md"];
 
-test("不要なページを公開せず、プロフィールと連絡先のリンクを維持する", async ({ page }) => {
+test("不要なページを公開せず、プロフィールのリンクを維持する", async ({ page }) => {
   await page.goto(paths.profile);
   const content = page.locator('[role="main"]');
   await expect(content.getByRole("link", { name: "設計思想", exact: true })).toHaveAttribute("href", paths.philosophy);
   await expect(content.getByRole("link", { name: "資格", exact: true })).toHaveAttribute("href", paths.qualifications);
   await expect(page.locator('a[href="/repositories/"]')).toHaveCount(0);
-  await page.goto(paths.contact);
-  await expect(page.locator('[role="main"] a[href="https://github.com/skskMintCookies"]')).toBeVisible();
+  await page.goto(paths.home);
+  await expect(page.locator(".social .contact-note")).toHaveText("");
+  await expect(page.locator(".social .contact-icons a").first()).toBeVisible();
+  await expect(page.locator(`#navbar a[href="${contactPath}"]`)).toHaveCount(0);
   for (const path of unpublishedPaths) {
     const response = await page.request.get(path);
     expect(response.status(), path).toBe(404);
@@ -924,7 +927,6 @@ const contentLinkCases = [
   { path: "/projects/nearby-card-game/", selectors: [".post article a[href='https://github.com/skskMintCookies/shusousei']", ".post article a[href^='/career/#']", ".post article > p a[href='/projects/']"] },
   { path: "/blog/2026/github-main-read-only/", selectors: ["#markdown-content p a[href]", "#markdown-content li a[href]", ".portfolio-related-posts a"] },
   { path: "/blog/2026/al-folio-vercel-deployment/", selectors: ["#markdown-content a[href^='https://']", "#markdown-content a[href^='#']", ".portfolio-related-posts a"] },
-  { path: paths.contact, selectors: [".post article a[href^='mailto:']", ".post article a[href^='https://github.com/']"] },
   { path: "/blog/tag/github/", selectors: [".archive td a[href]", ".post > p a[href^='/blog/?']", ".post > p a[href='/blog/']"] },
   { path: "/blog/2026/", selectors: [".archive td a[href]", ".post > p a[href='/blog/']"] }
 ];

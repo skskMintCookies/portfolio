@@ -314,19 +314,18 @@ al-folioの標準機能では、掲載内容ごとに編集する場所が異な
 3. ファイル名に `2026-12-21-example.md` と入力します。Jekyllのブログ記事は `YYYY-MM-DD-title.md` 形式で作成します。日付とタイトル部分は実際の記事に合わせて変更します。
 4. 編集欄に次の例のように、ファイル先頭のFront Matterと本文を入力します。Front Matterは `---` で囲むYAML形式のメタデータで、タイトルや使用するレイアウトを指定します。
 
-```markdown
----
-layout: post
-title: "開発したアプリケーションの紹介"
-date: 2026-12-21 00:00:00 +0900
----
+   ```markdown
+   ---
+   layout: post
+   title: "開発したアプリケーションの紹介"
+   date: 2026-12-21 00:00:00 +0900
+   ---
 
-アプリケーションの概要を記載します。
-```
+   アプリケーションの概要を記載します。
+   ```
 
-`layout: post` はブログ記事のレイアウトを選択する値です。日付は説明用の値なので、公開する記事の日付に合わせます。Jekyllは通常、未来の日付の記事を公開対象に含めません。[Jekyllのブログ記事の仕様](https://jekyllrb.com/docs/posts/)にファイル名とFront Matterの扱いが記載されています。
-
-編集が終わったら `Commit changes...` をクリックします。`Commit message` に `docs: アプリケーション紹介記事を追加` と入力し、作業ブランチへのコミットを選んで `Commit changes` を確定します。
+   `layout: post` はブログ記事のレイアウトを選択する値です。日付は説明用の値なので、公開する記事の日付に合わせます。Jekyllは通常、未来の日付の記事を公開対象に含めません。[Jekyllのブログ記事の仕様](https://jekyllrb.com/docs/posts/)にファイル名とFront Matterの扱いが記載されています。
+5. 編集が終わったら `Commit changes...` をクリックします。`Commit message` に `docs: アプリケーション紹介記事を追加` と入力し、作業ブランチへのコミットを選んで `Commit changes` を確定します。
 
 ### 3. Previewで確認し、本番へ取り込む {#merge-changes}
 

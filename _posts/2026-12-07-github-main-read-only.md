@@ -30,8 +30,6 @@ GitHub上の既存の `main` ブランチを読み取り専用にするには、
 
 ## Rulesetsで設定する方法 {#ruleset-setup}
 
-ここでは、GitHub上に `main` が存在し、リポジトリ単位の保護を新たに設定する場合を説明します。画面の操作経路と設定名は、2026年12月21日時点の[GitHub公式のRulesets作成手順](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)に基づきます。記事中の操作結果は公式仕様から導いた説明用の例であり、保護設定を実際に変更して得た検証結果ではありません。
-
 GitHub Freeでは公開リポジトリで両方式を利用できます。非公開リポジトリではGitHub Pro、Team、Enterprise Cloudが必要です。設定の作成・編集には管理権限または対応するルール編集権限が必要です。利用条件は[Rulesetsの作成](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)と[保護されたブランチについて](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)に記載されています。
 
 ### 1. 設定画面を開く

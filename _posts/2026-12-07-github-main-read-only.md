@@ -67,9 +67,9 @@ Branch protectionsで以下の項目を設定します。
 
 更新と削除は別々の操作です。Restrict updatesだけでは削除を禁止したことにはなりません。各ルールが制限する操作は[Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#restrict-updates)に記載されています。
 
-通常のPushでは、GitHub上のブランチが持つコミットの履歴を置き換える更新は拒否されます。Force Pushは、そのような更新を強制する操作です。例えば、すでにGitHubへ送ったコミットを書き換えてForce Pushすると、元のコミットがブランチの履歴から外れることがあります。[Block force pushesの公式仕様](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#block-force-pushes)では、この操作を個別に禁止できると説明されています。Block force pushesだけでは通常のPushは禁止されないため、読み取り専用化にはRestrict updatesを有効にする必要があります。
+[`Block force pushes`](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#block-force-pushes) は、Force Pushによって `main` のコミット履歴を書き換える操作を禁止する設定です。この設定だけでは、通常のPushやPull Requestのマージによる更新は防げません。`main` を読み取り専用にするには、`Restrict updates` を有効にして、更新方法にかかわらず変更を禁止します。`Block force pushes` は制限が重複しますが、有効のままにします。
 
-Pull Requestを必須にする設定は、条件を満たしたPRからの更新を許可する設定です。読み取り専用化では、PRが承認されていても更新を許可しないため、その設定を追加する必要はありません。すでに別のルールでレビューやテストを必須にしている場合は、そのルールを維持します。
+`Require a pull request before merging` は、`main` に変更を反映するときにPull Requestを経由することを必須にする設定です。今回の目的は、Pull Requestを経由した更新も含めて `main` の変更を禁止することなので、この設定を追加する必要はありません。既存のレビューやテストの必須設定は変更せず、更新禁止を一時的に解除した際にも適用される状態を維持します。
 
 ### 4. 保存して適用結果を確認する
 

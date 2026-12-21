@@ -390,7 +390,7 @@ git push -u origin blog/example
 | Vercel | ソースの取得、依存関係の導入、サイトの生成と配信 |
 | `vercel.app` | 公開サイトにアクセスするためのホスト名 |
 
-AcademicPagesもal-folioと同じくJekyllを使用しているため、生成した静的ファイルをVercelで配信する構成を採用できます。ただし、テーマによってGemやプラグインの構成が異なります。同じJekyllを使用しているという理由だけで、依存関係のインストール方法まで共通化できるとは限りません。
+AcademicPagesもal-folioもJekyllを使用しているため、どちらも生成した静的ファイルをVercelで配信する構成を採用できます。必要なGemやプラグインはテーマごとに異なるため、依存関係のインストール方法は使用するテーマの構成に合わせて選びます。
 
 私のポートフォリオでは、開発したアプリケーションの紹介と技術記事の掲載にal-folioの機能を利用しています。閲覧者に配信するのは生成済みのHTML、CSS、JavaScript、画像などであり、閲覧者のブラウザでRubyやJekyllを動かす必要はありません。
 
@@ -403,7 +403,7 @@ AcademicPagesもal-folioと同じくJekyllを使用しているため、生成�
 | Vercel Drop | ブラウザからファイルをアップロード | 再アップロード、またはGit連携 |
 | Vercel CLI | ターミナルからデプロイを実行 | CLIの実行、または別途構成した自動化 |
 
-Vercel Dropは生成済みの静的ファイルのアップロードにも利用でき、対応するプロジェクトのビルドにも対応しています。ただし、アップロードだけではGitHub上の変更と継続的に同期されません。CLIは手動操作や独自のCI/CDに適していますが、Git連携だけで自動公開する今回の目的には追加する必要がありません。
+GitHubへのpushでサイトを自動更新するには、VercelのGit連携を使用します。[Vercel Drop](https://vercel.com/docs/drop)は、生成済みの静的ファイルや対応するフレームワークのプロジェクトをブラウザから公開する方法です。アップロードしたプロジェクトをGitHubの変更に合わせて自動更新するには、別途Git連携が必要です。CLIはターミナルからの手動デプロイや独自のCI/CDに適しており、Git連携だけで自動公開する本記事の構成では使用しません。
 
 GitHub Pagesでも静的ポートフォリオを公開できます。Vercelを配信先とする本記事の構成では、GitHub Pagesを経由する必要はありません。両者を公開先として稼働させると、管理する公開URLや公開設定が二つになります。
 
@@ -426,7 +426,7 @@ GitHub Pagesでも静的ポートフォリオを公開できます。Vercelを�
 | Next.js、Nuxtなど | それぞれのWebフレームワーク |
 | Other | 専用Presetを使用しない構成 |
 
-al-folioの `Gemfile` にはJekyllが定義され、`_config.yml` にサイト生成の設定があります。Next.jsなど別のPresetを選んでも、al-folioをそのフレームワークで処理できるようになるわけではありません。OtherでもJekyllを実行するコマンドと生成先を指定すれば公開する構成は成立します。ただし、Jekyll Presetに定義されている `jekyll build` や `_config.yml` の `destination` に基づく生成先の設定を利用できません。Otherの定義ではBuild Commandは `null`、Output Directoryは `public` が存在すれば `public`、なければ `.` が既定の候補です。al-folioに合わせるにはBuild CommandとOutput Directoryを自分で指定する必要があります。
+al-folioの `Gemfile` にはJekyllが定義され、`_config.yml` にサイト生成の設定があります。Jekyll Presetを選ぶと、既定の `jekyll build` と `_config.yml` の `destination` に基づく生成先の設定を利用できます。Otherを選んで公開する場合は、Build CommandとOutput Directoryを自分で指定します。Otherの定義ではBuild Commandは `null`、Output Directoryは `public` が存在すれば `public`、なければ `.` が既定の候補です。Next.jsなど別のPresetを選んでも、al-folioの生成ツールがそのフレームワークに切り替わるわけではありません。
 
 Vercelの[フレームワーク定義](https://github.com/vercel/vercel/blob/main/packages/frameworks/src/frameworks.ts)には、Jekyllの検出条件として `_config.yml` が記述されています。ビルドコマンドの既定値は `jekyll build`、生成先は `_config.yml` の `destination` が未指定の場合に `_site` となります。
 
@@ -492,7 +492,7 @@ ImageMagickは画像変換用のツールです。al-folioで派生画像を生�
 00:05:03.429 Nothing to do.
 ```
 
-このビルド環境ではImageMagickの追加インストールは必要ありませんでした。ただし、すべてのVercelビルド環境で事前導入されていることを示す結果ではありません。
+コミット `55d741a` のビルド環境にはImageMagickが導入済みだったため、追加インストールは不要でした。このログから確認できるのは、当該ビルド環境の導入状況です。
 
 私のポートフォリオでは `_config.yml` の `imagemagick.enabled` が `false` です。そのため、派生画像の生成に必要なImageMagickを追加導入する構成にはしていません。派生画像の生成を利用する場合は `true` とし、標準設定でのビルドログから変換処理の結果を確認してください。実行ファイルが存在せずエラーになる環境でのみ追加の導入方法が必要になります。カスタムInstall Commandで追加するなら、[標準処理とカスタム処理の違い](#install-command) に従い、Ruby・Python・Node.jsの依存関係と参照先も含めて構成します。
 
@@ -514,7 +514,7 @@ jupyter nbconvert --to html analysis.ipynb
 
 これは変換の例であり、Notebook内のコードを必ず再実行するという意味ではありません。再実行は別の指定によって行います。
 
-Markdownの記事だけを掲載する場合、その記事自体にはNotebook変換は不要です。ただし、テンプレートにNotebookを参照するサンプル記事が残っていれば、ビルド時に変換が実行される場合があります。さらに、Python依存関係はNotebookだけに使用されるとは限りません。CV関連のツールも定義されている構成では、Notebookを使わないという理由だけで `requirements.txt` 全体を不要と判断することはできません。
+Notebook変換が必要になるのは、ビルド対象にNotebookを参照するページが含まれる場合です。通常のMarkdown記事自体には変換が不要でも、テンプレートにNotebookを参照するサンプル記事が残っていれば、ビルド時に変換が実行される場合があります。Pythonパッケージを使用するCV関連の機能もあるため、`requirements.txt` の要否はNotebookの利用有無だけでなく、サイト全体で使用する機能に基づいて判断します。
 
 参照：[nbconvertの使用方法](https://nbconvert.readthedocs.io/en/latest/usage.html)、[al-folioのカスタマイズガイド](https://github.com/alshedivat/al-folio/blob/main/docs/CUSTOMIZE.md)
 
@@ -613,7 +613,7 @@ Vercelの標準Install処理ではBundlerに `vendor/bundle` を指定し、後�
 
 `BUNDLE_FROZEN=true` はロックファイルの変更を禁止します。Gemfileとの不整合をデプロイ時に黙って解決し直さず、エラーとして扱うための設定です。Gemの導入先を変更する設定ではありません。
 
-`BUNDLE_DEPLOYMENT=true` はfrozenと `vendor/bundle` へのpath設定を組み合わせたデプロイメントモードです。同じ目的で個別のpathとfrozenを重ねる必要はありません。ただし、明示的に指定した別の設定がないこと、Gemfile.lockが存在して整合していることが前提です。
+Gemfile.lockが存在してGemfileと整合し、pathやfrozenに別の値を明示していない構成で、ロックファイルの固定と `vendor/bundle` への導入を組み合わせる場合は `BUNDLE_DEPLOYMENT=true` を使用できます。このデプロイメントモードには両方の設定が含まれるため、同じ目的でpathとfrozenを個別に指定する必要はありません。
 
 カスタムInstall Commandを必要とする構成では、Bundlerのローカル設定によって導入先を統一する方式もあります。
 
@@ -724,7 +724,7 @@ BundlerはGitリポジトリからGemを取得し、Gemfile.lockに記録され�
 00:38:39.835       Generating...
 ```
 
-Git依存Gemを参照できずJekyllの起動前に停止する状態から、サイトの生成処理まで進みました。ただし、次に説明する文字エンコーディングエラーで停止したため、この段階ではサイトの公開には至っていません。なお、当初の失敗原因を特定の環境変数一つに帰属させるだけの記録は残っていません。
+標準Install処理への変更後は、Git依存Gemを参照できずJekyllの起動前に停止する状態から、サイトの生成処理まで進みました。サイトの公開には至らず、次節で説明する文字エンコーディングエラーで停止しています。この結果から確認できるのは処理が進んだことまでで、当初の失敗原因を特定の環境変数一つに帰属させるだけの記録は残っていません。
 
 参照：[jekyll-terser](https://github.com/RobertoJBeltran/jekyll-terser)、[Vercel static-build](https://github.com/vercel/vercel/blob/main/packages/static-build/src/index.ts)、[Bundlerの設定仕様](https://guides.rubygems.org/command-reference/bundle-config/)
 
@@ -740,7 +740,7 @@ Git依存Gemを参照できずJekyllの起動前に停止する状態から、�
 00:38:40.024 	from /vercel/path0/vendor/bundle/ruby/3.3.0/gems/al_folio_core-1.0.15/lib/al_folio_core.rb:178:in `foreach'
 ```
 
-構築時に設定していたRUBYOPTは `EUTF-8`、LANGとLC_ALLは `C.UTF-8` でした。ただし、このデプロイメントのRubyプロセスが実際に受け取った環境変数の値はログに残っていません。
+構築時の設定値はRUBYOPTが `EUTF-8`、LANGとLC_ALLが `C.UTF-8` でした。このデプロイメントのRubyプロセスが実際に受け取った環境変数の値はログに残っていないため、設定値とプロセスに渡された値が一致していたかは確認できていません。
 
 #### 原因となる処理
 

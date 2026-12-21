@@ -106,9 +106,9 @@ Actionsを一切使用しない場合は、上の個別操作の代わりにリ�
 
 自分のリポジトリの `Settings` → `Pages` を開きます。新規リポジトリでPagesの公開元が設定されていなければ、変更せず次へ進みます。プランによってPages自体が利用できない場合も追加設定は不要です。
 
-既にPagesを設定したリポジトリを使用している場合は、`Build and deployment` の `Source` で `Deploy from a branch` を選び、`Branch` の選択欄を `None` にして `Save` をクリックします。保存後、公開元がNoneであることを確認します。これは[GitHub Pagesの公開元を解除する手順](https://docs.github.com/en/pages/getting-started-with-github-pages/deleting-a-github-pages-site#deleting-your-site-by-changing-the-source)です。
+既にGitHub Pagesを設定しているリポジトリをVercelだけで公開する場合は、Pagesの公開元を解除します。`Unpublish site` は現在のデプロイメントだけを削除して公開設定を維持する操作であり、後続のワークフローが成功するとPagesサイトが再公開されるため、今回の構成では使用しません。
 
-現在の公開だけを停止し、公開設定は維持したい場合は `Unpublish site` という別の操作があります。ただし、後続のワークフローで再公開され得るため、Vercelだけを公開先とする構成ではPagesの公開元を解除する方法を選びます。[Unpublishing a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)では、この操作の範囲が説明されています。
+公開元を解除するには、`Build and deployment` の `Source` で `Deploy from a branch` を選び、`Branch` の選択欄を `None` にして `Save` をクリックします。保存後、公開元が `None` であることを確認します。[GitHub Pagesの公開元解除手順](https://docs.github.com/en/pages/getting-started-with-github-pages/deleting-a-github-pages-site#deleting-your-site-by-changing-the-source)と[Unpublishing a GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site)では、公開元の解除と現在のデプロイメントの削除を区別しています。
 
 ### 3. al-folioの設定を変更する {#initial-build}
 

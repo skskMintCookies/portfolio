@@ -43,7 +43,7 @@ Build Commandには次のコマンドを指定します。
 bundle exec jekyll build
 ```
 
-このコマンドは、プロジェクトのGemfileに基づいてJekyllを実行するためのものです。VercelのJekyll Presetの既定コマンドとの違いは、[Build Commandの選択](#build-command)で説明します。追加のBundler設定やPython仮想環境の作成は行いません。
+このコマンドは、プロジェクトのGemfileに基づいてJekyllを実行するためのものです。VercelのJekyll Presetの既定コマンドとの違いは、[Build Commandの選択](#build-command)で説明します。
 
 GitHubには編集可能なソースファイルを保存し、Vercelには生成したHTML、CSS、JavaScript、画像などを配信させます。al-folioはこれらのページを作るためのJekyllのスターター（サイトのひな型）です。JekyllはMarkdownなどのソースから静的なWebページを生成するツールです。
 
@@ -204,7 +204,7 @@ Build Commandには`bundle exec jekyll build`を指定します。Jekyll Preset�
 | `jekyll build` | 実行環境のPATHで見つかるJekyllを起動 | Jekyll Presetの既定値を使用する場合 |
 | `bundle exec jekyll build` | Gemfileに基づくBundlerの実行環境でJekyllを起動 | al-folioのGemfileに沿って実行する場合（本手順） |
 
-両方ともJekyllで静的サイトを生成し、生成先は同じ設定に従います。`bundle exec`はパッケージの導入ではなく、使用するRubyパッケージをプロジェクトのGemfileに従って選択する操作です。Jekyll Presetの[既定コマンドは`jekyll build`](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/frameworks/src/frameworks.ts#L1740-L1755)ですが、al-folio v1.2の[GitHub Pages以外への公開手順](https://github.com/alshedivat/al-folio/blob/v1.2/docs/INSTALL.md#L228-L237)と[公式公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L97-L99)は`bundle exec jekyll build`を使用しています。そのため、本手順ではBuild CommandだけOverrideをONにします。Rubyの外部エンコーディングを追加指定する必要性は、この初期構築条件では確認されていないため、追加しません。
+両方ともJekyllで静的サイトを生成し、生成先は同じ設定に従います。`bundle exec`はパッケージの導入ではなく、使用するRubyパッケージをプロジェクトのGemfileに従って選択する操作です。Jekyll Presetの[既定コマンドは`jekyll build`](https://github.com/vercel/vercel/blob/1171826449869b98c484b5932583f70cace3f924/packages/frameworks/src/frameworks.ts#L1740-L1755)ですが、al-folio v1.2の[GitHub Pages以外への公開手順](https://github.com/alshedivat/al-folio/blob/v1.2/docs/INSTALL.md#L228-L237)と[公式公開ワークフロー](https://github.com/alshedivat/al-folio/blob/v1.2/.github/workflows/deploy.yml#L97-L99)は`bundle exec jekyll build`を使用しています。そのため、本手順ではBuild CommandだけOverrideをONにします。
 
 #### Output Directoryを上書きしない理由
 
@@ -418,7 +418,7 @@ git push -u origin blog/example
 
 GitHub上のプロフィールや記事を更新したら自動的にサイトを公開したい場合は、VercelのGit連携を選びます。GitHub PagesでもGitHub上の変更を起点に公開できますが、公開先とその設定方法が異なります。一方、Vercel Dropと手動のVercel CLIは、ファイルをアップロードするかコマンドを実行して公開する方式です。いずれも静的サイトを配信できますが、GitHubへのコミットだけで公開内容が更新されるかどうかが選択基準です。
 
-| 公開方法 | 初回公開の操作 | GitHubのソース変更後 |
+| 公開方法 | 公開のために行う操作 | GitHubのソース変更後 |
 | --- | --- | --- |
 | GitHub Pages | Pagesの公開元やActionsを設定 | Pagesの公開設定・ワークフローに従って更新 |
 | Vercel Git連携（本手順） | GitHubリポジトリをImport | 接続したブランチへのコミットから自動的にデプロイ |

@@ -16,13 +16,13 @@ WindowsでGNU WgetやGNU Wget2を使うには、WinGet（Windowsのパッケー�
 GNU Wgetを導入する場合：
 
 ```powershell
-winget install --id JernejSimoncic.Wget --exact --source winget
+winget install --exact --id JernejSimoncic.Wget --source winget
 ```
 
 GNU Wget2を導入する場合：
 
 ```powershell
-winget install --id GNU.Wget2 --exact --source winget
+winget install --exact --id GNU.Wget2 --source winget
 ```
 
 GNU WgetとGNU Wget2は、どちらもURLを指定してファイルやWebページを取得するツールです。既存の手順やスクリプトがWgetを指定している場合やFTPでファイルを取得する場合はGNU Wgetを選びます。HTTP・HTTPSによる複数ファイルの並行取得やHTTP/2を利用したい場合はGNU Wget2を選びます。通常のHTTPSによる単一ファイルの取得であれば、どちらでも目的を達成できます。両方をインストールしても、それぞれ独立したコマンドとして使用します。
@@ -39,20 +39,20 @@ PowerShellを開き、導入するツールに対応するコマンドを実行�
 GNU Wget：
 
 ```powershell
-winget install --id JernejSimoncic.Wget --exact --source winget
+winget install --exact --id JernejSimoncic.Wget --source winget
 ```
 
 GNU Wget2：
 
 ```powershell
-winget install --id GNU.Wget2 --exact --source winget
+winget install --exact --id GNU.Wget2 --source winget
 ```
 
 | 指定 | 意味 |
 | --- | --- |
 | `install` | 指定したパッケージをインストールする |
-| `--id` | パッケージの識別子を指定する |
 | `--exact` | 識別子を完全一致で照合する |
+| `--id` | パッケージの識別子を指定する |
 | `--source winget` | WinGetのコミュニティリポジトリを取得元に指定する |
 
 [WinGetのinstallコマンド](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/install)は、バージョンを指定しない場合に、取得元で利用できる最新バージョンを選択します。名称だけで検索すると別のパッケージが候補に含まれるため、ここでは識別子と取得元を指定しています。
@@ -64,11 +64,9 @@ winget install --id GNU.Wget2 --exact --source winget
 | GNU Wget | `JernejSimoncic.Wget` | [1.25.0](https://github.com/microsoft/winget-pkgs/blob/master/manifests/j/JernejSimoncic/Wget/1.25.0/JernejSimoncic.Wget.installer.yaml) | `wget.exe`（x86・x64） |
 | GNU Wget2 | `GNU.Wget2` | [2.2.1](https://github.com/microsoft/winget-pkgs/blob/master/manifests/g/GNU/Wget2/2.2.1/GNU.Wget2.installer.yaml) | `wget2.exe`（x64） |
 
-GNU Wgetのパッケージは、Jernej Simončičが公開しているWindows向けビルドを取得します。GNU Wget2のパッケージは、Wget2の開発者がGitHubで公開しているリリースの実行ファイルを取得します。両方とも、登録情報の `InstallerType` は `portable` です。これはインストーラーを起動する形式ではなく、実行ファイルを配置して使用する形式を表します。
+WinGetは、各配布元から `wget.exe` または `wget2.exe` をダウンロードし、PowerShellからコマンドとして実行できるように設定します。実行ファイルを自分でダウンロードしたり、PATHを手動で設定したりする必要はありません。
 
-WinGetは配布元から実行ファイルを取得し、登録情報に記載されたSHA-256（ファイルの内容を照合するための値）と比較します。その後、管理用のディレクトリにファイルを配置し、Windowsのコマンド検索に必要な登録を行います。利用者が実行ファイルを手動で探して配置する必要はありません。
-
-同意や権限の確認が表示された場合は、内容を確認して承認する場合に処理を続行してください。インストールの成功が表示されたら、次の手順に進みます。パッケージが取得できない場合や、対応する実行ファイルが選択されない場合は、インストールは成立していません。
+インストールが完了したら、次の手順で動作を確認します。
 
 ### 2. インストールしたツールの起動を確認する
 {: #verify-command}
@@ -210,25 +208,113 @@ FTP・FTPSはHTTPとは異なる通信方式です。GNU Wgetの対応機能は[
 
 既存のWget用スクリプトでは、実行ファイル名だけでなくオプションや通信方式が一致することも必要です。Wget2を導入しただけでWget用のスクリプトがそのまま実行できるとは限りません。両方の製品が必要なら、`wget.exe` と `wget2.exe` を使い分けます。
 
-## 開発プロジェクトでの利用例
+## ダウンロードの使用例
 
-例えば、開発プロジェクトの動作確認に使うHTMLファイルを外部から取得するとします。作業ディレクトリをプロジェクト内のテスト用フォルダーとし、出力先の `sample.html` が存在しない状態から実行します。
+取得対象が単一ファイル、複数ファイル、Webページ、Webサイトのどれであるかによって、指定するオプションが異なります。保存先のファイル名まで指定する場合は `--output-document`、複数のファイルを指定したフォルダーにまとめて保存する場合は `--directory-prefix` を使います。
 
-既存の作業手順がGNU Wgetを指定している場合は、次のコマンドを使います。
+以下では保存先の例として `C:\MyWork\Software` 配下を使用します。各例はGNU WgetとGNU Wget2のどちらか一方で実行します。両方を試す場合は、それぞれ別の保存先を指定してください。単一ファイルの例では保存先のフォルダーを事前に作成し、出力ファイルが存在しない状態から実行します。複数ファイルやWebサイトの例では、保存先に既存のファイルがない状態から実行します。
+
+WinGetで導入した場合は以下のコマンドをそのまま使用します。直接取得した実行ファイルを使用する場合は、[GNU Wgetの直接取得手順](#manual-wget)または[GNU Wget2の直接取得手順](#manual-wget2)と同様に、コマンド名を実行ファイルのパスに置き換えます。
+
+### 単一ファイルを指定した場所に保存する
+
+例えば、開発プロジェクトの動作確認に使用するHTMLファイルを取得します。`--output-document` にファイル名だけでなくフルパスを指定すると、PowerShellの現在の作業ディレクトリに関係なく、指定した場所に保存できます。
+
+GNU Wgetの場合：
 
 ```powershell
-wget.exe --output-document=sample.html https://example.com/
+wget.exe --output-document="C:\MyWork\Software\example.html" https://example.com/
 ```
 
-新規の手順でGNU Wget2を採用する場合は、代わりに次のコマンドを使います。
+GNU Wget2の場合：
 
 ```powershell
-wget2.exe --output-document=sample.html https://example.com/
+wget2.exe --output-document="C:\MyWork\Software\example.html" https://example.com/
 ```
 
-これはどちらか一方を選ぶ例です。両方とも同じ場所に同じ名前のHTMLファイルを保存するため、続けて実行すると先に取得したファイルを上書きします。取得が終了して `sample.html` をブラウザで開ければ、ファイルを使用する次の作業へ進めます。
+どちらも `C:\MyWork\Software\example.html` に保存します。取得後にブラウザで開き、Example Domainのページが表示されることを確認します。
 
-WinGetで導入しておけば、プロジェクトごとに実行ファイルをコピーする必要はありません。手動で配置した実行ファイルを使う場合は、[GNU Wgetの直接取得手順](#manual-wget)または[GNU Wget2の直接取得手順](#manual-wget2)と同じように、コマンド名の代わりに実行ファイルのパスを指定します。例示用のURLは動作確認のためのものであり、実際のプロジェクトでは必要な配布ファイルのURLと保存名を指定します。
+### 複数ファイルを指定したフォルダーに保存する
+
+複数のURLを空白で区切って指定すると、各URLのファイルを取得できます。例えば、[GNU Wget2 2.2.1のリリース](https://github.com/rockdaboot/wget2/releases/tag/v2.2.1)で公開されているソースコードのアーカイブと署名ファイルをまとめて取得します。
+
+GNU Wgetの場合：
+
+```powershell
+wget.exe --directory-prefix="C:\MyWork\Software\Downloads" https://github.com/rockdaboot/wget2/releases/download/v2.2.1/wget2-2.2.1.tar.gz https://github.com/rockdaboot/wget2/releases/download/v2.2.1/wget2-2.2.1.tar.gz.sig
+```
+
+GNU Wget2の場合：
+
+```powershell
+wget2.exe --directory-prefix="C:\MyWork\Software\Downloads" https://github.com/rockdaboot/wget2/releases/download/v2.2.1/wget2-2.2.1.tar.gz https://github.com/rockdaboot/wget2/releases/download/v2.2.1/wget2-2.2.1.tar.gz.sig
+```
+
+`--directory-prefix`（短縮形は `-P`）は保存先のフォルダーを指定します。指定しなければ現在の作業ディレクトリが基準になります。フォルダーが存在しない場合は作成されます。両方のファイルを1つにまとめず、それぞれのファイル名で保存するため、ここでは `--output-document` ではなく `--directory-prefix` を使用します。[GNU Wgetのディレクトリオプション](https://www.gnu.org/software/wget/manual/html_node/Directory-Options.html)と[GNU Wget2のディレクトリ指定](https://github.com/rockdaboot/wget2/blob/v2.2.1/docs/wget2.md#L978-L982)に仕様が記載されています。
+
+取得後、`C:\MyWork\Software\Downloads` に `wget2-2.2.1.tar.gz` と `wget2-2.2.1.tar.gz.sig` が保存されていることを確認します。GNU Wgetは順次取得し、GNU Wget2は並行して取得できますが、保存するファイルは同じです。
+
+### Webページをオフラインで閲覧できるように保存する
+
+HTMLだけでなく画像やCSSなどの表示に必要な関連ファイルも保存する場合は、`--page-requisites` を使用します。ここでは、[Web取得の練習用サイト Quotes to Scrape](https://toscrape.com/)のトップページを例にします。
+
+GNU Wgetの場合：
+
+```powershell
+wget.exe --adjust-extension --convert-links --directory-prefix="C:\MyWork\Software\WebPages" --page-requisites https://quotes.toscrape.com/
+```
+
+GNU Wget2の場合：
+
+```powershell
+wget2.exe --adjust-extension --convert-links --directory-prefix="C:\MyWork\Software\WebPages" --page-requisites https://quotes.toscrape.com/
+```
+
+| オプション | 使用する理由 |
+| --- | --- |
+| `--adjust-extension`（`-E`） | HTMLなどのファイルに適切な拡張子を付け、ブラウザから開きやすくする |
+| `--convert-links`（`-k`） | 取得済みのファイルを参照するようにリンクを書き換える |
+| `--directory-prefix`（`-P`） | 保存先を指定する |
+| `--page-requisites`（`-p`） | HTMLとともに画像やCSSなど、ページの表示に必要なファイルを取得する |
+
+取得後は `C:\MyWork\Software\WebPages\quotes.toscrape.com\index.html` をブラウザで開き、ページが表示されることを確認します。この方法では、別のページへ移動するためのリンク先までは再帰的に取得しません。取得できなかった関連ファイルはオフラインで表示されない場合があります。
+
+### Webサイト全体をダウンロードする
+
+複数のページを含むWebサイトを保存する場合は、前の例に `--mirror` を加えます。同じ練習用サイトを対象に、トップページからリンクをたどって取得します。
+
+GNU Wgetの場合：
+
+```powershell
+wget.exe --adjust-extension --convert-links --directory-prefix="C:\MyWork\Software\WebSites" --mirror --page-requisites https://quotes.toscrape.com/
+```
+
+GNU Wget2の場合：
+
+```powershell
+wget2.exe --adjust-extension --convert-links --directory-prefix="C:\MyWork\Software\WebSites" --mirror --page-requisites https://quotes.toscrape.com/
+```
+
+`--mirror`（短縮形は `-m`）は、再帰的な取得を有効にし、リンクをたどる深さの制限をなくします。再実行時にはタイムスタンプを利用して更新されたファイルを取得します。`--page-requisites` は各ページの表示用ファイルを取得し、`--convert-links` は取得済みのページ間をローカルで移動できるようにリンクを変換します。これらの仕様は[GNU Wgetのマニュアル](https://www.gnu.org/software/wget/manual/html_node/Recursive-Retrieval-Options.html)と[GNU Wget2の再帰取得の仕様](https://github.com/rockdaboot/wget2/blob/v2.2.1/docs/wget2.md#L1648-L1730)で確認できます。
+
+保存先の配下には、ホスト名とWebサイトのパスに対応するディレクトリが作成されます。例えば、一般的なWebサイトの保存構成は次のようになります。これは説明用の構成で、練習用サイトの実測結果ではありません。
+
+```text
+C:\MyWork\Software\WebSites\
+└── example.com\
+    ├── index.html
+    ├── about.html
+    ├── products\
+    │   └── index.html
+    ├── css\
+    │   └── style.css
+    └── images\
+        └── logo.png
+```
+
+練習用サイトの場合は `C:\MyWork\Software\WebSites\quotes.toscrape.com\index.html` をブラウザで開き、取得済みの次のページなどへ移動できることを確認します。
+
+取得対象は、指定したサイト内のリンクから到達でき、取得が許可されているファイルです。Webサーバー内部のプログラムやデータベース、JavaScriptの実行によって初めて生成されるコンテンツまで複製するわけではありません。ここで示した保存結果はオプションの仕様に基づく期待結果です。
 
 ## まとめ
 

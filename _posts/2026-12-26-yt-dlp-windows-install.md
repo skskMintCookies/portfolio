@@ -13,11 +13,13 @@ tags:
   - WinGet
 ---
 
-x64またはARM64のWindowsでは、WinGetでyt-dlpをインストールすると、FFmpegとDenoも依存関係として導入されます。yt-dlp本体が動画の情報を取得し、FFmpegが映像と音声の結合などを担当し、DenoがYouTubeの動画情報を取得するために必要なJavaScriptの処理を担当します。
+yt-dlpは、YouTubeなどの対応する動画配信サイトから動画や音声を取得するコマンドラインツールです。Windowsでは、WinGetを使用してyt-dlpをインストールすると、FFmpegとDenoも一緒に導入されます。
 
-この記事では、x64またはARM64のWindowsで、WinGetとPythonが利用できる環境を前提に、yt-dlpを新規導入します。Pythonの導入方法は、[WindowsにPython Install Managerを使用してPythonをインストールする方法]({% post_url 2026-12-26-python-install-manager-windows %})で解説しています。WinGetで導入するyt-dlpは、インストール済みのPythonとは独立して動作します。
+この記事では、WinGetとPythonが導入済みのx64またはARM64のWindowsを対象とします。WinGetのyt-dlpパッケージは、x86（32ビット）版ではDenoではなくNode.js 22を依存関係として指定しているため、Denoを導入するこの記事の手順とは異なります。
 
-## インストールと動作確認
+Pythonの導入方法は、[WindowsにPython Install Managerを使用してPythonをインストールする方法]({% post_url 2026-12-26-python-install-manager-windows %})で解説しています。WinGet版のyt-dlpは、インストール済みのPythonとは独立して動作します。Pythonのプログラムからyt-dlpを利用したい場合は、[導入方法の比較](#installation-methods)に掲載しているpipの手順を使用します。
+
+## インストールと導入確認
 
 ### 1. yt-dlpをインストールする
 
@@ -41,7 +43,7 @@ winget install --exact --id yt-dlp.yt-dlp --source winget
 
 ### 2. FFmpegとDenoの導入を確認する {#check-dependencies}
 
-yt-dlpとは別にFFmpegとDenoのインストールコマンドを実行する必要はありません。2026年12月26日に確認した[yt-dlp 2026.12.12のWinGetマニフェスト](https://github.com/microsoft/winget-pkgs/blob/master/manifests/y/yt-dlp/yt-dlp/2026.12.12/yt-dlp.yt-dlp.installer.yaml)（パッケージのインストール方法を定義するファイル）では、x64・ARM64向けの依存関係が次のように指定されています。
+2026年12月26日に確認した[yt-dlp 2026.12.12のWinGetマニフェスト](https://github.com/microsoft/winget-pkgs/blob/master/manifests/y/yt-dlp/yt-dlp/2026.12.12/yt-dlp.yt-dlp.installer.yaml)（パッケージのインストール方法を定義するファイル）では、x64・ARM64向けのパッケージにFFmpegとDenoが依存関係として指定されています。依存関係とは、対象のソフトウェアを利用するために組み合わせて導入するソフトウェアの情報です。
 
 | ソフトウェア | パッケージID | 役割 |
 | --- | --- | --- |
@@ -49,7 +51,7 @@ yt-dlpとは別にFFmpegとDenoのインストールコマンドを実行する�
 | FFmpeg | `yt-dlp.FFmpeg` | 映像と音声の結合、形式の変換 |
 | Deno | `DenoLand.Deno` | JavaScriptの実行 |
 
-WinGetはyt-dlpのインストール時に依存関係を処理し、必要なFFmpegとDenoを導入します。3つのソフトウェアが一つの実行ファイルにまとめられているわけではなく、それぞれ独立したパッケージとして管理されます。
+WinGetはこの定義を読み取り、未導入の依存パッケージをインストールします。FFmpegとDenoを個別にインストールする操作は不要です。3つのソフトウェアは独立したパッケージとして管理されます。
 
 インストールが終わったらPowerShellを開き直し、次のコマンドを実行します。新しいPowerShellを使用するのは、インストール時に更新された実行ファイルの検索先（PATH）を反映するためです。
 
@@ -62,9 +64,11 @@ deno --version
 
 いずれもバージョン情報を表示するだけの確認用コマンドです。FFmpegと同時に導入されるffprobeは、動画や音声の形式などの情報を調べるツールです。`ffmpeg`と`ffprobe`ではハイフン1つの`-version`、yt-dlpとDenoではハイフン2つの`--version`を使用します。
 
-各コマンドで対応するツールのバージョンが表示されれば、PowerShellからそれぞれの実行ファイルを起動できています。バージョンが表示されないツールがある場合は、導入の確認は完了していません。これだけではyt-dlpからFFmpegやDenoを利用できることまでは確認していないため、次の手順で動画を取得します。
+4つのコマンドでそれぞれのバージョンが表示されれば、各ツールのインストールとPowerShellからの起動の確認は完了です。バージョンが表示されないツールがある場合は、導入確認が完了していません。
 
-### 3. 動画を取得して連携を確認する {#check-download}
+yt-dlpからの依存ツールの認識や実際の動画取得を確認したい場合は、次の利用例で確認します。これらはインストールとは別の確認です。
+
+## 利用例：動画の取得と依存ツールの認識確認 {#check-download}
 
 動画を保存したいフォルダーでPowerShellを開きます。自分で投稿したYouTube動画など、取得できる動画のURLを用意し、次の例の「取得する動画のURL」を実際の動画ページのURLに置き換えて実行します。引用符は残してください。
 
@@ -74,7 +78,7 @@ yt-dlp --verbose "取得する動画のURL"
 
 URLはyt-dlpが取得する動画を指定する引数です。`--verbose`は詳しい動作情報を表示するオプションであり、ダウンロードを無効にする指定ではありません。追加の保存先設定がない場合、取得した動画はPowerShellの現在のフォルダーに保存されます。
 
-実行時の詳細情報のうち、次の項目を確認します。表は表示項目と判定条件を示したもので、実際の実行ログではありません。
+yt-dlpは動画を取得する前に、起動時の詳細情報として認識した依存ツールを表示します。次の項目でFFmpegとDenoの認識状態を確認します。表は表示項目と判定条件であり、実際の実行ログではありません。
 
 | 表示項目 | 確認する内容 |
 | --- | --- |
@@ -84,13 +88,21 @@ URLはyt-dlpが取得する動画を指定する引数です。`--verbose`は詳
 
 これらの項目は、yt-dlpの[詳細情報を出力する処理](https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/yt_dlp/YoutubeDL.py#L4157-L4185)で確認できます。
 
-映像と音声が別々に提供される形式が選ばれた場合は、FFmpegによる結合も実行されます。最終的に動画ファイルが保存され、そのファイルを再生できることを確認してください。動画の取得に成功しても、映像と音声が最初から一つのファイルで提供されていれば、FFmpegの結合処理が実行されたことまでは確認できません。
+依存ツールの認識とは別に、動画ファイルが保存され、そのファイルを再生できることを確認します。映像と音声が別々に提供される形式が選ばれた場合は、`[Merger]`で始まる結合処理の表示と、結合後の動画ファイルを確認します。映像と音声が最初から一つのファイルで提供される場合は、結合処理は必要ありません。
 
-各ツールの起動、yt-dlpからの認識、動画ファイルの保存と再生を確認できれば、導入作業は完了です。以降は導入したソフトウェアの役割、別の導入方法との違い、更新方法についての説明です。
+動画の取得に失敗しても、各ツールのインストールが失敗したとは限りません。起動時の認識結果と動画取得の結果は別々に判定します。
 
-## FFmpegとDenoが必要になる理由
+## FFmpegとDenoの役割と必要になる条件
 
-yt-dlpは、FFmpegとDenoを利用する目的が異なります。FFmpegは取得した動画・音声データを処理し、Denoは取得前に必要となるJavaScriptを実行します。一方を導入しても、もう一方の役割を代替することはできません。
+FFmpegは映像と音声の結合や形式変換を行う場合に必要です。DenoはYouTubeのJavaScript処理を実行するために採用しています。動画を取得するすべての場面で両方が必須というわけではありません。
+
+| ソフトウェア | 必要になる条件 |
+| --- | --- |
+| yt-dlp | 動画や音声を取得する場合 |
+| FFmpeg | 映像と音声を結合する場合や、取得したファイルの形式を変換する場合 |
+| Deno | YouTubeで必要なJavaScript処理をDenoで実行する場合 |
+
+FFmpegとDenoは異なる工程を担当するため、一方で他方を代替することはできません。
 
 ### FFmpeg：映像と音声の結合
 
@@ -108,23 +120,29 @@ YouTubeでは、動画を取得するための情報を得る際に、JavaScript
 
 `yt-dlp-ejs`とDenoは別のものです。前者は処理内容を記述したスクリプト、後者はそれを実行する環境です。[yt-dlpのEJS設定ガイド](https://github.com/yt-dlp/yt-dlp/wiki/EJS)によると、公式のWindows用実行ファイルには`yt-dlp-ejs`が同梱されています。WinGet版はその実行ファイルを導入するため、スクリプトを別途インストールする必要はありません。
 
-JavaScriptの実行環境にはNode.jsやQuickJSも利用できます。Denoはyt-dlpが推奨し、既定で有効にしているため、WinGetで導入した後に`--js-runtimes`で実行環境を指定する必要がありません。Node.jsやQuickJSを代わりに利用する場合は、対応する実行環境を導入し、`--js-runtimes node`または`--js-runtimes quickjs`で有効にする必要があります。このオプションはyt-dlpが利用するJavaScriptの実行環境を指定するものです。
+必要なのは対応するJavaScript実行環境であり、Denoという製品に限定されません。Node.jsやQuickJSなども利用できます。[yt-dlpのJavaScript実行環境の仕様](https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/README.md#general-options)では、Denoだけが既定で有効です。Denoは公式に推奨されており、WinGetで自動導入されるため、この記事ではDenoを採用しています。別の実行環境を追加で導入したり、yt-dlpの設定を変更したりする必要はありません。
 
 JavaScriptの実行環境が認識されない場合、YouTubeで必要な処理が実行できず、取得可能な形式が制限されることがあります。すべての対応サイトでDenoが必須という意味ではありません。
 
-## WinGetとpipによる導入の違い
+## WinGet・pip・実行ファイルの直接取得の違い {#installation-methods}
 
-Pythonがインストール済みでも、Windowsで独立したコマンドとしてyt-dlpを使用するなら、WinGet版を選択するとFFmpegとDenoも同じ管理方法で導入できます。Pythonのプログラムからyt-dlpをライブラリとして利用したい場合は、使用するPython環境にpipで導入します。
+Windowsでyt-dlpをコマンドとして使用する場合は、FFmpegとDenoの導入・更新もまとめてWinGetで管理できるWinGet版を選択します。Pythonのプログラムからyt-dlpをライブラリとして利用する場合はpipを使用します。実行ファイルの配置を自分で管理したい場合は、公式の実行ファイルを直接取得する方法もあります。
 
-| 比較項目 | WinGet | pip |
-| --- | --- | --- |
-| yt-dlpの導入形態 | Pythonを同梱した実行ファイル | Pythonパッケージ |
-| インストール済みPythonとの関係 | 独立して動作 | インストール先のPythonを使用 |
-| `yt-dlp-ejs` | 公式実行ファイルに同梱 | `default`追加依存関係で導入 |
-| FFmpeg・Deno | パッケージの依存関係として導入 | 別途導入 |
-| Pythonからの`import yt_dlp` | WinGet版の導入だけでは利用できない | インストール先のPythonから利用できる |
+| 比較項目 | WinGet | pip | 実行ファイルの直接取得 |
+| --- | --- | --- | --- |
+| yt-dlpの導入形態 | Pythonを同梱した実行ファイル | Pythonパッケージ | Pythonを同梱した実行ファイル |
+| Pythonの別途導入 | 不要 | 必要 | 不要 |
+| yt-dlp-ejs | 実行ファイルに同梱 | `default`追加依存関係で導入 | 実行ファイルに同梱 |
+| FFmpeg・Deno | 依存関係として自動導入 | 別途導入 | 別途導入 |
+| 配置の管理 | WinGet | Python環境 | 利用者 |
+| Pythonからの`import yt_dlp` | 導入した実行ファイルだけでは不可 | インストール先のPythonで可 | 導入した実行ファイルだけでは不可 |
+| 更新方法 | WinGet | pip | yt-dlp自身の更新機能または手動取得 |
 
-どちらもyt-dlpとして同じ動画取得機能を利用するための導入方式です。配布形態や依存ツールが異なるだけで、WinGet版だから特定の動画形式を取得できないというわけではありません。
+WinGetが取得する実行ファイルは、[公式リリース](https://github.com/yt-dlp/yt-dlp/releases/latest)で配布されているWindows用実行ファイルと同じものです。同じバージョンと同じ依存ツールを使用する場合、WinGet版と直接取得した実行ファイルに動画取得機能の違いはありません。
+
+直接取得する場合は、利用者が実行ファイルの保存場所を選び、FFmpegとDenoを別途導入します。WinGetでは、実行ファイルの配置と依存パッケージの導入をWinGetが担当します。3つのツールを同じ方法で導入・更新するため、この記事ではWinGetを選択しています。公式実行ファイルの直接取得と更新の方法は、[公式の実行ファイル導入手順](https://github.com/yt-dlp/yt-dlp/wiki/Installation#installing-the-release-binary)に記載されています。
+
+### pipで導入する場合
 
 Pythonから利用する場合は、使用するPython環境で次のコマンドを実行します。これはWinGet版の基本手順に追加する操作ではなく、yt-dlp本体をpipで導入する場合の代替手順です。
 
@@ -144,7 +162,7 @@ python -m yt_dlp --version
 
 ## FFmpegとDenoを個別にインストールする場合 {#install-dependencies}
 
-pipでyt-dlpを導入する場合など、WinGet版のyt-dlpに付随する依存関係の導入を利用しない場合は、未導入のツールに対応するコマンドを実行します。WinGet版の基本手順を終えた場合は、次のコマンドを改めて実行する必要はありません。
+pipでyt-dlpを導入した場合や、公式実行ファイルを直接取得した場合は、未導入のツールに対応するコマンドを実行します。WinGet版の基本手順を終えた場合は、次のコマンドを改めて実行する必要はありません。
 
 ```powershell
 winget install --exact --id yt-dlp.FFmpeg --source winget
@@ -171,4 +189,4 @@ yt-dlpには自身を更新するオプションもありますが、この記�
 
 ## まとめ
 
-Windowsでyt-dlpをコマンドとして使用する場合は、WinGetの`yt-dlp.yt-dlp`を導入することでFFmpegとDenoも依存関係として導入できます。Pythonのインストール先にyt-dlpを追加する必要はありません。個別のバージョン確認に加えて、yt-dlpの詳細情報からFFmpegとDenoの認識状態を確認し、動画を取得できれば導入の目的を達成しています。
+Windowsでyt-dlpをコマンドとして利用する場合、WinGetを使用すればFFmpegとDenoも同じ方法で管理できます。各ツールのバージョン表示で導入を確認し、実際に動画を取得する際にはyt-dlpの詳細情報で依存ツールの認識状態も確認します。Pythonのプログラムから利用する場合は、対象のPython環境にpipで導入します。

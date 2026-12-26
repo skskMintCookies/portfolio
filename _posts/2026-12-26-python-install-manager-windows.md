@@ -15,7 +15,7 @@ toc:
 
 WindowsでPythonを新規に導入するには、WinGetでPython Install Managerをインストールし、続いて管理ツールのコマンドでPython本体を導入します。管理ツールはPython本体の取得、追加、更新、起動時のバージョン選択を担当します。
 
-この記事では、WinGetを利用でき、Pythonをまだ導入していないWindows環境で、PowerShellからPython 3.15系をインストールします。2026年12月26日時点のPython 3.15.3と[Python Install Manager 26.5](https://www.python.org/downloads/release/pymanager-265/)の仕様に基づく手順です。複数のバージョンが必要な場合は、基本手順の完了後に[Pythonのバージョンを使い分ける](#multiple-versions)で追加方法を説明しています。
+この記事では、WinGetを利用でき、Pythonをまだ導入していないWindows環境で、PowerShellからPython 3.15系をインストールします。2026年12月26日時点のPython 3.15.3と[Python Install Manager 26.5](https://www.python.org/downloads/release/pymanager-265/)の仕様に基づく手順です。複数のバージョンを追加・選択する方法は、[Pythonのバージョンを使い分ける](#multiple-versions)で説明しています。
 
 ## 基本手順：Pythonの導入
 {: #installation }
@@ -37,7 +37,7 @@ WinGetはMicrosoft StoreからPython Install Managerを取得してインスト�
 | `--id 9NQ7512CXL7T` | 検索対象をPython Install Managerの製品IDに限定する |
 | `--source msstore` | 検索先をMicrosoft Storeに限定する |
 
-製品IDと配布元を指定するのは、名前にPythonを含む他の製品を検索対象から除くためです。`--exact` は、指定したIDに完全一致する製品だけを選ぶために使用します。
+製品名による検索ではなく製品IDと配布元を指定することで、対象をStore版のPython Install Managerに限定します。
 
 製品IDは[Python Install Manager 26.5の配布ページ](https://www.python.org/downloads/release/pymanager-265/)で案内されています。オプションの仕様はMicrosoft Learnの[WinGetのinstallコマンド](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/install)に記載されています。
 
@@ -73,15 +73,7 @@ PATHは、Windowsがコマンドの実行ファイルを検索するディレク
 ### 手順3：Python本体をインストールする
 {: #install-python }
 
-Python 3.15系を導入します。
-
-```powershell
-py install 3.15
-```
-
-`install` はPython本体をインストールする操作です。`3.15` は、配布元に登録されたPythonを選択するための識別子（タグ）です。3.15系の標準版が対象となり、例えば3.15.3がインストールされます。タグを指定しても、将来の修正版が自動で導入されるわけではありません。
-
-どのバージョンでもよい場合は `default`、使用する系統が決まっている場合は `3.15`、修正版まで指定する必要がある場合は `3.15.3` を選びます。以下は互いに代替となるコマンドであり、すべて実行する必要はありません。
+使用する系統が決まっている場合は `3.15`、修正版まで指定する必要がある場合は `3.15.3`、特定のバージョンを必要としない場合は `default` を選びます。`install` はPython本体をインストールする操作で、後続の値は配布元に登録されたPythonを選択するための識別子（タグ）です。次のうち、目的に合うコマンドを一つ使用します。
 
 | コマンド | 選択条件 | 選択されるPythonの例 |
 | --- | --- | --- |
@@ -91,9 +83,15 @@ py install 3.15
 
 2026年12月26日時点の配布内容と変更していない既定設定を想定すると、上記の各指定で同じ3.15.3が選択されます。将来3.16.0と3.15.4が配布された場合は、`default` が3.16.0、`3.15` が3.15.4を選ぶ一方、`3.15.3` は3.15.3を指定し続けます（いずれも必要な配布ファイルが利用できる新規導入の場合）。
 
-`default` は管理ツールの既定バージョン設定に従う指定であり、設定を変えていなければ最新の安定版を選択します。今回は特定の系統を使用する例として `3.15` を指定します。
+`default` は管理ツールの既定バージョン設定に従う指定であり、設定を変えていなければ最新の安定版を選択します。この記事では3.15系を使用する例として、次のコマンドを実行します。
 
-管理ツールの導入後にPython本体が一つも存在しない場合は、通常の `python` コマンドでも既定のPythonを自動導入する動作があります。この記事では、導入するバージョンを事前に選択するために明示的な `py install` を使用します。
+```powershell
+py install 3.15
+```
+
+インストール対象は3.15系の標準版です。タグを指定しても、将来の修正版が自動で導入されるわけではありません。
+
+Python本体が一つも存在しない場合は、通常の `python` コマンドでも、既定の自動導入設定によりPythonがインストールされます。この記事では導入するバージョンを明示するため、`py install` を使用します。
 
 これらの選択規則は[Installing runtimes](https://docs.python.org/3.15/using/windows.html#installing-runtimes)と[Configuration](https://docs.python.org/3.15/using/windows.html#configuration)に記載されています。
 
@@ -111,8 +109,8 @@ py list --only-managed
 次は、既定の64ビット環境で3.15.3だけを導入した場合の説明用の出力例です。`Alias` 列のコマンド名は省略しています。表示形式は[26.5の一覧表示処理](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/manage/list_command.py#L22-L105)、値は[3.15.3の公式配布データ](https://www.python.org/ftp/python/3.15.3/windows-3.15.3.json)に基づいており、Windows実機のログではありません。
 
 ```text
-Tag        Name           Managed By  Version  Alias
-3.15[-64] * Python 3.15.3  PythonCore   3.15.3   ...
+Tag           Name           Managed By  Version  Alias
+3.15[-64]  *  Python 3.15.3  PythonCore  3.15.3   ...
 ```
 
 | 表示項目 | 読み方 |
@@ -122,9 +120,9 @@ Tag        Name           Managed By  Version  Alias
 | `Name` | Pythonの表示名 |
 | `Managed By` | 配布元を識別する名称。`PythonCore` は標準版のPython |
 | `Version` | 実際に導入されたバージョン |
-| `Alias` | バージョン付きのコマンド名など。PATHに登録済みであることを示す列ではない |
+| `Alias` | バージョン付きのコマンド名など。[初回設定](#initial-configuration)でPATHに登録済みであることを示す列ではない |
 
-`--only-managed` を指定した一覧に3.15系の標準版があれば、管理対象として導入されています。`*` がその行に表示されていれば、特定のバージョンを指定しないときにもそのPythonが選ばれます。対象が表示されなければ導入は完了していません。
+`--only-managed` を指定した一覧に3.15系の標準版があれば、管理対象として導入されています。`*` がその行に表示されていれば、バージョンを指定せず仮想環境も使用していない通常の起動では、そのPythonが選ばれます。手順3で別のバージョンを選んだ場合は、その系統または修正版が表示されることを確認します。対象が表示されなければ導入は完了していません。
 
 続いて、Pythonを起動してバージョンを確認します。
 
@@ -155,6 +153,16 @@ Hello, Python!
 Pythonの実行オプションは[Command line and environment](https://docs.python.org/3.15/using/cmdline.html)に記載されています。
 
 ---
+
+## 管理ツールのヘルプを確認する場合
+
+管理ツールのコマンドやオプションを調べたい場合は、次のコマンドを使用します。Pythonの導入自体には必要ありません。
+
+```powershell
+pymanager help
+```
+
+`pymanager` はPython Install Managerのコマンドであり、`help` は利用可能な管理コマンドを表示します。インストール済みのPythonや設定を変更する操作ではありません。ヘルプの利用方法は[Command help](https://docs.python.org/3.15/using/windows.html#command-help)に記載されています。
 
 ## インストール方法の違い
 
@@ -208,7 +216,7 @@ py list --one --online 3.14
 py install 3.14
 ```
 
-3.15系を維持したまま3.14系が追加されます。実行後は `py list --only-managed` で3.15系と3.14系の両方が表示されることを確認します。
+3.15系を維持したまま3.14系が追加されます。実行後は `py list --only-managed` で3.15系と3.14系の両方が表示されることを確認します。列の意味は[手順4の一覧確認](#verify-python)で説明しています。
 
 ### 実行するPythonを選択する
 
@@ -242,7 +250,7 @@ Python Install Manager自体と、管理ツールが配置するPython本体は�
 | バージョン付きのコマンド | `%LocalAppData%\Python\bin` |
 | プロジェクトの仮想環境 | 各プロジェクトの `.venv` ディレクトリ |
 
-`%LocalAppData%` は現在のWindowsユーザーのローカルアプリケーションデータの保存先を表す環境変数です。管理ツールの[26.5の既定設定](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/pymanager.json#L26-L35)では、Python本体の保存先を `install_dir`、バージョン付きコマンドの保存先を `global_dir` として区別しています。管理ツールのインストール先については[Advanced installation](https://docs.python.org/3.15/using/windows.html#pymanager-advancedinstall)も参照できます。
+`%LocalAppData%` は現在のWindowsユーザーのローカルアプリケーションデータの保存先を表す環境変数です。管理ツールの[26.5の既定設定](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/pymanager.json#L26-L35)では、Python本体の保存先を `install_dir`、バージョン付きコマンドの保存先を `global_dir` として区別しています。管理ツールの実行エイリアスの配置は[Advanced installation](https://docs.python.org/3.15/using/windows.html#pymanager-advancedinstall)に記載されています。
 
 起動対象のPython本体の実際の場所を調べる場合は、次のコマンドを実行します。
 
@@ -256,7 +264,7 @@ py list --format=exe --one 3.14
 C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\python.exe
 ```
 
-このパスは説明用の例です。Python本体は管理ツールの[インストール処理](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/manage/install_command.py#L579)によって保存先の配下に配布データの識別子を使って配置されます。`py -V:3.14` はこのPythonを起動するための指定であり、ユーザーが実行ファイルのパスを管理する必要はありません。
+このパスは[3.14.11の公式配布データ](https://www.python.org/ftp/python/3.14.11/windows-3.14.11.json)に基づく説明用の例です。Python本体は管理ツールの[インストール処理](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/manage/install_command.py#L579)によって保存先の配下に配布データの識別子を使って配置されます。`py -V:3.14` はこのPythonを起動するための指定であり、ユーザーが実行ファイルのパスを管理する必要はありません。
 
 ## プロジェクトごとにPythonを利用する構成例
 {: #project-environments }

@@ -17,7 +17,7 @@ WindowsでPythonを新規に導入するには、WinGetでPython Install Manager
 
 Python Install Managerは、Python本体の取得、追加、更新、起動時のバージョン選択を担当します。WinGetで導入するのは管理ツールであり、Python本体のバージョンを指定するのは管理ツールのコマンドです。
 
-この記事では、WinGetを利用できるWindows環境で、Pythonがまだ導入されていない状態から始めます。コマンドはPowerShellで実行します。Python 3.15系を導入する例を使用しますが、開発対象が別のバージョンを要求する場合は、そのバージョンを選びます。
+この記事では、WinGetを利用できるWindows環境で、Pythonがまだ導入されていない状態から始めます。コマンドはPowerShellで実行します。2026年12月26日時点の安定版であるPython 3.15系を導入する例を使用します。開発対象が別のバージョンを要求する場合は、そのバージョンを選びます。複数のバージョンを導入する場合の操作は、[Pythonのバージョンを使い分ける](#multiple-versions)で解説しています。
 
 ## 基本手順：Pythonの導入
 {: #installation }
@@ -45,7 +45,11 @@ WinGetはMicrosoft Storeの配布元からPython Install Managerを取得し、�
 
 製品IDはPython公式ドキュメントの[高度なインストール](https://docs.python.org/3.15/using/windows.html#pymanager-advancedinstall)に掲載されています。各オプションの動作はMicrosoft Learnの[WinGetのinstallコマンド](https://learn.microsoft.com/ja-jp/windows/package-manager/winget/install)で確認できます。
 
-WinGetがインストールの成功を報告したら、PowerShellを開き直します。
+WinGetがインストールの成功を報告したら、PowerShellを開き直します。管理ツールの初回起動やPython本体の初回導入時に設定確認が表示された場合は、その内容に応じて選択します。
+
+バージョン付きのコマンドや追加コマンドを利用するためのディレクトリを、ユーザーの環境変数PATH（コマンドを検索する場所の一覧）に追加するか尋ねられた場合、この記事の操作では追加は任意です。管理ツールの `py` でバージョンを選択し、プロジェクト内ではPythonの実行ファイルを直接指定するためです。追加すると、既定では `%LocalAppData%\Python\bin` にある `python3.15.exe` などのコマンドも検索対象になります。設定を変更した場合は、PowerShellを開き直してから後続のコマンドを実行します。
+
+初回設定でPython本体の導入を提案された場合も、次の手順で明示的に指定したバージョンを導入します。
 
 ```powershell
 pymanager help
@@ -65,11 +69,11 @@ py install 3.15
 
 この指定では3.15系の利用可能なリリースから管理ツールが対象を選びます。例えば、3.15.3が選ばれれば、Python 3.15.3が現在のWindowsユーザー向けにインストールされます。3.15系を指定しただけで、将来の修正版まで自動的にインストールされるわけではありません。
 
-初回起動時には、管理ツールからWindowsの設定確認を求められることがあります。バージョン付きのコマンドや追加コマンドを利用するためのディレクトリを、ユーザーの環境変数PATH（コマンドを検索する場所の一覧）に追加するか尋ねられた場合、この記事の操作では追加は任意です。`py` でバージョンを選択し、プロジェクト内ではPythonの実行ファイルを直接指定するためです。追加すると、既定では `%LocalAppData%\Python\bin` にある `python3.15.exe` などのコマンドも検索対象になります。追加を選択した場合は、PowerShellを開き直してから次の操作を行います。
+管理ツールの導入後、Python本体がまだ存在しない状態で `python` を起動すると、既定の設定では最新の安定版が自動的にインストールされます。この記事では、導入するバージョンを操作時に指定し、後から確認した結果と対応付けるため、`py install 3.15` を使用します。最新版であればよく、バージョンを選択する必要がない場合は、`python` による初回導入でも目的を達成できます。
 
 Python本体のインストールが初回設定中に既に行われた場合でも、指定した3.15系を確実に導入するために上記のコマンドを使用します。対象が既にインストール済みであれば、通常の `install` で同じものを強制的に入れ直す必要はありません。
 
-対象の指定方法とPATHの扱いは、Python公式ドキュメントの[Installing runtimes](https://docs.python.org/3.15/using/windows.html#pymanager-install)および[Installation](https://docs.python.org/3.15/using/windows.html#pymanager-installation)に記載されています。
+対象の指定方法とPATHの扱いは、Python公式ドキュメントの[Installing runtimes](https://docs.python.org/3.15/using/windows.html#installing-runtimes)および[Installation](https://docs.python.org/3.15/using/windows.html#installation)に記載されています。
 
 ### 手順3：インストール結果とPythonの実行を確認する
 {: #verify-python }
@@ -124,14 +128,14 @@ WinGet、Microsoft Storeアプリ、python.orgからのダウンロードは、�
 | --- | --- | --- |
 | WinGet（Microsoft Store配布元） | Python Install Manager | コマンドで導入したい場合 |
 | Microsoft Storeアプリ | Python Install Manager | 画面から同じ製品を導入したい場合 |
-| python.orgの管理ツール用MSIX | Python Install Manager | Microsoft Store経由で導入できない場合 |
+| python.orgの管理ツール用インストールパッケージ（MSIX） | Python Install Manager | Microsoft Store経由で導入できない場合 |
 | 従来のPython専用インストーラー | 特定バージョンのPython本体 | 管理ツールを使わず、そのバージョンを直接導入する必要がある場合 |
 
 例えばPython 3.15と3.14を使うPCを構築する場合、従来のインストーラーではそれぞれのPython本体を個別に導入します。Python Install Managerを使う場合は、管理ツールを一度導入した後、同じ管理ツールから必要なPython本体を追加します。どちらも複数バージョンを導入する目的は満たせますが、後者では追加、一覧表示、更新、起動時の選択を共通のコマンドで扱えます。
 
 Microsoft Storeアプリで管理ツールを導入済みの場合、WinGetで再度導入する必要はありません。管理ツールの取得方法を選ぶ際に、Python本体のバージョンまで決める必要もありません。
 
-Python公式の[Windows向けダウンロード一覧](https://www.python.org/downloads/windows/)では、Python Install Managerが案内されており、従来の実行形式のインストーラーはPython 3.16から配布を終了する予定とされています。今後も複数のPythonバージョンを扱う開発環境では、管理ツールの利用を前提にすると、Python本体を追加する操作を共通化できます。
+2026年12月26日に確認したPython公式の[Windows向けダウンロード一覧](https://www.python.org/downloads/windows/)では、Python Install Managerが案内されており、従来の実行形式のインストーラーはPython 3.16から配布を終了する予定とされています。今後も複数のPythonバージョンを扱う開発環境では、管理ツールの利用を前提にすると、Python本体を追加する操作を共通化できます。
 
 ## Pythonのバージョンを使い分ける
 {: #multiple-versions }
@@ -175,7 +179,7 @@ py install 3.14
 
 既に別のPythonが導入されている状態で、未導入のバージョンを通常の `py -V:` で指定すると、管理ツールはエラーを表示します。目的のバージョンを `py install` で追加してから実行します。
 
-管理ツールのコマンドが実行するPythonの選択規則は[Basic use](https://docs.python.org/3.15/using/windows.html#pymanager-basic-use)に記載されています。
+管理ツールのコマンドが実行するPythonの選択規則は[Basic use](https://docs.python.org/3.15/using/windows.html#basic-use)に記載されています。
 
 ### 実際に起動されるPythonの保存先を調べる
 
@@ -189,7 +193,7 @@ py list --format=exe --one 3.14
 
 インストール時に特定の保存先を指定する必要はありません。管理ツールはユーザー向けにPython本体を配置するため、通常は管理ツールの既定の配置を使用します。保存先を確認するだけなら、上記の一覧コマンドで足り、設定ファイルを作成する必要はありません。
 
-一覧の出力形式と選択条件は[Listing runtimes](https://docs.python.org/3.15/using/windows.html#pymanager-list)に記載されています。
+一覧の出力形式と選択条件は[Listing runtimes](https://docs.python.org/3.15/using/windows.html#listing-runtimes)に記載されています。
 
 ## プロジェクトごとにPythonを利用する構成例
 {: #project-environments }
@@ -225,7 +229,13 @@ py -V:3.15 -m venv .venv
 py -V:3.14 -m venv .venv
 ```
 
-同じ確認コマンドをプロジェクトBで実行すると、3.14系が表示されます。仮想環境は各プロジェクトのディレクトリに作られるため、名前が同じでも別々の実行環境です。
+次の確認コマンドをプロジェクトBで実行します。
+
+```powershell
+.\.venv\Scripts\python.exe --version
+```
+
+出力が3.14系であれば、プロジェクトBの仮想環境は目的のPythonで作成されています。仮想環境は各プロジェクトのディレクトリに作られるため、名前が同じでも別々の実行環境です。
 
 Python本体を複数導入するだけでは、同じバージョンを使用するプロジェクト間の追加ライブラリは分離されません。仮想環境をプロジェクト単位で作成することで、同じPython本体を利用するプロジェクトであっても、それぞれのライブラリを個別に管理できます。
 
@@ -252,9 +262,9 @@ py -V:3.15 --version
 
 表示されたバージョンを確認します。例えば更新前が3.15.2で、配布元の対象が3.15.3なら、更新後は3.15.3になることが期待されます。これは仕様に基づく例であり、実際の更新ログではありません。
 
-管理ツールによる更新は、導入済みの仮想環境を新しい系統のPythonへ作り替える操作ではありません。プロジェクトで使用するPythonの系統を変更する場合は、[プロジェクトごとの構成例](#project-environments)のように、目的の系統を選んで仮想環境を作成するという区別が必要です。
+管理ツールによる更新は、導入済みの仮想環境を新しい系統のPythonへ作り替える操作ではありません。更新前後のPython本体の系統は3.15のままです。プロジェクトで使用するPythonの系統を変更する場合は、[プロジェクトごとの構成例](#project-environments)のように、目的の系統を選んで仮想環境を作成するという区別が必要です。
 
-更新時の動作はPython公式ドキュメントの[Installing runtimes](https://docs.python.org/3.15/using/windows.html#pymanager-install)に記載されています。
+更新時の動作はPython公式ドキュメントの[Installing runtimes](https://docs.python.org/3.15/using/windows.html#installing-runtimes)に記載されています。
 
 ## まとめ
 

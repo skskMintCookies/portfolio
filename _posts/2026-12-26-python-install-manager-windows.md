@@ -1,26 +1,24 @@
 ---
-title: WindowsでPython Install Managerを使ってPythonをインストールする
+title: WindowsにPython Install Managerを使用してPythonをインストールする方法
 date: 2026-12-26 00:00:00 +0900
 description: WinGetでPython Install Managerを導入し、Python本体のインストール、バージョンの選択、プロジェクトごとの利用、更新を行う方法を解説します。
 categories:
   - 開発環境・開発ツール
 tags:
-  - Windows
   - Python
   - Python Install Manager
+  - Windows
   - WinGet
-toc:
-  beginning: true
 ---
 
 WindowsでPythonを新規に導入するには、WinGetでPython Install Managerをインストールし、続いて管理ツールのコマンドでPython本体を導入します。管理ツールはPython本体の取得、追加、更新、起動時のバージョン選択を担当します。
 
 この記事では、WinGetを利用でき、Pythonをまだ導入していないWindows環境で、PowerShellからPython 3.15系をインストールします。2026年12月26日時点のPython 3.15.3と[Python Install Manager 26.5](https://www.python.org/downloads/release/pymanager-265/)の仕様に基づく手順です。複数のバージョンを追加・選択する方法は、[Pythonのバージョンを使い分ける](#multiple-versions)で説明しています。
 
-## 基本手順：Pythonの導入
-{: #installation }
+## WinGetでインストールする基本手順
+{: #winget-install}
 
-### 手順1：Python Install Managerをインストールする
+### 1. Python Install Managerをインストールする
 
 PowerShellで次のコマンドを実行します。
 
@@ -43,8 +41,8 @@ WinGetはMicrosoft StoreからPython Install Managerを取得してインスト�
 
 利用規約が表示された場合は内容を確認し、同意してインストールを続けます。WinGetがインストールの成功を報告したら、PowerShellを開き直します。
 
-### 手順2：初回設定を確認する
-{: #initial-configuration }
+### 2. 初回設定を確認する
+{: #initial-configuration}
 
 Python Install Managerの初回起動時には、設定確認が行われます。Python本体をインストールする前に設定を選ぶため、初回設定がまだ済んでいなければ、次のコマンドを実行します。
 
@@ -70,8 +68,8 @@ PATHは、Windowsがコマンドの実行ファイルを検索するディレク
 
 質問の文言と処理内容は[Python Install Manager 26.5の初回設定処理](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/manage/firstrun.py#L329-L480)で確認できます。`Configuration checks completed.` と表示されれば確認処理は終了です。コマンドの起動に必要な実行エイリアス（Windowsがコマンド名とアプリを対応付ける機能）に関する問題が表示された場合は、正常な新規導入というこの記事の前提を満たしていません。
 
-### 手順3：Python本体をインストールする
-{: #install-python }
+### 3. Python本体をインストールする
+{: #install-python}
 
 使用する系統が決まっている場合は `3.15`、修正版まで指定する必要がある場合は `3.15.3`、特定のバージョンを必要としない場合は `default` を選びます。`install` はPython本体をインストールする操作で、後続の値は配布元に登録されたPythonを選択するための識別子（タグ）です。次のうち、目的に合うコマンドを一つ使用します。
 
@@ -95,8 +93,8 @@ Python本体が一つも存在しない場合は、通常の `python` コマン�
 
 これらの選択規則は[Installing runtimes](https://docs.python.org/3.15/using/windows.html#installing-runtimes)と[Configuration](https://docs.python.org/3.15/using/windows.html#configuration)に記載されています。
 
-### 手順4：インストール結果とPythonの実行を確認する
-{: #verify-python }
+### 4. インストール結果とPythonの実行を確認する
+{: #verify-python}
 
 目的のPythonが管理ツールに登録されていることを確認します。
 
@@ -122,7 +120,7 @@ Tag           Name           Managed By  Version  Alias
 | `Version` | 実際に導入されたバージョン |
 | `Alias` | バージョン付きのコマンド名など。[初回設定](#initial-configuration)でPATHに登録済みであることを示す列ではない |
 
-`--only-managed` を指定した一覧に3.15系の標準版があれば、管理対象として導入されています。`*` がその行に表示されていれば、バージョンを指定せず仮想環境も使用していない通常の起動では、そのPythonが選ばれます。手順3で別のバージョンを選んだ場合は、その系統または修正版が表示されることを確認します。対象が表示されなければ導入は完了していません。
+`--only-managed` を指定した一覧に3.15系の標準版があれば、管理対象として導入されています。`*` がその行に表示されていれば、バージョンを指定せず仮想環境も使用していない通常の起動では、そのPythonが選ばれます。[手順3](#install-python)で別のバージョンを選んだ場合は、その系統または修正版が表示されることを確認します。対象が表示されなければ導入は完了していません。
 
 続いて、Pythonを起動してバージョンを確認します。
 
@@ -154,17 +152,7 @@ Pythonの実行オプションは[Command line and environment](https://docs.pyt
 
 ---
 
-## 管理ツールのヘルプを確認する場合
-
-管理ツールのコマンドやオプションを調べたい場合は、次のコマンドを使用します。Pythonの導入自体には必要ありません。
-
-```powershell
-pymanager help
-```
-
-`pymanager` はPython Install Managerのコマンドであり、`help` は利用可能な管理コマンドを表示します。インストール済みのPythonや設定を変更する操作ではありません。ヘルプの利用方法は[Command help](https://docs.python.org/3.15/using/windows.html#command-help)に記載されています。
-
-## インストール方法の違い
+## 導入方法の違いと選び方
 
 WinGetとMicrosoft Storeアプリは、同じStore配布のPython Install Managerを導入する方法です。コマンドで導入するならWinGet、画面から導入するならMicrosoft Storeアプリを使用します。python.orgからのMSIX（Windowsアプリのインストールパッケージ）でも同じ管理機能を利用できますが、公式資料はStore経由の導入を優先しています。
 
@@ -186,7 +174,15 @@ Store版とpython.org版は配布パッケージの識別情報が異なりま�
 この記事でWinGetを採用するのは、公式のStore配布パッケージをコマンドで取得し、以降のPython本体の管理をPython Install Managerに統一するためです。
 
 ## Pythonのバージョンを使い分ける
-{: #multiple-versions }
+{: #multiple-versions}
+
+管理ツールのコマンドやオプションを調べたい場合は、次のコマンドを使用します。Pythonの導入自体には必要ありません。
+
+```powershell
+pymanager help
+```
+
+`pymanager` はPython Install Managerのコマンドであり、`help` は利用可能な管理コマンドを表示します。インストール済みのPythonや設定を変更する操作ではありません。ヘルプの利用方法は[Command help](https://docs.python.org/3.15/using/windows.html#command-help)に記載されています。
 
 ### インストール可能なバージョンと導入済みバージョンを確認する
 
@@ -238,7 +234,7 @@ py install 3.14
 これらの起動時の選択規則は[Basic use](https://docs.python.org/3.15/using/windows.html#basic-use)に記載されています。
 
 ### Python本体の保存先と起動コマンドの関係
-{: #runtime-location }
+{: #runtime-location}
 
 Python Install Manager自体と、管理ツールが配置するPython本体は別の場所に保存されます。既定の設定では、次のように役割が分かれています。
 
@@ -266,8 +262,8 @@ C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\python.exe
 
 このパスは[3.14.11の公式配布データ](https://www.python.org/ftp/python/3.14.11/windows-3.14.11.json)に基づく説明用の例です。Python本体は管理ツールの[インストール処理](https://github.com/python/pymanager/blob/138fa18ed8b1251b02b52d35a2b0140c768d6099/src/manage/install_command.py#L579)によって保存先の配下に配布データの識別子を使って配置されます。`py -V:3.14` はこのPythonを起動するための指定であり、ユーザーが実行ファイルのパスを管理する必要はありません。
 
-## プロジェクトごとにPythonを利用する構成例
-{: #project-environments }
+## 開発プロジェクトでの利用例
+{: #project-environments}
 
 Python Install Managerで必要なバージョンを導入し、各プロジェクトにはそのバージョンで作成した仮想環境を置きます。これにより、Python本体のバージョン選択と、プロジェクトごとの追加ライブラリの管理を分けられます。
 
@@ -303,7 +299,7 @@ py -V:3.14 -m venv .venv
 [venvの公式ドキュメント](https://docs.python.org/3.15/library/venv.html)にあるように、仮想環境では追加ライブラリの保存先も分離されます。両方のプロジェクトが同じPython本体を必要とする場合でも、仮想環境を別々に作成すればライブラリを個別に管理できます。
 
 ## Python本体を更新する
-{: #update-python }
+{: #update-python}
 
 Python Install Managerの自動更新と、Python本体の更新は別の処理です。管理ツールが更新されても、導入済みのPython本体はそのまま維持されます。
 
@@ -321,7 +317,7 @@ py -V:3.15 --version
 
 同一系統の更新では、Python本体が置き換えられますが、仮想環境自体やそこにインストールしたライブラリは再作成されません。[venvの公式ドキュメント](https://docs.python.org/3.15/library/venv.html#creating-virtual-environments)に示されているように、仮想環境は作成元のPython本体を参照します。Windowsの仮想環境では、作成元のPythonを同じ場所で修正版へ更新すると、その仮想環境からも更新されたPythonが使用されます。
 
-3.14系から3.15系へ変更したい場合は修正版の更新とは異なります。目的の系統を導入したうえで、[プロジェクトごとの構成例](#project-environments)のように対象のPythonから仮想環境を作成します。
+3.14系から3.15系へ変更したい場合は修正版の更新とは異なります。目的の系統を導入したうえで、[開発プロジェクトでの利用例](#project-environments)のように対象のPythonから仮想環境を作成します。
 
 更新時の処理は[Installing runtimes](https://docs.python.org/3.15/using/windows.html#installing-runtimes)に記載されています。
 

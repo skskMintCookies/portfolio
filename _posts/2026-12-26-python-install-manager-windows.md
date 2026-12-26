@@ -56,11 +56,11 @@ py install --configure
 
 | 表示される質問 | 入力 | 選択理由 |
 | --- | --- | --- |
-| `Update setting now?`（Windowsの長いパスに関する設定） | `n` | Windowsのシステム設定は変更せずに導入する。長いファイルパスを扱う必要がある場合は `y` を選ぶ |
+| `Update setting now?`（Windowsの長いパスに関する設定） | `y` | ディレクトリ階層が深いPythonパッケージなどで、従来の260文字のパス長制限による問題を回避する |
 | `Add commands directory to your PATH now?` | `n` | `python` と `py` で起動するため、追加のコマンド検索先は不要 |
 | `Install CPython now?` | `n` | 次の手順で導入するPythonのバージョンを明示する |
 
-Windowsの長いパスに関する設定を変更すると、対応するアプリケーションが従来の260文字の制限を超えるファイルパスを扱えるようになります。変更しない場合、長いパスを必要とするパッケージのインストールなどで制限が残ります。`y` を選んで変更する場合は、管理者による承認を求められることがあり、設定の反映にはWindowsの再起動が必要です。
+Windowsの長いパスに関する設定を有効にすると、対応するアプリケーションが従来の260文字の制限を超えるファイルパスを扱えるようになります。この記事では、長いパスを必要とするパッケージのインストールなどで制限に達することを避けるため、`y` を選びます。管理者による承認を求められた場合は承認します。既に有効になっている場合は、この質問は表示されません。設定変更の確認が取れた場合は、残りの初回設定を終えてからWindowsを再起動し、PowerShellを開き直して次の手順に進みます。設定の詳細は[Removing the MAX_PATH limitation](https://docs.python.org/3.15/using/windows.html#removing-the-max-path-limitation)に記載されています。
 
 PATHは、Windowsがコマンドの実行ファイルを検索するディレクトリの一覧です。`Add commands directory to your PATH now?` で `y` を選択すると、ユーザーのPATHに既定で `%LocalAppData%\Python\bin` が追加され、`python3.15.exe` などのバージョン付きコマンドを使用できるようになります。この変更を選んだ場合はPowerShellを開き直します。`n` を選んでも `python` や `py -V:3.15` による起動には影響しません。
 
@@ -134,7 +134,7 @@ python --version
 Python 3.15.3
 ```
 
-最後に、Pythonでコードを実行します。
+次に、Pythonでコードを実行します。
 
 ```powershell
 python -c "print('Hello, Python!')"
@@ -146,7 +146,17 @@ python -c "print('Hello, Python!')"
 Hello, Python!
 ```
 
-一覧に目的のPythonが表示され、バージョンが意図したものと一致し、コードの実行結果が得られれば導入は完了です。以降の章の操作は、複数バージョンを利用する場合や導入後の運用で必要になるものです。
+最後に、Pythonのパッケージ管理ツールであるpipが利用できることを確認します。
+
+```powershell
+python -m pip --version
+```
+
+`-m pip` は起動したPythonでpipモジュールを実行し、`--version` はpipのバージョンと保存先、対応するPythonのバージョンを表示します。`pip` を直接実行する場合と異なり、pip用の実行ファイルがPATHに登録されていなくても、起動対象のPythonにインストールされているpipを実行できます。[Python公式ドキュメントのTroubleshooting](https://docs.python.org/3.15/using/windows.html#troubleshooting)でも、この実行方法が案内されています。
+
+pipのバージョンと保存先が表示され、末尾のPythonのバージョンが手順3で導入した系統と一致することを確認します。例えば3.15系であれば `(python 3.15)` と表示されます。この操作ではパッケージの追加や更新は行いません。
+
+一覧に目的のPythonが表示され、バージョンが意図したものと一致し、コードの実行結果とpipのバージョン表示が得られれば導入は完了です。以降の章の操作は、複数バージョンを利用する場合や導入後の運用で必要になるものです。
 
 Pythonの実行オプションは[Command line and environment](https://docs.python.org/3.15/using/cmdline.html)に記載されています。
 

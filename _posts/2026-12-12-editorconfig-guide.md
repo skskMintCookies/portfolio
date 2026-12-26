@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "EditorConfig（.editorconfig）とは？ 仕組み・対応ツール・対応言語・設定方法を解説"
 date: 2026-12-12
 description: "EditorConfigの仕組み、対応するエディターやファイル形式、設定項目、適用範囲、フォーマッターとの違いを具体例で解説します。"

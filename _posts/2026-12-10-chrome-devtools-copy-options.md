@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "Chrome DevToolsの7種類のコピー機能の違いと使い分け"
 date: 2026-12-10
 description: "開発者ツールの要素、outerHTML、selector、JSパス、スタイル、XPath、完全なXPathのコピー結果を同じHTMLで比較し、用途に応じた選択方法を解説します。"

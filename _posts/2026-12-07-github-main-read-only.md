@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "GitHubでmainブランチを読み取り専用にする方法"
 date: 2026-12-07
 description: "RulesetsとClassic branch protection rulesの設定手順、管理者への制限、両方式の違い、リリース時の更新運用を解説します。"

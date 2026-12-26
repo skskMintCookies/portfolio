@@ -1,5 +1,4 @@
 ---
-layout: post
 title: ".gitattributes の使い方：Git で改行コードとファイルの扱いを統一する"
 date: 2026-12-15 00:00:00 +0900
 description: ".gitattributes による改行コードの統一、属性の優先順位、バイナリファイルの扱い、設定の確認方法を具体例で解説します。"

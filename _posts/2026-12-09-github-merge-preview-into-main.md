@@ -1,5 +1,4 @@
 ---
-layout: post
 mermaid:
   enabled: true
 title: "GitHubでpreviewブランチをmainブランチに統合する方法"

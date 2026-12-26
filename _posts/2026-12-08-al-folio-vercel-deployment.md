@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "al-folioとVercelでポートフォリオを無料公開する方法"
 date: 2026-12-08 00:00:00 +0900
 description: "al-folioをGitHubで管理し、VercelのHobbyプランと無料サブドメインで公開する手順、ビルド設定の選び方、公開後の更新方法を解説します。"

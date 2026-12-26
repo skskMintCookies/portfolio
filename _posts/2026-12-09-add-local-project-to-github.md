@@ -1,5 +1,4 @@
 ---
-layout: post
 title: "ローカルの既存プロジェクトをGitHubに登録する方法"
 date: 2026-12-09
 description: "既存のプロジェクトをGitHubに登録する手順を、Gitの初期化、管理対象ファイルの選定、認証、リポジトリの作成、初回Pushに分けて解説します。Gitで管理済みのプロジェクトやGitHub CLIを使用する場合も扱います。"

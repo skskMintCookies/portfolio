@@ -19,7 +19,6 @@ latest_posts:
   <dt>活動拠点</dt><dd>{{ site.data.profile.location }}</dd>
   <dt>就業形態</dt><dd>{{ site.data.profile.employment }}</dd>
   <dt>生年月</dt><dd>{{ site.data.profile.birth }}</dd>
-  <dt>性別</dt><dd>{{ site.data.profile.gender }}</dd>
   <dt>開発業務開始年月</dt><dd><time datetime="{{ first_career.start_date }}">{{ development_start[0] }}年{{ development_start[1] | plus: 0 }}月</time></dd>
 </dl>
 

@@ -43,7 +43,7 @@ Cloudflareでは、本番URLとPreview URLを個別に有効・無効にでき�
 
 ### 2. Wranglerの設定ファイルにpreviewsを追加する
 
-`develop`ブランチの`wrangler.jsonc`を開きます。最上位に次の`previews`を追加してください。これは設定ファイル全体ではなく、追加する項目の例です。
+`develop`ブランチの`wrangler.jsonc`を開きます。`name`がダッシュボードで選んだWorker名（ここでは`partyquiz`）と一致していることを確認します。最上位に次の`previews`を追加してください。これは設定ファイル全体ではなく、追加する項目の例です。
 
 ```json
 {
@@ -85,7 +85,7 @@ Workers Static Assetsは、HTML、CSS、JavaScript、画像などをWorkerと一
 const socket = new WebSocket("/ws");
 ```
 
-`/ws`は同じサイト内の接続先を指定しています。HTTPSのページではWebSocketの接続先がWSSになるため、公開先ごとにホスト名を書き換える必要はありません。
+`/ws`は同じサイト内の接続先を指定しています。[WebSocketの標準仕様](https://websockets.spec.whatwg.org/#dom-websocket)では、相対URLを指定でき、HTTPSのURLはWSSに変換されます。公開先ごとにホスト名を書き換える必要はありません。
 
 | 開いているページ | WebSocket接続先 |
 | --- | --- |
@@ -100,7 +100,7 @@ Worker側で接続元のサイトを制限している場合は、Preview自身�
 
 既にDurable Objectを`ctx.exports`から使用している場合は、ゲーム状態の分離のために追加の接続設定は不要です。`env`を通じて使用している場合は、`previews.durable_objects.bindings`にも接続設定を記述します。
 
-例えば、クラス名が`QuizGame`、接続名が`GAME`の場合は、先ほど追加した`previews`を次の内容にします。
+例えば、クラス名が`QuizGame`、接続名が`GAME`の場合は、`previews`の中に次の`durable_objects`を追加します。既に記述している`vars`などの項目は残します。
 
 ```json
 {
@@ -189,9 +189,11 @@ Workerが既にGitHubと連携している場合は、接続し直す必要は�
 
 ### 3. Pull Requestからゲームを開く
 
-Preview用の設定を含む`develop`ブランチをGitHubへpushし、`develop`から`main`へのPull Requestを作成します。Pull Requestを作成した後に変更をpushした場合も、Cloudflareがそのブランチの変更を取得してPreviewを更新します。
+`develop`から`main`へのPull Requestを作成し、Pull Requestを開いた状態でPreview用の設定やゲームの変更を`develop`にpushします。Cloudflareがそのブランチを取得し、Previewを公開します。
 
-GitHubのPull Requestを開き、`Conversation`にCloudflareから投稿されたビルド結果とPreview URLが表示されていることを確認します。`Checks`では、対象コミットのビルドが成功したか確認できます。Cloudflareの`Deployments`タブにある`View build history`からもビルド結果を確認できます。
+Pull Requestの作成前に既に公開している場合は、ダッシュボードの`Previews`からURLを確認できます。Pull Requestを開いた状態で次の変更をpushすると、CloudflareがPreviewを更新し、ビルド結果をコメントに投稿します。
+
+Pull Requestを開いた状態でpushした場合は、GitHubの`Conversation`にCloudflareから投稿されたビルド結果とPreview URLが表示されていることを確認します。`Checks`では、対象コミットのビルドが成功したか確認できます。Cloudflareの`Deployments`タブにある`View build history`からもビルド結果を確認できます。
 
 Preview URLを開き、[ゲームの動作確認](#4-ブラウザで動作を確認する)と同じ条件で確認できれば、自動公開の設定は完了です。以降、変更をpushするたびに同じURLで新しいゲームを確認できます。
 

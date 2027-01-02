@@ -94,6 +94,323 @@ const socket = new WebSocket("/ws");
 
 Worker側で接続元のサイトを制限している場合は、Preview自身のサイトからの通信を許可するようにします。接続先の変更だけでなく、Workerがその接続を受け付ける必要があるためです。
 
+##### PartyQuizのdocs/config.jsの変更前と変更後
+
+PartyQuizでは、ゲームの接続先を`docs/config.js`で指定しています。本番のGitHub Pagesを引き続き利用するため、本番のページを開いた場合は現在のWorkerのURLを使用し、Previewを開いた場合はそのページ自身のURLを使用するように変更します。
+
+変更前（[`docs/config.js`](https://github.com/skskMintCookies/party-quiz/blob/0ff26df60feba4c0c441a09c357cc40d287c0ca6/docs/config.js) の全文）
+
+```js
+export const WORKER_URL = "https://partyquiz.skskmintcookies.workers.dev";
+```
+
+変更後（全文）
+
+```js
+const PRODUCTION_PAGES_ORIGIN = "https://skskmintcookies.github.io";
+const PRODUCTION_WORKER_URL = "https://partyquiz.skskmintcookies.workers.dev";
+
+export const WORKER_URL = location.origin === PRODUCTION_PAGES_ORIGIN ? PRODUCTION_WORKER_URL : location.origin;
+```
+
+`PRODUCTION_PAGES_ORIGIN`は本番のゲーム画面の接続元、`PRODUCTION_WORKER_URL`は本番の通信先です。`location.origin`はブラウザで開いているページのオリジン（通信方式、ホスト名、ポート番号）を返します。[`docs/static/js/app.js`](https://github.com/skskMintCookies/party-quiz/blob/0ff26df60feba4c0c441a09c357cc40d287c0ca6/docs/static/js/app.js#L106-L125)は既に`WORKER_URL`から`/ws`のWebSocket接続先を組み立てるため、変更する必要はありません。
+
+| 開いているゲーム画面 | 通信先 |
+| --- | --- |
+| `https://skskmintcookies.github.io/party-quiz/` | `wss://partyquiz.skskmintcookies.workers.dev/ws` |
+| `https://develop-partyquiz.skskmintcookies.workers.dev/` | `wss://develop-partyquiz.skskmintcookies.workers.dev/ws` |
+| `https://feature-question-partyquiz.skskmintcookies.workers.dev/` | `wss://feature-question-partyquiz.skskmintcookies.workers.dev/ws` |
+
+##### PartyQuizのworker/index.jsの変更前と変更後
+
+PartyQuizでは`worker/index.js`の`fetch`で、ブラウザが送信する`Origin`と`PAGES_ORIGIN`が一致する場合だけ接続を受け付けています。PreviewではブランチごとにURLが異なるため、固定のURLを登録する代わりに、アクセスされたWorker自身のオリジンを接続元として許可します。
+
+変更前（[`worker/index.js`](https://github.com/skskMintCookies/party-quiz/blob/0ff26df60feba4c0c441a09c357cc40d287c0ca6/worker/index.js) の全文）
+
+```js
+import { DurableObject } from "cloudflare:workers";
+import { createState, join, leave, applyAction, snapshot, nextQuestion, Phase, RULES } from "./game.js";
+import atsumori from "./data/questions/questions_atsumori.json";
+import cooking from "./data/questions/questions_cooking.json";
+import ghibli from "./data/questions/questions_ghibli.json";
+import keigo from "./data/questions/questions_keigo.json";
+import mahjong from "./data/questions/questions_mahjong.json";
+import pokemon_gen1 from "./data/questions/questions_pokemon_gen1.json";
+
+const QUESTION_SETS = Object.freeze({ atsumori, cooking, ghibli, keigo, mahjong, pokemon_gen1 });
+const STATE_KEY = "game";
+const GAME_NAME = "partyquiz";
+const OPEN = 1;
+const MAX_MESSAGE_LENGTH = 4096;
+const WS_PATH = "/ws";
+
+export default {
+  fetch(request, env) {
+    if (new URL(request.url).pathname !== WS_PATH) return new Response("Not Found", { status: 404 });
+    if (request.method !== "GET" || request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("WebSocket required", { status: 426 });
+    if (!env.PAGES_ORIGIN || request.headers.get("Origin") !== env.PAGES_ORIGIN) return new Response("Forbidden", { status: 403 });
+    if (!Object.hasOwn(QUESTION_SETS, env.QUESTION_SET)) return new Response("Invalid QUESTION_SET", { status: 500 });
+    return env.GAME.getByName(GAME_NAME).fetch(request);
+  }
+};
+
+export class QuizGame extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      const state = await this.read();
+      const connected = new Set();
+      for (const ws of ctx.getWebSockets()) {
+        const session = ws.deserializeAttachment();
+        if (ws.readyState === OPEN && session?.joined) connected.add(session.id);
+      }
+      const departed = new Set(state.players.filter(p => !connected.has(p.id)).map(p => p.id));
+      const previousAlarm = state.nextAt;
+      if (leave(state, departed, Date.now())) {
+        await this.save(state, previousAlarm);
+        this.broadcast(state);
+      }
+    });
+  }
+
+  async fetch() {
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ id: crypto.randomUUID(), joined: false });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  get questions() { return QUESTION_SETS[this.env.QUESTION_SET]; }
+
+  async read() { return await this.ctx.storage.get(STATE_KEY) ?? createState(); }
+
+  save(state, previousAlarm) {
+    const writes = [this.ctx.storage.put(STATE_KEY, state)];
+    if (state.nextAt !== previousAlarm) writes.push(state.nextAt === null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(state.nextAt));
+    return Promise.all(writes);
+  }
+
+  send(ws, data) {
+    if (ws.readyState === OPEN) ws.send(JSON.stringify(data));
+  }
+
+  broadcast(state, event = {}) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const session = ws.deserializeAttachment();
+      if (session?.joined && state.players.some(p => p.id === session.id)) this.send(ws, { type: "state", state: snapshot(state, session.id), ...event });
+    }
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > MAX_MESSAGE_LENGTH) { this.send(ws, { type: "error", text: "無効なメッセージです。" }); return; }
+    let action;
+    try { action = JSON.parse(raw); } catch { this.send(ws, { type: "error", text: "無効なメッセージです。" }); return; }
+    if (!action || typeof action !== "object" || Array.isArray(action)) return;
+    const session = ws.deserializeAttachment();
+    if (!session || ws.readyState !== OPEN) return;
+    const state = await this.read();
+    const previousAlarm = state.nextAt;
+    if (action.type === "join") {
+      if (session.joined) { this.send(ws, { type: "error", text: "すでに入室しています。" }); return; }
+      const error = join(state, this.questions, session.id, action.name, action.iconId);
+      if (error) { this.send(ws, { type: "error", text: error }); return; }
+      const saved = this.save(state, previousAlarm);
+      ws.serializeAttachment({ ...session, joined: true });
+      this.send(ws, { type: "joined", messages: state.chat.slice(-RULES.chatInitialCount) });
+      this.broadcast(state);
+      await saved;
+      return;
+    }
+    if (!session.joined) { this.send(ws, { type: "error", text: "入室してください。" }); return; }
+    const result = applyAction(state, this.questions, session.id, action);
+    if (result.error) { this.send(ws, { type: "error", text: result.error, state: snapshot(state, session.id) }); return; }
+    const saved = this.save(state, previousAlarm);
+    this.broadcast(state, result);
+    await saved;
+  }
+
+  async disconnect(ws) {
+    const session = ws.deserializeAttachment();
+    if (!session?.joined) return;
+    const state = await this.read();
+    const previousAlarm = state.nextAt;
+    if (!leave(state, new Set([session.id]), Date.now())) return;
+    const saved = this.save(state, previousAlarm);
+    this.broadcast(state);
+    await saved;
+  }
+
+  async webSocketClose(ws, code, reason) {
+    if (ws.readyState !== 3) ws.close(code === 1006 || code === 1005 ? 1000 : code, reason);
+    await this.disconnect(ws);
+  }
+
+  async webSocketError(ws) {
+    ws.close(1011, "Connection error");
+    await this.disconnect(ws);
+  }
+
+  async alarm() {
+    const state = await this.read();
+    if (state.phase !== Phase.RESULT || state.manualMode || state.nextAt === null) return;
+    if (state.nextAt > Date.now()) { await this.ctx.storage.setAlarm(state.nextAt); return; }
+    nextQuestion(state, this.questions);
+    const saved = this.ctx.storage.put(STATE_KEY, state);
+    this.broadcast(state);
+    await saved;
+  }
+}
+```
+
+変更後（全文）
+
+```js
+import { DurableObject } from "cloudflare:workers";
+import { createState, join, leave, applyAction, snapshot, nextQuestion, Phase, RULES } from "./game.js";
+import atsumori from "./data/questions/questions_atsumori.json";
+import cooking from "./data/questions/questions_cooking.json";
+import ghibli from "./data/questions/questions_ghibli.json";
+import keigo from "./data/questions/questions_keigo.json";
+import mahjong from "./data/questions/questions_mahjong.json";
+import pokemon_gen1 from "./data/questions/questions_pokemon_gen1.json";
+
+const QUESTION_SETS = Object.freeze({ atsumori, cooking, ghibli, keigo, mahjong, pokemon_gen1 });
+const STATE_KEY = "game";
+const GAME_NAME = "partyquiz";
+const OPEN = 1;
+const MAX_MESSAGE_LENGTH = 4096;
+const WS_PATH = "/ws";
+const SAME_ORIGIN = "same-origin";
+
+export default {
+  fetch(request, env) {
+    if (new URL(request.url).pathname !== WS_PATH) return new Response("Not Found", { status: 404 });
+    if (request.method !== "GET" || request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("WebSocket required", { status: 426 });
+    const allowedOrigin = env.PAGES_ORIGIN === SAME_ORIGIN ? new URL(request.url).origin : env.PAGES_ORIGIN;
+    if (!allowedOrigin || request.headers.get("Origin") !== allowedOrigin) return new Response("Forbidden", { status: 403 });
+    if (!Object.hasOwn(QUESTION_SETS, env.QUESTION_SET)) return new Response("Invalid QUESTION_SET", { status: 500 });
+    return env.GAME.getByName(GAME_NAME).fetch(request);
+  }
+};
+
+export class QuizGame extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      const state = await this.read();
+      const connected = new Set();
+      for (const ws of ctx.getWebSockets()) {
+        const session = ws.deserializeAttachment();
+        if (ws.readyState === OPEN && session?.joined) connected.add(session.id);
+      }
+      const departed = new Set(state.players.filter(p => !connected.has(p.id)).map(p => p.id));
+      const previousAlarm = state.nextAt;
+      if (leave(state, departed, Date.now())) {
+        await this.save(state, previousAlarm);
+        this.broadcast(state);
+      }
+    });
+  }
+
+  async fetch() {
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ id: crypto.randomUUID(), joined: false });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  get questions() { return QUESTION_SETS[this.env.QUESTION_SET]; }
+
+  async read() { return await this.ctx.storage.get(STATE_KEY) ?? createState(); }
+
+  save(state, previousAlarm) {
+    const writes = [this.ctx.storage.put(STATE_KEY, state)];
+    if (state.nextAt !== previousAlarm) writes.push(state.nextAt === null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(state.nextAt));
+    return Promise.all(writes);
+  }
+
+  send(ws, data) {
+    if (ws.readyState === OPEN) ws.send(JSON.stringify(data));
+  }
+
+  broadcast(state, event = {}) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const session = ws.deserializeAttachment();
+      if (session?.joined && state.players.some(p => p.id === session.id)) this.send(ws, { type: "state", state: snapshot(state, session.id), ...event });
+    }
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > MAX_MESSAGE_LENGTH) { this.send(ws, { type: "error", text: "無効なメッセージです。" }); return; }
+    let action;
+    try { action = JSON.parse(raw); } catch { this.send(ws, { type: "error", text: "無効なメッセージです。" }); return; }
+    if (!action || typeof action !== "object" || Array.isArray(action)) return;
+    const session = ws.deserializeAttachment();
+    if (!session || ws.readyState !== OPEN) return;
+    const state = await this.read();
+    const previousAlarm = state.nextAt;
+    if (action.type === "join") {
+      if (session.joined) { this.send(ws, { type: "error", text: "すでに入室しています。" }); return; }
+      const error = join(state, this.questions, session.id, action.name, action.iconId);
+      if (error) { this.send(ws, { type: "error", text: error }); return; }
+      const saved = this.save(state, previousAlarm);
+      ws.serializeAttachment({ ...session, joined: true });
+      this.send(ws, { type: "joined", messages: state.chat.slice(-RULES.chatInitialCount) });
+      this.broadcast(state);
+      await saved;
+      return;
+    }
+    if (!session.joined) { this.send(ws, { type: "error", text: "入室してください。" }); return; }
+    const result = applyAction(state, this.questions, session.id, action);
+    if (result.error) { this.send(ws, { type: "error", text: result.error, state: snapshot(state, session.id) }); return; }
+    const saved = this.save(state, previousAlarm);
+    this.broadcast(state, result);
+    await saved;
+  }
+
+  async disconnect(ws) {
+    const session = ws.deserializeAttachment();
+    if (!session?.joined) return;
+    const state = await this.read();
+    const previousAlarm = state.nextAt;
+    if (!leave(state, new Set([session.id]), Date.now())) return;
+    const saved = this.save(state, previousAlarm);
+    this.broadcast(state);
+    await saved;
+  }
+
+  async webSocketClose(ws, code, reason) {
+    if (ws.readyState !== 3) ws.close(code === 1006 || code === 1005 ? 1000 : code, reason);
+    await this.disconnect(ws);
+  }
+
+  async webSocketError(ws) {
+    ws.close(1011, "Connection error");
+    await this.disconnect(ws);
+  }
+
+  async alarm() {
+    const state = await this.read();
+    if (state.phase !== Phase.RESULT || state.manualMode || state.nextAt === null) return;
+    if (state.nextAt > Date.now()) { await this.ctx.storage.setAlarm(state.nextAt); return; }
+    nextQuestion(state, this.questions);
+    const saved = this.ctx.storage.put(STATE_KEY, state);
+    this.broadcast(state);
+    await saved;
+  }
+}
+```
+
+変更箇所は`SAME_ORIGIN`の定義と、`fetch`内の接続元の判定です。後述する[wrangler.jsoncの変更後の設定](#partyquizのwranglerjsoncの変更前と変更後)では、本番の`PAGES_ORIGIN`にGitHub Pagesのオリジン、Previewの`PAGES_ORIGIN`に`same-origin`を指定します。
+
+- 本番では、従来どおり`https://skskmintcookies.github.io`からの接続を受け付けます。
+- Previewでは、`new URL(request.url).origin`でアクセスされたWorker自身のオリジンを取得し、そのオリジンからの接続を受け付けます。
+- どちらの場合も、許可された接続元と一致しない要求はHTTP 403になります。
+
+これにより、Preview名を変更したり別の作業ブランチを作成したりしても、接続元を設定し直す必要はありません。ゲームの進行や得点の処理は変更していません。
+
 #### ゲーム状態を本番から分離する
 
 複数人で遊ぶゲームでは、参加者、問題、得点などを共有するためにDurable Objectsを利用できます。Worker Previewsでは、同じWorker内に定義したDurable Objectについて、Previewごとに独立した保存領域が用意されます。
@@ -120,6 +437,75 @@ Worker側で接続元のサイトを制限している場合は、Preview自身�
 `name`にはプログラムが利用する接続名、`class_name`にはWorkerで公開しているクラス名を指定します。Durable Objectのクラス宣言は最上位の既存設定を使用します。
 
 `script_name`で本番Workerや別のWorkerを指定しないことが、ゲーム状態を分離する条件です。同じゲームを開始しても、`develop`の参加者と作業ブランチの参加者は別々に管理されます。[Durable Objectsの分離仕様](https://developers.cloudflare.com/workers/previews/resources/#durable-objects)に接続方法ごとの設定が掲載されています。
+
+##### PartyQuizのwrangler.jsoncの変更前と変更後
+
+PartyQuizの[`develop`ブランチ](https://github.com/skskMintCookies/party-quiz/tree/0ff26df60feba4c0c441a09c357cc40d287c0ca6)にある設定を使用すると、`wrangler.jsonc`は次のようになります。これまでのゲーム画面、通信先、ゲーム状態の設定をまとめた内容です。
+
+変更前（[`wrangler.jsonc`](https://github.com/skskMintCookies/party-quiz/blob/0ff26df60feba4c0c441a09c357cc40d287c0ca6/wrangler.jsonc) の全文）
+
+```json
+{
+  "name": "partyquiz",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "GAME", "class_name": "QuizGame" }]
+  },
+  "exports": {
+    "QuizGame": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "vars": {
+    "PAGES_ORIGIN": "https://skskmintcookies.github.io",
+    "QUESTION_SET": "pokemon_gen1"
+  }
+}
+```
+
+変更後（全文）
+
+```json
+{
+  "name": "partyquiz",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./docs"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "GAME", "class_name": "QuizGame" }]
+  },
+  "exports": {
+    "QuizGame": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "vars": {
+    "PAGES_ORIGIN": "https://skskmintcookies.github.io",
+    "QUESTION_SET": "pokemon_gen1"
+  },
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "GAME", "class_name": "QuizGame" }]
+    },
+    "vars": {
+      "PAGES_ORIGIN": "same-origin",
+      "QUESTION_SET": "pokemon_gen1"
+    }
+  }
+}
+```
+
+追加するのは、ゲーム画面を公開する`assets`と、検証環境の設定をまとめる`previews`です。
+
+| 設定項目 | 変更後の値と役割 |
+| --- | --- |
+| `assets.directory` | `./docs`：ゲーム画面を公開する |
+| `previews.durable_objects.bindings` | `GAME`を`QuizGame`に接続し、Preview内のゲーム状態を管理する |
+| `previews.vars.PAGES_ORIGIN` | `same-origin`：[worker/index.js](#partyquizのworkerindexjsの変更前と変更後)でPreview自身からの通信を許可する |
+| `previews.vars.QUESTION_SET` | `pokemon_gen1`：Previewで使用する問題集を指定する |
+
+最上位の`vars`、`durable_objects`、`exports`は本番の設定を維持しています。`QUESTION_SET`は本番から自動で引き継がれないため、Previewにも指定します。`same-origin`はCloudflareの予約値ではなく、PartyQuizの接続元を判定するために上記の`worker/index.js`で定義した値です。
 
 設定ファイルとゲーム画面・通信処理の変更を、検証対象のブランチに保存します。
 
